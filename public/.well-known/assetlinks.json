@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bearplane.bizconnect",
+      "sha256_cert_fingerprints": [
+        "E8:54:DA:F4:FC:8B:1D:50:AA:C6:F6:9B:C4:06:C1:89:98:9C:27:E2:62:74:98:A4:F5:3B:2B:81:19:65:C2:39"
+      ]
+    }
+  }
+]
