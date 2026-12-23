@@ -42,6 +42,14 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [toast, setToast] = useState<Notice>();
   const [key, setKey] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [appleTab, setAppleTab] = useState(false);
+  const [test, setTest] = useState<{
+    testAt: string;
+    testChat: string;
+    testInvite: string;
+  }>();
+  const [checking, setChecking] = useState(false);
+  const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const newest = useRef<number | null>(null);
@@ -54,14 +62,13 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     }
     window.addEventListener("beforeinstallprompt", offer);
     if ("serviceWorker" in navigator) {
-      void navigator.serviceWorker
-        .register("/sw.js")
-        .then(async (reg) => {
-          const sub = await reg.pushManager?.getSubscription();
-          setSubscribed(!!sub);
-        })
-        .catch(() => {});
+      void navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    setAppleTab(
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+        !matchMedia("(display-mode: standalone)").matches,
+    );
     return () => window.removeEventListener("beforeinstallprompt", offer);
   }, []);
 
@@ -171,12 +178,114 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (!open || !signedIn || !key) return;
+    let closed = false,
+      timer: number;
+    async function inspect() {
+      clearTimeout(timer);
+      if (document.hidden || closed) return;
+      try {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        const sub = await reg?.pushManager?.getSubscription();
+        if (!sub || Notification.permission !== "granted") {
+          if (!closed) {
+            setSubscribed(false);
+            setTest(undefined);
+          }
+          return;
+        }
+        const res = await post("/api/push/test", {
+          endpoint: sub.endpoint,
+          action: "status",
+        });
+        if (!res.ok) throw Error();
+        const { device } = await res.json();
+        if (closed) return;
+        setSubscribed(!!device);
+        setTest(device?.testAt ? device : undefined);
+        if (device?.testAt && Date.now() - Date.parse(device.testAt) < 60000)
+          timer = window.setTimeout(inspect, 4000);
+      } catch {
+        if (!closed)
+          setStatus(
+            ko
+              ? "기기 연결을 확인하지 못했습니다. 알림함을 다시 열어 주세요."
+              : "Reopen notifications to check the device connection.",
+          );
+      } finally {
+        if (!closed) setChecking(false);
+      }
+    }
+    setChecking(true);
+    void inspect();
+    document.addEventListener("visibilitychange", inspect);
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", inspect);
+    };
+  }, [open, signedIn, key, pending, ko, subscribed]);
+
+  async function startTest() {
+    setBusy(true);
+    setStatus("");
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      if (!sub) throw Error();
+      const res = await post("/api/push/test", {
+        action: "start",
+        endpoint: sub.endpoint,
+        english: !ko,
+      });
+      if (!res.ok) throw Error();
+      setStatus(
+        ko
+          ? "이제 화면을 잠그거나 앱을 닫으세요. 약 20초 뒤부터 두 알림이 차례로 도착합니다."
+          : "Lock the screen or close the app now. Two samples start in about 20 seconds.",
+      );
+    } catch {
+      setStatus(
+        ko
+          ? "테스트를 예약하지 못했습니다. 등록 상태를 확인하고 1분 뒤 다시 시도하세요."
+          : "Check your subscription and retry in a minute.",
+      );
+    } finally {
+      setPending((v) => !v);
+      setBusy(false);
+    }
+  }
+  const testAge = test ? Date.now() - Date.parse(test.testAt) : Infinity;
+  function result(state: string) {
+    switch (state) {
+      case "shown":
+        return ko ? "기기 표시 요청 성공" : "Device display request succeeded";
+      case "accepted":
+        return ko
+          ? "푸시 서버 접수 · 표시 미확인"
+          : "Provider accepted · display unconfirmed";
+      case "failed":
+        return ko ? "전송 실패" : "Send failed";
+      case "blocked":
+        return ko ? "기기 표시 실패" : "Display failed";
+      default:
+        return testAge > 60000
+          ? ko
+            ? "결과 미확인"
+            : "Unconfirmed"
+          : ko
+            ? "전송 대기"
+            : "Queued";
+    }
+  }
   async function enablePush() {
     setStatus("");
     setBusy(true);
     try {
       if (subscribed) {
         await stopPush();
+        setTest(undefined);
         setSubscribed(false);
         return;
       }
@@ -193,9 +302,19 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         return;
       }
       const reg = await navigator.serviceWorker.ready;
+      const existing = await reg.pushManager.getSubscription();
+      if (existing) await existing.unsubscribe();
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: key,
+        applicationServerKey: Uint8Array.from(
+          atob(
+            key
+              .replace(/-/g, "+")
+              .replace(/_/g, "/")
+              .padEnd(Math.ceil(key.length / 4) * 4, "="),
+          ),
+          (c) => c.charCodeAt(0),
+        ),
       });
       const res = await post("/api/push", sub.toJSON());
       if (!res.ok) {
@@ -234,6 +353,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         aria-label={title}
         className="relative rounded-xl p-2 hover:bg-slate-100"
         onClick={() => {
+          setStatus("");
           setOpen(true);
           setToast(undefined);
           panel.current?.showModal();
@@ -266,7 +386,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
             <div className="flex justify-between text-sm font-bold mb-2">
               {key ? (
                 <button
-                  disabled={busy}
+                  disabled={busy || checking || appleTab}
                   onClick={enablePush}
                   className="text-blue-700"
                 >
@@ -287,6 +407,57 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
                 </button>
               )}
             </div>
+            {key && (
+              <div className="text-xs leading-5 rounded-xl bg-slate-50 p-3 mb-2 text-slate-700">
+                {appleTab ? (
+                  ko ? (
+                    "iPhone에서는 Safari 공유 → 홈 화면에 추가 후 홈 화면 아이콘으로 열어 주세요."
+                  ) : (
+                    "In Safari, use Share → Add to Home Screen, then launch the icon."
+                  )
+                ) : subscribed ? (
+                  <>
+                    <p>
+                      {ko
+                        ? "이 기기에만 새 채팅과 미팅 초대 테스트를 보냅니다. 로그아웃하지 마세요."
+                        : "Send sample chat and invitation alerts to this device only. Stay signed in."}
+                    </p>
+                    <button
+                      disabled={busy || checking || testAge < 60000}
+                      className="my-2 py-2 px-3 rounded-lg bg-blue-700 text-white disabled:bg-slate-500 font-semibold"
+                      onClick={startTest}
+                    >
+                      {ko ? "20초 후 알림 테스트" : "Test push in 20 seconds"}
+                    </button>
+                    {test && (
+                      <div>
+                        <time>
+                          {new Date(test.testAt).toLocaleString(
+                            ko ? "ko-KR" : "en-US",
+                          )}
+                        </time>
+                        <p>
+                          {ko ? "채팅" : "Chat"} · {result(test.testChat)}
+                        </p>
+                        <p>
+                          {ko ? "미팅 초대" : "Invitation"} ·{" "}
+                          {result(test.testInvite)}
+                        </p>
+                        <p>
+                          {ko
+                            ? "잠금화면에서 보였는지는 직접 확인해 주세요."
+                            : "Check actual visibility on your lock screen."}
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : ko ? (
+                  "이 기기에서 알림을 허용해 주세요. 차단했다면 브라우저와 휴대폰의 알림 설정을 확인하세요."
+                ) : (
+                  "Allow notifications in your browser and device settings."
+                )}
+              </div>
+            )}
             <p role="status" className="text-sm">
               {status}
             </p>

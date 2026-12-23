@@ -2,6 +2,12 @@ import { currentId } from "@/lib/currentId";
 import { db } from "@/lib/db";
 import { publicKey } from "@/lib/notify";
 
+export async function GET() {
+  return Response.json(
+    { configured: !!publicKey },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
 export async function POST(req: Request) {
   const userId = await currentId();
   if (!userId) return new Response(null, { status: 401 });
@@ -33,10 +39,23 @@ export async function POST(req: Request) {
     )
       return bad();
     const data = { userId, p256dh: keys.p256dh, auth: keys.auth };
+    const previous = await db.pushDevice.findUnique({
+      where: { endpoint },
+      select: { userId: true },
+    });
     await db.pushDevice.upsert({
       where: { endpoint },
       create: { ...data, endpoint },
-      update: data,
+      update:
+        previous?.userId === userId
+          ? data
+          : {
+              ...data,
+              testId: null,
+              testChat: null,
+              testInvite: null,
+              testAt: null,
+            },
     });
   }
   return new Response(null, { status: 204 });

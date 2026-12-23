@@ -221,6 +221,10 @@ model AppNotice {
 }
 
 model PushDevice {
+  testId String? @unique
+  testAt DateTime?
+  testChat String?
+  testInvite String?
   endpoint String @id
   p256dh String
   auth String
