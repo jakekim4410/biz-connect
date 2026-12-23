@@ -8,11 +8,8 @@ import {
   useLocalParticipant,
   useParticipants,
   useTracks,
-  VideoTrack,
-  useIsMuted,
-  useIsSpeaking,
 } from "@livekit/components-react";
-import { ConnectionState, Track, type Participant } from "livekit-client";
+import { ConnectionState, Track } from "livekit-client";
 import { useEffect, useRef, useState } from "react";
 import {
   Mic,
@@ -24,53 +21,18 @@ import {
 } from "lucide-react";
 import { request, type JoinMode } from "./call";
 import type { Devices } from "./SoundCheck";
-import { capacity } from "@/lib/meetingTime";
 
-function Tile({ person }: { person: Participant }) {
-  const micOff = useIsMuted({
-    participant: person,
-    source: Track.Source.Microphone,
-  });
-  const cameraOff = useIsMuted({
-    participant: person,
-    source: Track.Source.Camera,
-  });
-  const speaking = useIsSpeaking(person);
-  const camera = person.getTrackPublication(Track.Source.Camera);
-  return (
-    <div
-      className={`relative aspect-video overflow-hidden rounded-xl bg-slate-900 text-white ${speaking ? "ring-2 ring-emerald-400" : ""}`}
-    >
-      {!cameraOff && camera ? (
-        <VideoTrack
-          trackRef={{
-            participant: person,
-            source: Track.Source.Camera,
-            publication: camera,
-          }}
-          className="size-full object-cover"
-        />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center text-2xl">
-          {person.name?.[0]}
-        </span>
-      )}
-      <span className="absolute bottom-1 left-1 max-w-[95%] truncate rounded-lg bg-black/65 px-2 py-1 text-xs">
-        {micOff && <MicOff size={13} className="inline mr-1" />}
-        {person.name}
-      </span>
-    </div>
-  );
-}
-
+import ConferenceStage, { type Tools } from "./ConferenceStage";
 const control =
   "flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-3 text-sm font-bold disabled:opacity-50";
 function Conference({
+  tools,
   ko,
   exit,
   mode,
   devices,
 }: {
+  tools: Tools;
   ko: boolean;
   exit: () => void;
   mode: JoinMode;
@@ -170,79 +132,66 @@ function Conference({
     }
   }
   return (
-    <div className="space-y-4">
+    <ConferenceStage
+      tools={tools}
+      ko={ko}
+      people={participants}
+      connected={state === ConnectionState.Connected}
+      controls={
+        <>
+          <button
+            className={control}
+            disabled={busy}
+            aria-pressed={mic}
+            onClick={() =>
+              change(() => (mic ? me.setMicrophoneEnabled(false) : enableMic()))
+            }
+          >
+            {mic ? <Mic size={18} /> : <MicOff size={18} />}
+            {ko ? "마이크" : "Mic"}
+          </button>
+          <button
+            className={control}
+            disabled={busy}
+            aria-pressed={cam}
+            onClick={() => change(() => me.setCameraEnabled(!cam))}
+          >
+            {cam ? <Camera size={18} /> : <CameraOff size={18} />}
+            {ko ? "카메라" : "Camera"}
+          </button>
+          {typeof navigator.mediaDevices?.getDisplayMedia === "function" && (
+            <button
+              className={control}
+              disabled={busy || (!sharing && shares.length > 0)}
+              aria-pressed={sharing}
+              onClick={() =>
+                change(() =>
+                  me.setScreenShareEnabled(!sharing, { audio: false }),
+                )
+              }
+            >
+              <MonitorUp size={18} />
+              {sharing
+                ? ko
+                  ? "공유 중지"
+                  : "Stop sharing"
+                : ko
+                  ? "화면 공유"
+                  : "Share screen"}
+            </button>
+          )}
+          <button className={control + " text-rose-700"} onClick={exit}>
+            <PhoneOff size={18} />
+            {ko ? "나가기" : "Leave"}
+          </button>
+        </>
+      }
+    >
       <RoomAudioRenderer />
       <StartAudio
         className={control}
         label={ko ? "통화 소리 켜기" : "Enable sound"}
       />
-      <p className="text-sm font-bold text-slate-700">
-        {ko ? "참여자" : "Participants"} · {participants.length} / {capacity}
-      </p>
-      {shares.map((track) => (
-        <div key={track.publication.trackSid}>
-          <p className="text-sm">
-            {track.participant.name} · {ko ? "공유 화면" : "Shared screen"}
-          </p>
-          <VideoTrack
-            trackRef={track}
-            controls
-            className="w-full max-h-[66vh] rounded-xl bg-slate-950 object-contain"
-          />
-        </div>
-      ))}
-      <div
-        className={`grid gap-2 ${shares.length ? "grid-cols-3 sm:grid-cols-6" : participants.length > 2 ? "grid-cols-2 md:grid-cols-3" : "sm:grid-cols-2"}`}
-      >
-        {participants.map((p) => (
-          <Tile key={p.identity} person={p} />
-        ))}
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        <button
-          className={control}
-          disabled={busy}
-          aria-pressed={mic}
-          onClick={() =>
-            change(() => (mic ? me.setMicrophoneEnabled(false) : enableMic()))
-          }
-        >
-          {mic ? <Mic size={18} /> : <MicOff size={18} />}
-          {ko ? "마이크" : "Mic"}
-        </button>
-        <button
-          className={control}
-          disabled={busy}
-          aria-pressed={cam}
-          onClick={() => change(() => me.setCameraEnabled(!cam))}
-        >
-          {cam ? <Camera size={18} /> : <CameraOff size={18} />}
-          {ko ? "카메라" : "Camera"}
-        </button>
-        {typeof navigator.mediaDevices?.getDisplayMedia === "function" && (
-          <button
-            className={control}
-            disabled={busy || (!sharing && shares.length > 0)}
-            aria-pressed={sharing}
-            onClick={() =>
-              change(() => me.setScreenShareEnabled(!sharing, { audio: false }))
-            }
-          >
-            <MonitorUp size={18} />
-            {sharing
-              ? ko
-                ? "공유 중지"
-                : "Stop sharing"
-              : ko
-                ? "화면 공유"
-                : "Share screen"}
-          </button>
-        )}
-        <button className={control + " text-rose-700"} onClick={exit}>
-          <PhoneOff size={18} />
-          {ko ? "나가기" : "Leave"}
-        </button>
-      </div>
       <p role="status" className="text-center text-sm text-slate-600">
         {state !== ConnectionState.Connected
           ? ko
@@ -259,19 +208,21 @@ function Conference({
                   : "Audio only"
                 : "")}
       </p>
-    </div>
+    </ConferenceStage>
   );
 }
 
 type Entry = { token: string; url: string; ended?: boolean };
 export default function GroupCall({
   id,
+  tools,
   ko,
   devices,
   mode,
   onLeave,
 }: {
   id: number;
+  tools: Tools;
   ko: boolean;
   devices: Devices;
   mode: JoinMode;
@@ -323,7 +274,13 @@ export default function GroupCall({
       onDisconnected={() => setError(true)}
       onError={() => setError(true)}
     >
-      <Conference ko={ko} mode={mode} devices={devices} exit={onLeave} />
+      <Conference
+        tools={tools}
+        ko={ko}
+        mode={mode}
+        devices={devices}
+        exit={onLeave}
+      />
     </LiveKitRoom>
   );
 }

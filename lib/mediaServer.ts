@@ -17,7 +17,7 @@ export async function issueEntry(id: number, uid: number, name: string, endTime:
   const ttl = Math.min(60, Math.floor((endTime.getTime() - Date.now()) / 1000));
   if (ttl <= 0) throw new Error("Meeting ended");
   const token = new AccessToken(key, secret, { identity: String(uid), name, ttl });
-  token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: false });
+  token.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true });
   return { url, token: await token.toJwt() };
 }
 

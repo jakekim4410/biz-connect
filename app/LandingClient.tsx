@@ -167,57 +167,19 @@ export default function LandingClient({
   ] as const;
   const faq = ko
     ? [
-        [
-          "상담회가 끝난 뒤 실적은 어떻게 정리하나요?",
-          "관리자는 성과 보고에서 프로그램을 선택해 미팅 확정률과 일지 제출률, 참가자가 기록한 상담 결과를 확인하고 엑셀로 내려받을 수 있습니다. 멘토가 제출한 일지는 멘토링 일지 메뉴에서 확인하세요.",
-        ],
-        [
-          "가입 후 바로 이용할 수 있나요?",
-          "소셜 계정으로 먼저 가입하고 기업 정보는 나중에 등록하세요. 스타트업의 첫 등록자는 프로필 제출 후 바로 매칭할 수 있습니다. 투자자와 바이어는 승인 후 이용할 수 있으며, 기존 기업에 합류하려면 담당자의 승인이 필요합니다.",
-        ],
-        [
-          "예약 없이 미팅을 열 수 있나요?",
-          "승인된 멘토와 셀러는 로그인 후 ‘지금 미팅 열기’를 누르세요. 접속 중인 회원을 선택하거나 이메일로 초대할 수 있습니다. 즉석 미팅은 개설자 포함 최대 6명, 60분이며 종료 후 개설자가 일지를 제출할 수 있습니다.",
-        ],
-        [
-          "화상 미팅은 몇 명까지 참여할 수 있나요?",
-          "멘토와 스타트업 담당자 외에 승인된 회원 4명을 초대해 최대 6명이 함께할 수 있습니다. 확정된 미팅에서 시작 10분 전부터 입장할 수 있습니다.",
-        ],
-        [
-          "회의 시간을 연장할 수 있나요?",
-          "처음 예약할 때 30분부터 120분까지 선택할 수 있습니다. 종료 5분 전부터 다음 일정과 겹치지 않으면 멘토가 15분씩 연장할 수 있습니다.",
-        ],
-        [
-          "스마트폰에서도 사용할 수 있나요?",
-          "모바일 브라우저에서 이용할 수 있습니다. 홈 화면에 추가한 후 로그인하고 상단 알림 메뉴에서 기기 알림을 켜세요.",
-        ],
-      ]
+      ["엑셀로 상담 일정을 관리하는 것과 무엇이 다른가요?", "참가자가 가능한 시간을 등록하고 미팅을 신청하면 운영자는 신청과 확정 현황을 한곳에서 확인합니다. 일정이 바뀔 때마다 여러 파일을 대조하고 시간표를 다시 배포하는 수고를 줄일 수 있습니다."],
+      ["참가자가 직접 미팅 상대와 시간을 선택할 수 있나요?", "네. 회사명이나 관심 분야로 파트너를 찾고, 상대가 공개한 시간 중 하나를 골라 신청하세요. 상대가 수락하면 내 일정에서 확정된 미팅을 확인할 수 있습니다."],
+      ["온라인과 오프라인 상담을 함께 운영할 수 있나요?", "네. 시간을 등록할 때 화상 또는 대면을 선택하세요. 화상 미팅은 확정된 일정에서 바로 입장하고, 대면 상담은 등록한 장소에서 만납니다."],
+      ["상담 결과와 멘토링 일지도 관리할 수 있나요?", "네. 상담 결과와 후속 조치를 기록하고, 미팅이 끝나면 멘토나 즉석 미팅 개설자가 일지를 작성해 제출할 수 있습니다. 운영자는 제출된 일지와 프로그램별 성과를 확인할 수 있습니다."],
+      ["무료로 어디까지 이용할 수 있나요?", "파트너 추천과 키워드 검색, 일정 조율, 화상 미팅, 일지 작성과 후속 관리는 무료입니다. 자연어로 파트너를 찾는 AI 검색만 별도 유료 이용권이 필요합니다."],
+    ]
     : [
-        [
-          "How do I report on an event?",
-          "Admins can select a program in Reports, review requests, confirmed meetings and participant-reported outcomes, and export results to Excel. Submitted notes are available in Mentoring journals.",
-        ],
-        [
-          "Can I start right away?",
-          "Sign up with a social account and add your business profile later. The first startup member can start matching after submitting their profile. Buyers and investors need approval. Existing teams approve new members.",
-        ],
-        [
-          "Can I meet without a booking?",
-          "Approved mentors and sellers can select Meet now and invite online members or use a member email address. Instant meetings last 60 minutes with up to six people including the host. The host can submit notes afterwards.",
-        ],
-        [
-          "How many people can join a meeting?",
-          "Up to six, including four invited members. Join from your confirmed meetings up to ten minutes before the start.",
-        ],
-        [
-          "Can I extend a meeting?",
-          "Book 30 to 120 minutes. In the last five minutes, the mentor can add 15 minutes if schedules allow.",
-        ],
-        [
-          "Can I use my phone?",
-          "Use a mobile browser, add BizConnect to your home screen and enable device notifications from the bell menu.",
-        ],
-      ];
+      ["How is this different from scheduling in a spreadsheet?", "Participants post available times and request meetings. Organizers see requests and confirmations in one place, so they spend less time reconciling files and sending out revised schedules."],
+      ["Can participants choose whom to meet and when?", "Yes. Search by company or industry, choose an available time and send a request. Once the other person accepts, the meeting appears in your schedule."],
+      ["Can we run online and in-person meetings together?", "Yes. Choose video or in person for each time slot. Participants can join a video call from their confirmed schedule or meet at the listed location."],
+      ["Can we track outcomes and mentoring journals?", "Yes. Record outcomes and next steps. After the meeting, the mentor or instant meeting host can submit a journal. Organizers can review submitted journals and results by program."],
+      ["What can I use for free?", "Recommendations, keyword search, scheduling, video meetings, journals and follow-up tools are free. Only natural language AI partner search requires a paid pass."],
+    ];
   return (
     <div className={styles.home} data-paused={paused}>
       <section className={styles.hero}>

@@ -276,6 +276,34 @@ let browser;
     ),
   );
   assert.equal(await b.evaluate(() => window.attempts), 0);
+  const click = (page, name) =>
+    page
+      .getByRole("button", { name, exact: true })
+      .first()
+      .click({ timeout: 7000 });
+  await s.setViewportSize({ width: 1366, height: 768 });
+  await click(s, "참여자");
+  await s.locator("dialog aside li").nth(1).waitFor({ timeout: 5000 });
+  if (process.env.TEST_SCREENSHOT)
+    await s.screenshot({ path: "scratch/stage.png" });
+  await click(s, "닫기");
+  await click(s, "크게 보기");
+  assert.equal(await s.locator("dialog article:visible").count(), 1);
+  await click(s, "모두 보기");
+  await click(s, "전체 화면");
+  await click(s, "전체 화면 종료");
+  await click(s, "채팅");
+  await s.getByLabel("메시지", { exact: true }).fill("회의실 테스트");
+  await click(s, "전송");
+  await b.getByRole("button", { name: /^채팅/ }).click();
+  await b
+    .getByText("회의실 테스트", { exact: true })
+    .waitFor({ timeout: 8000 });
+  await click(b, "닫기");
+  await click(s, "일지 메모");
+  await s.locator("dialog textarea").fill("상담 메모");
+  await click(s, "닫기");
+  console.log("PASS roster, focus, fullscreen, room chat");
   await s.getByText("화면 공유", { exact: true }).click();
   await b.waitForFunction(
     () => document.querySelector("video[controls]")?.videoWidth > 0,
@@ -295,6 +323,7 @@ let browser;
   await s.getByText("모두 종료하고 일지 작성").click();
   await b.getByText(/미팅이 종료되었습니다/).waitFor();
   await s.fill("[name=topic]", "즉석 테스트 " + trial);
+  assert.equal(await s.inputValue("[name=advice]"), "상담 메모");
   await s.fill("[name=advice]", "상담");
   await s.fill("[name=nextSteps]", "추가 상담");
   await s.getByText("일지 제출", { exact: true }).click();
@@ -429,6 +458,23 @@ let browser;
     null,
     { timeout: 20000 },
   );
+  await click(b, "확대");
+  await b.getByText("125%", { exact: true }).waitFor();
+  await click(b, "축소");
+  const size = b.viewportSize();
+  await b.setViewportSize({ width: 390, height: 844 });
+  if (process.env.TEST_SCREENSHOT)
+    await b.screenshot({ path: "scratch/mobile.png" });
+  assert.ok(
+    await b
+      .locator("dialog[open]")
+      .evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          el.scrollHeight <= el.clientHeight,
+      ),
+  );
+  await b.setViewportSize(size);
   console.log("6 videos and 5 remote audio tracks passed");
   if (process.env.TEST_SCREENSHOT)
     await b.screenshot({ path: process.env.TEST_SCREENSHOT, fullPage: true });
@@ -443,6 +489,10 @@ let browser;
   await check(b, "uninvite", 200, m.id, { userId: people[3].id });
   await check(x, "entry", 403);
   await b.getByText("참여자 · 5 / 6", { exact: true }).waitFor();
+  await b
+    .getByRole("status")
+    .filter({ hasText: /님이 나갔습니다/ })
+    .waitFor({ timeout: 3000 });
   console.log("removal passed");
   await b.getByText("모두 종료하고 일지 작성").click();
   await s.getByText(/미팅이 종료되었습니다/).waitFor();

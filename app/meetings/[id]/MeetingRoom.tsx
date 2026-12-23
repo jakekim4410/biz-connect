@@ -13,11 +13,11 @@ const GroupCall = dynamic(() => import("./GroupCall"), { ssr: false });
 const button = "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm disabled:opacity-50";
 const primary = button + " text-white bg-blue-600 hover:bg-blue-700";
 
-function JournalForm({ meetingId, journal, ko }: { meetingId: number; journal: Journal | null; ko: boolean }) {
+function JournalForm({ meetingId, journal, ko, notes }: { notes:string; meetingId: number; journal: Journal | null; ko: boolean }) {
   const [saved, setSaved] = useState(journal);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(!!notes && !journal?.submittedAt);
   const submitted = !!saved?.submittedAt;
   useEffect(() => {
     if (!dirty) return;
@@ -51,12 +51,13 @@ function JournalForm({ meetingId, journal, ko }: { meetingId: number; journal: J
       <p className="text-sm text-slate-600">{submitted
         ? (ko ? "제출 완료 · " : "Submitted · ") + new Date(saved!.submittedAt!).toLocaleString(ko ? "ko-KR" : "en-US")
         : ko ? "임시저장은 작성자만 볼 수 있습니다. 세 항목을 작성해 관리자에게 제출하세요." : "Drafts are private. Complete all fields to submit to the administrator."}</p>
+      {notes && journal?.advice && !submitted && <details><summary>{ko?"회의 중 메모 보기":"View meeting notes"}</summary><p className="whitespace-pre-wrap break-words">{notes}</p></details>}
       <fieldset disabled={busy} className="space-y-5">
         {(["topic", "advice", "nextSteps"] as const).map((name,i) => (
           <label key={name} className="block font-semibold">
             {(ko ? ["멘토링 주제", "논의 내용과 멘토 의견", "후속 조치 및 실행 계획"] : ["Topic", "Discussion and advice", "Next steps"])[i]}
             <textarea placeholder={submitted ? undefined : (ko ? ["이번 미팅의 핵심 주제","논의한 문제와 멘토의 구체적인 제안","다음 단계의 담당자와 완료 예정일"] : ["Main focus of the session","Key challenges and recommendations","Actions, owners and target dates"])[i]} name={name} required readOnly={submitted} maxLength={i ? 4000 : 150} rows={i ? 5 : 2}
-              defaultValue={saved?.[name]} className="mt-2 block w-full rounded-xl border border-slate-300 p-3 font-normal read-only:bg-slate-50"/>
+              defaultValue={name==="advice" && !submitted && notes && !journal?.advice ? notes : saved?.[name]} className="mt-2 block w-full rounded-xl border border-slate-300 p-3 font-normal read-only:bg-slate-50"/>
           </label>
         ))}
         {!submitted && <div className="flex flex-wrap justify-end gap-3">
@@ -77,6 +78,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
   const [deviceError,setDeviceError]=useState(false);
   const [changing,setChanging]=useState(false);
   const switchTrack=useRef<(kind:"video"|"audio")=>Promise<void>>(async()=>{});
+  const [notes,setNotes]=useState("");
   const [joined, setJoined] = useState(false);
   const [sharing, setSharing] = useState(false);
   const share = useRef<() => Promise<void>>(async () => {});
@@ -155,6 +157,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
     failed: ko ? "연결이 끊겼거나 다른 창에서 입장했습니다. 네트워크를 확인하고 다시 입장하세요." : "Connection lost or opened in another tab. Check your network and rejoin.",
     denied: ko ? "선택한 장치와 카메라·마이크 권한, HTTPS 연결을 확인하세요." : "Check the selected devices, permissions and your HTTPS connection.",
   };
+  if(room.group && joined && !room.ended) return <GroupCall mode={mode} id={meetingId} ko={ko} devices={devices} onLeave={() => setJoined(false)} tools={{room,id:meetingId,update,endForAll,notes,setNotes}}/>;
   const format = (s: string) => new Date(s).toLocaleString(ko ? "ko-KR" : "en-US", {dateStyle:"medium",timeStyle:"short", timeZone:"UTC"});
   return (
     <div className="room-page mx-auto max-w-5xl space-y-5 p-4 sm:p-8">
@@ -166,11 +169,11 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
         <p className="text-sm mt-1">{ko ? "내 시간" : "Local time"} · {new Date(room.startTime).toLocaleString(ko ? "ko-KR" : "en-US")}</p>
         <p className="text-sm mt-1">{ko ? "최대 "+room.capacity+(meetingId<0?"명 · ":"명 · 예약 ") : "Up to "+room.capacity+" participants · "}{Math.round((Date.parse(room.endTime) - Date.parse(room.startTime)) / 60000)}{ko ? "분" : " min scheduled"}</p>
       </header>
-      {room.ended ? room.mentor ? <JournalForm meetingId={meetingId} journal={room.journal} ko={ko}/> :
+      {room.ended ? room.mentor ? <JournalForm meetingId={meetingId} journal={room.journal} notes={notes} ko={ko}/> :
         <p className="rounded-xl bg-white p-6">{ko ? "미팅이 종료되었습니다. 참여해 주셔서 감사합니다." : "The meeting has ended. Thank you for joining."}</p>
         : <section className="space-y-5 rounded-2xl bg-white p-4 sm:p-6">
           <MeetingClock room={room} id={meetingId} ko={ko} update={update}/>
-          {room.group && joined ? <GroupCall mode={mode} id={meetingId} ko={ko} devices={devices} onLeave={() => setJoined(false)}/> : <>
+
           <div hidden={!active} className="relative overflow-hidden rounded-xl bg-slate-950 aspect-video">
             <video autoPlay playsInline ref={remote} controls className="h-full w-full object-contain"/>
             <video muted autoPlay playsInline ref={local} className="absolute right-3 top-3 w-1/4 rounded-lg -scale-x-100"/>
@@ -194,7 +197,6 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
           </div>
           {active && stage!=="starting" && <p className="text-center text-sm text-slate-600" role="status">{deviceError?(ko?"장치를 켤 수 없습니다. 연결과 권한을 확인하세요.":"Check device access."):!video&&!audio?(ko?"듣기 모드 · 카메라와 마이크 꺼짐":"Listening · Camera and microphone off"):!video?(ko?"음성으로 참여 중":"Audio only"):!audio?(ko?"마이크 꺼짐":"Microphone off"):""}</p>}
           {!active && meetingId>0 && <SoundCheck ko={ko} devices={devices} choose={choose}/>}
-          </>}
           {room.mentor && room.group && <Invitations room={room} id={meetingId} ko={ko} update={update}/>}
           {meetingId<0&&!joined&&<SoundCheck ko={ko} devices={devices} choose={choose}/>}
           {room.mentor && <div className="border-t border-slate-200 pt-4 text-center">
