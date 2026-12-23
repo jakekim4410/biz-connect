@@ -27,7 +27,7 @@ export default function ApprovalCompletedEmail({
       : "© 2026 BizConnect. 모든 권리 보유."
   };
 
-  const loginUrl = "https://biz-connect-two.vercel.app/login";
+  const loginUrl = "https://bizconnect.team/login";
 
   return (
     <Html>

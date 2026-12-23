@@ -32,7 +32,7 @@ export default function DirectRequestEmail({
       : "© 2026 BizConnect. 모든 권리 보유."
   };
 
-  const dashboardUrl = "https://biz-connect-two.vercel.app/buyer";
+  const dashboardUrl = "https://bizconnect.team/buyer";
 
   return (
     <Html>

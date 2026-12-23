@@ -37,7 +37,7 @@ export async function forgotPasswordAction(email: string, locale: string = "ko")
     }
 
     // 4. 이메일 발송
-    const resetLink = `${process.env.NEXTAUTH_URL || "https://biz-connect-two.vercel.app"}/reset-password?token=${token}`;
+    const resetLink = `${process.env.NEXTAUTH_URL || "https://bizconnect.team"}/reset-password?token=${token}`;
     await sendForgotPasswordEmail(user.email, user.name, resetLink, locale);
 
     return { success: true };

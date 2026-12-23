@@ -53,8 +53,8 @@ export default function MeetingConfirmedEmail({
   
   const eventDetails = encodeURIComponent(
     isEn
-      ? `[BizConnect Business Meeting]\n• Partner: ${partnerName}\n• Location / Link: ${location || "TBA"}\n• Standard Time: Korea Standard Time (KST / UTC+9)\n• Portal: https://biz-connect-two.vercel.app/login`
-      : `[BizConnect 비즈니스 미팅]\n• 미팅 상대: ${partnerName}\n• 장소/링크: ${location || "미지정"}\n• 기준 시간: 한국 표준시 (KST / UTC+9)\n• 플랫폼: https://biz-connect-two.vercel.app/login`
+      ? `[BizConnect Business Meeting]\n• Partner: ${partnerName}\n• Location / Link: ${location || "TBA"}\n• Standard Time: Korea Standard Time (KST / UTC+9)\n• Portal: https://bizconnect.team/login`
+      : `[BizConnect 비즈니스 미팅]\n• 미팅 상대: ${partnerName}\n• 장소/링크: ${location || "미지정"}\n• 기준 시간: 한국 표준시 (KST / UTC+9)\n• 플랫폼: https://bizconnect.team/login`
   );
   
   const eventLocation = encodeURIComponent(location || "");
@@ -84,7 +84,7 @@ export default function MeetingConfirmedEmail({
     }
   })();
 
-  const loginUrl = "https://biz-connect-two.vercel.app/login"; 
+  const loginUrl = "https://bizconnect.team/login"; 
 
   return (
     <Html>

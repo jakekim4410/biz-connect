@@ -1,4 +1,4 @@
-// The installed Android app still uses the original production host.
+// Existing Android installations may still send requests from the previous origin.
 const productionOrigins = new Set([
   "https://bizconnect.team",
   "https://www.bizconnect.team",

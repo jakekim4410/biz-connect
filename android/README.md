@@ -1,6 +1,6 @@
 # BizConnect Android
 
-현재 운영 주소 https://biz-connect-two.vercel.app/ 를 여는 Trusted Web Activity 프로젝트입니다. 브라우저 세션을 사용합니다. 앱 ID는 com.bearplane.bizconnect 입니다. Play에 같은 서비스가 이미 등록돼 있다면 먼저 기존 앱 ID 및 업로드 키를 확인합니다.
+현재 운영 주소 https://bizconnect.team/ 를 여는 Trusted Web Activity 프로젝트입니다. 브라우저 세션을 사용합니다. 앱 ID는 com.bearplane.bizconnect 입니다. Play에 같은 서비스가 이미 등록돼 있다면 먼저 기존 앱 ID 및 업로드 키를 확인합니다.
 
 ## 내부 테스트 빌드
 

@@ -31,7 +31,7 @@ export default function JoinRequestEmail({
       : "© 2026 BizConnect. 모든 권리 보유."
   };
 
-  const teamUrl = "https://biz-connect-two.vercel.app/seller"; // Often redirects or has a section
+  const teamUrl = "https://bizconnect.team/seller"; // Often redirects or has a section
 
   return (
     <Html>
