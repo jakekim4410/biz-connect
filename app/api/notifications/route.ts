@@ -1,5 +1,5 @@
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
+import { activeDb, table,isPractice } from "@/lib/practice";
 import { publicKey } from "@/lib/notify";
 import { destination, type Kind } from "@/lib/noticeText";
 
@@ -9,6 +9,7 @@ export async function GET() {
   return inbox(userId);
 }
 async function inbox(userId: number) {
+  const db = await activeDb();
   const [items, unread, chats] = await Promise.all([
     db.appNotice.findMany({
       where: { userId },
@@ -43,7 +44,7 @@ async function inbox(userId: number) {
     : [];
   return Response.json(
     {
-      publicKey,
+      publicKey:isPractice(db)?undefined:publicKey,
       unread,
       chats: chats.map((c) => c.meetingId),
       items: items.map((n) => ({
@@ -69,6 +70,7 @@ async function inbox(userId: number) {
 }
 
 export async function POST(req: Request) {
+  const db = await activeDb();
   const userId = await currentId();
   if (!userId) return new Response(null, { status: 401 });
   if (!req.headers.get("content-type")?.startsWith("application/json"))
@@ -79,8 +81,8 @@ export async function POST(req: Request) {
       await db.presence.deleteMany({ where: { userId } });
       return inbox(userId);
     }
-    await db.$executeRaw`INSERT INTO "Presence" ("userId","seenAt")
-    SELECT id, CURRENT_TIMESTAMP FROM "User" WHERE id=${userId} AND "approvalStatus"='APPROVED'
+    await db.$executeRaw`INSERT INTO ${table(db,"Presence")} ("userId","seenAt")
+    SELECT id, CURRENT_TIMESTAMP FROM ${table(db,"User")} WHERE id=${userId} AND "approvalStatus"='APPROVED'
     ON CONFLICT ("userId") DO UPDATE SET "seenAt"=CURRENT_TIMESTAMP WHERE "Presence"."seenAt"<CURRENT_TIMESTAMP-INTERVAL '20 seconds'`;
     return inbox(userId);
   }

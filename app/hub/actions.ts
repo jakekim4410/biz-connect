@@ -3,7 +3,7 @@ import { slotEnd } from "@/lib/meetingTime";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { notify } from "@/lib/notify";
 import { confirmed, stages, reasons, type Option } from "./common";
 import type { Prisma } from "@prisma/client";
@@ -46,6 +46,7 @@ async function available(
   check(!conflict);
 }
 export async function change(_: string, form: FormData) {
+  const db = await activeDb();
   const id = await currentId();
   const val = (k: string) => String(form.get(k) ?? "").trim();
   const num = (k: string) => Number(val(k));

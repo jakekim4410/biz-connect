@@ -159,7 +159,7 @@ export function Invitations({ room, id, ko, update }: Props) {
         room.guests.length < limit && (
           <div className="my-4 space-y-2">
             <label className="text-sm font-semibold">
-              {ko ? "접속 중인 회원" : "Online members"}
+              {room.practice?(ko?"초대할 테스트 회원":"Practice members"):ko ? "접속 중인 회원" : "Online members"}
               <input
                 value={term}
                 onChange={(e) => {

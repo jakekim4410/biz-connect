@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { normalizeCompanyName } from "@/lib/matchUtils";
 
 export async function GET(req: Request) {
+  const db = await activeDb();
   const { searchParams } = new URL(req.url);
   const buyerId = searchParams.get('buyerId');
   const companyName = searchParams.get('companyName');

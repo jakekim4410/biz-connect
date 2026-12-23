@@ -1,6 +1,6 @@
 import {paidMember} from "@/lib/plan";
 import InvitedMeetings from "@/components/InvitedMeetings";
-import { db } from "../../lib/db";
+import { activeDb } from "@/lib/practice";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/auth";
 import { redirect } from "next/navigation";
@@ -8,6 +8,7 @@ import SellerClient from "./SellerClient";
 import { autoExpirePastMeetings } from "../api/meetings/expire/action";
 
 export default async function SellerPage() {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   
   // 세션이 없거나 권한이 없는 경우 즉시 로그인 페이지로 리다이렉트

@@ -1,3 +1,4 @@
+import { practiceRole } from "./practice";
 import { Resend } from "resend";
 import MeetingConfirmedEmail from "@/emails/MeetingConfirmedEmail";
 import RegistrationReceivedEmail from "@/emails/RegistrationReceivedEmail";
@@ -16,6 +17,7 @@ const FROM_EMAIL = "BizConnect <info@labelk.co.kr>";
 
 // --- 6. 비밀번호 재설정 안내 ---
 export async function sendForgotPasswordEmail(email: string, name: string, resetLink: string, locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({
@@ -46,6 +48,7 @@ interface SendMeetingEmailParams {
 }
 
 export async function sendMeetingConfirmationEmails(params: SendMeetingEmailParams) {
+  if(await practiceRole())return {success:true};
   try {
     const buyerIsEn = params.buyerLocale === "en";
     const sellerIsEn = params.sellerLocale === "en";
@@ -95,6 +98,7 @@ export async function sendMeetingConfirmationEmails(params: SendMeetingEmailPara
 
 // --- 2. 가입 접수 안내 (Welcome) ---
 export async function sendRegistrationReceivedEmail(email: string, name: string, role: "BUYER" | "SELLER", locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({
@@ -112,6 +116,7 @@ export async function sendRegistrationReceivedEmail(email: string, name: string,
 
 // --- 3. 승인 완료 안내 ---
 export async function sendApprovalCompletedEmail(email: string, name: string, locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({
@@ -129,6 +134,7 @@ export async function sendApprovalCompletedEmail(email: string, name: string, lo
 
 // --- 4. 팀 합류 요청 안내 (마스터에게 발송) ---
 export async function sendJoinRequestEmail(masterEmail: string, masterName: string, memberName: string, memberEmail: string, locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({
@@ -146,6 +152,7 @@ export async function sendJoinRequestEmail(masterEmail: string, masterName: stri
 
 // --- 4.1 팀 합류 거절 안내 (멤버에게 발송) ---
 export async function sendJoinRejectedEmail(memberEmail: string, memberName: string, masterName: string, organizationName: string, rejectionReason?: string, locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({
@@ -163,6 +170,7 @@ export async function sendJoinRejectedEmail(memberEmail: string, memberName: str
 
 // --- 5. 다이렉트 미팅 제안 안내 ---
 export async function sendDirectRequestEmail(buyerEmail: string, buyerName: string, sellerName: string, proposalSnippet: string, locale: string = "ko") {
+  if(await practiceRole())return {success:true};
   try {
     const isEn = locale === "en";
     await mailer().emails.send({

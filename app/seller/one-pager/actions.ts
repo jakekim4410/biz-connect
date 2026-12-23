@@ -1,6 +1,6 @@
 "use server"
 
-import { db } from "@/lib/db";
+import { activeDb,practiceRole } from "@/lib/practice";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -39,6 +39,7 @@ const ERROR_MSG = {
  * Next.js Server Action의 1MB 제한 및 서버리스 타임아웃/페이로드 한도를 우회합니다.
  */
 export async function getPitchDeckUploadUrl(originalFilename: string) {
+  if(await practiceRole())return {success:false,error:"테스트 공간에는 4MB 이하 PDF만 올릴 수 있습니다."};
   const session = await getServerSession(authOptions);
   const locale = await getLocale();
   const msg = ERROR_MSG[locale];
@@ -91,6 +92,7 @@ export async function getPitchDeckUploadUrl(originalFilename: string) {
 }
 
 export async function saveOnePager(formData: FormData) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   const locale = await getLocale();
   const msg = ERROR_MSG[locale];
@@ -105,6 +107,7 @@ export async function saveOnePager(formData: FormData) {
 
   // 1. 파일 업로드 로직 (클라이언트에서 직접 업로드되지 않고 파일이 넘어온 경우의 Fallback)
   if (file && typeof file !== "string" && file.size > 0) {
+    if(await practiceRole())return {error:"테스트 공간에는 4MB 이하 PDF만 올릴 수 있습니다."};
     const isPdf = file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type.includes("pdf"));
     if (!isPdf) {
       return { error: locale === "ko" ? "PDF 파일만 업로드 가능합니다." : "Only PDF files are allowed." };

@@ -568,6 +568,7 @@ function RegisterForm() {
           if (result?.error) {
             setError(result.error); setIsPending(false);
           } else if (result?.success) {
+            if(result.practice){alert(ko?"테스트 회원을 등록했습니다. 테스트 관리자에서 확인하세요.":"Test member created. Review in test admin.");window.location.href="/";return;}
             alert(social?(result.approvalStatus==="PENDING"?(ko?"프로필이 제출되었습니다. 승인 후 매칭할 수 있습니다.":"Profile submitted for approval."):(ko?"프로필 등록 완료! 소셜 계정으로 로그인해 주세요.":"Profile ready. Sign in with your social account.")):result.role === "BUYER" && result.approvalStatus === "PENDING" ? r.successBuyer : r.successGeneral);
             window.location.href = "/login";
           }

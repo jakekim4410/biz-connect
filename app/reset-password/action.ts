@@ -1,9 +1,11 @@
 "use server";
 
+import {practiceRole} from "@/lib/practice";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
 export async function resetPasswordAction(token: string, password: string, locale: string = "ko") {
+  if(await practiceRole())return {success:false,error:"운영 복귀 후 비밀번호를 변경해 주세요."};
   try {
     // 1. 토큰으로 유저 찾기 및 만료 확인
     const user = await db.user.findFirst({

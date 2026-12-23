@@ -4,12 +4,13 @@ import { signOut } from "next-auth/react";
 import { useI18n } from "@/lib/i18n";
 import { LogOut } from "lucide-react";
 
-export default function LogoutButton() {
+export default function LogoutButton({practice=false}:{practice?:boolean}) {
   const { t } = useI18n();
 
   return (
     <button aria-label={t.common.logout}
       onClick={async () => {
+        if(practice) await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"exit"})}).catch(()=>{});
         await stopPush().catch(() => {});
         await signOut({ callbackUrl: "/" });
       }}

@@ -2,10 +2,11 @@ import {currentId} from "@/lib/currentId";
 import {paidMember} from "@/lib/plan";
 import {redirect} from "next/navigation";
 // app/admin/ai-search/page.tsx
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import AiSearchClient from "./AiSearchClient";
 
 export default async function AiSearchPage() {
+  const db = await activeDb();
   if((await paidMember(await currentId()))?.role!=="ADMIN") redirect("/hub?view=access");
   // 승인된 모든 회원사의 회사명 목록 (한글 + 영문 모두)
   const users = await db.user.findMany({

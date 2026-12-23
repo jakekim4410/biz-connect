@@ -1,0 +1,265 @@
+const assert = require("node:assert/strict");
+assert.equal(
+  process.env.DATABASE_URL,
+  "postgresql://biztest@127.0.0.1:55486/postgres",
+);
+const { PrismaClient } = require("@prisma/client");
+assert.equal(process.env.DIRECT_URL, process.env.DATABASE_URL);
+process.env.RESEND_API_KEY = "re_test";
+process.env.VAPID_PRIVATE_KEY = "";
+process.env.TURN_URL = "";
+process.env.LIVEKIT_URL = "ws://127.0.0.1:7880";
+process.env.LIVEKIT_API_KEY = "devkey";
+const db = new PrismaClient();
+const { chromium } = require("playwright");
+const { spawn } = require("child_process");
+const baseURL = "http://127.0.0.1:3448";
+process.env.LIVEKIT_API_SECRET = require("crypto")
+  .randomBytes(32)
+  .toString("hex");
+assert.ok(process.env.TEST_NODE_IP && process.env.TEST_LIVEKIT);
+const lk = spawn(
+  process.env.TEST_LIVEKIT,
+  [
+    "--bind",
+    "127.0.0.1",
+    "--node-ip",
+    process.env.TEST_NODE_IP,
+    "--udp-port",
+    "7882",
+  ],
+  {
+    env: {
+      ...process.env,
+      LIVEKIT_KEYS: "devkey: " + process.env.LIVEKIT_API_SECRET,
+    },
+    stdio: ["ignore", "ignore", "ignore"],
+    windowsHide: true,
+  },
+);
+const server = spawn(
+  process.execPath,
+  ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3448"],
+  {
+    env: {
+      ...process.env,
+      NEXTAUTH_SECRET: require("crypto").randomUUID(),
+      NEXTAUTH_URL: baseURL,
+      STUN_URL: "stun:127.0.0.1:3478",
+    },
+    stdio: "inherit",
+  },
+);
+let browser;
+(async () => {
+  const password = await require("bcryptjs").hash("test-only-password", 5);
+  const trial = Date.now();
+
+  const admin = await db.user.create({
+    data: {
+      email: "master" + trial + "@example.com",
+      companyName: "QA" + trial,
+      name: "Master",
+      password,
+      role: "ADMIN",
+      jobTitle: "tester",
+      phone: "01000000000",
+      isMaster: true,
+    },
+  });
+  const other = await db.user.create({
+    data: {
+      email: "member" + trial + "@example.com",
+      companyName: "Member" + trial,
+      name: "Member",
+      password,
+      role: "SELLER",
+      jobTitle: "tester",
+      phone: "01000000000",
+      isMaster: true,
+    },
+  });
+  await db.$executeRaw`DELETE FROM practice."Owner"`;
+  await db.$executeRaw`INSERT INTO practice."Owner"(id) VALUES (${admin.id})`;
+  browser = await chromium.launch({
+    executablePath: process.env.TEST_BROWSER,
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  });
+  await new Promise((r) => setTimeout(r, 900));
+  const login = async (account) => {
+    const p = await browser.newPage({
+      baseURL,
+      viewport: { width: 390, height: 900 },
+    });
+    p.on("pageerror", (e) => console.log("page error", e.message));
+    p.on("dialog", (d) => d.accept());
+    p.on("response", (r) => {
+      if (r.status() >= 400)
+        console.log("http", r.status(), new URL(r.url()).pathname);
+    });
+    p.setDefaultTimeout(13000);
+    await p.goto("/login");
+    await p.waitForTimeout(400);
+    await p.fill("#email", account.email);
+    await p.fill("#password", "test-only-password");
+    await p.click("form button[type=submit]");
+    await p.waitForURL("**/" + account.role.toLowerCase());
+    return p;
+  };
+  const post = (p, path, data) =>
+    p.request.post(baseURL + path, { headers: { Origin: baseURL }, data });
+  const practice = (p, action, role) =>
+    post(p, "/api/practice", { action, role });
+  const x = await login(other);
+  assert.equal((await practice(x, "switch", "ADMIN")).status(), 403);
+  await x
+    .context()
+    .addCookies([{ name: "biz-practice", value: "ADMIN", url: baseURL }]);
+  assert.equal((await practice(x, "solo")).status(), 403);
+  assert.equal(
+    (await (await x.request.get("/api/auth/session")).json()).user.role,
+    "SELLER",
+  );
+  console.log("PASS ordinary company master denied");
+  const p = await login(admin);
+  const tools = p.locator('aside[aria-label="마스터 테스트"]:visible');
+  const press = async (name) =>
+    tools.getByRole("button", { name, exact: true }).click();
+  const who = async () =>
+    (await (await p.request.get("/api/auth/session")).json()).user;
+  await press("역할 전환");
+  await press("셀러");
+  await p.waitForURL("**/seller");
+  assert.equal((await who()).role, "SELLER");
+  assert.equal((await practice(p, "reset")).status(), 200);
+  const up = await p.request.post(baseURL + "/api/seller/upload-deck", {
+    multipart: {
+      file: {
+        name: "sample.pdf",
+        mimeType: "application/pdf",
+        buffer: Buffer.from("%PDF-1.4\n%%EOF"),
+      },
+    },
+  });
+  assert.equal(up.status(), 200);
+  assert.equal(
+    (await p.request.get(baseURL + "/api/seller/upload-deck")).status(),
+    200,
+  );
+  console.log("PASS practice PDF");
+  await p.reload();
+  await tools.waitFor();
+  assert(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.screenshot({ path: "scratch/master-mobile.png" });
+  assert.equal(
+    (await post(p, "/api/payments", { action: "start" })).status(),
+    403,
+  );
+  const search = await post(p, "/api/ai-search", {
+    query: "AI",
+    searchRole: "BUYER",
+  });
+  assert.equal((await search.json()).results[0].companyName, "브릿지벤처스");
+  await press("혼자 미팅 열기");
+  await p.waitForURL("**/instant/*");
+  const id = Number(p.url().split("/").pop());
+  assert(id >= 1100000000);
+  await p.getByText("듣기만 하기", { exact: true }).click();
+  await p.getByText("참여자 · 1 / 6", { exact: true }).waitFor();
+  await p.getByText("모두 종료하고 일지 작성").click();
+  await p.fill("[name=topic]", "혼자 실습 " + trial);
+  await p.fill("[name=advice]", "의견");
+  await p.fill("[name=nextSteps]", "다음");
+  await p.getByText("일지 제출", { exact: true }).click();
+  await p.getByText(/제출 완료/).waitFor();
+  console.log("PASS solo open, join, end and journal");
+  await press("혼자 미팅 열기");
+  await p.waitForURL(
+    (url) =>
+      url.pathname.startsWith("/instant/") && !url.pathname.endsWith("/" + id),
+  );
+  const second = Number(p.url().split("/").pop());
+  assert.equal(
+    (
+      await post(p, "/api/instant", {
+        meetingId: second,
+        action: "invite",
+        userId: 1000000002,
+      })
+    ).status(),
+    200,
+  );
+  await press("바이어 · 멘토");
+  await p.getByText("테스트 중 · 바이어 · 멘토").waitFor();
+  assert(p.url().endsWith("/instant/" + second));
+  console.log("PASS invited role opens same room");
+  await press("테스트 관리자");
+  await p.waitForURL("**/admin");
+  await p.goto("/admin/journals");
+  await p.getByText("혼자 실습 " + trial, { exact: false }).waitFor();
+  await press("매칭된 미팅 열기");
+  await p.waitForURL("**/meetings/*");
+  const meetingId = Number(p.url().split("/").pop());
+  assert.equal((await who()).role, "BUYER");
+  assert.equal(
+    (
+      await post(p, "/api/messages", { meetingId, content: "바이어 실습" })
+    ).status(),
+    200,
+  );
+  await press("셀러");
+  await p.getByText("테스트 중 · 셀러", { exact: true }).waitFor();
+  assert(p.url().endsWith("/meetings/" + meetingId));
+  await p.goto("/chat/" + meetingId);
+  await p.getByText("바이어 실습").waitFor();
+  assert.equal(
+    (
+      await post(p, "/api/messages", { meetingId, content: "셀러 실습" })
+    ).status(),
+    200,
+  );
+  await press("바이어 · 멘토");
+  await p.getByText("테스트 중 · 바이어 · 멘토").waitFor();
+  await p.goto("/chat/" + meetingId);
+  await p.getByText("셀러 실습").waitFor();
+  await press("테스트 도구");
+  await press("19,900원 모의 결제");
+  await p.waitForURL("**/billing");
+  await press("운영 복귀");
+  await p.waitForURL("**/admin");
+  assert.equal(Number((await who()).id), admin.id);
+  assert.equal(await db.message.count({ where: { meetingId } }), 0);
+  assert.equal(await db.instantRoom.count({ where: { id } }), 0);
+  assert.equal(await db.appNotice.count({ where: { userId: admin.id } }), 0);
+  assert.equal(await db.purchase.count({ where: { userId: 1000000002 } }), 0);
+  console.log(
+    "PASS roles, simulated AI & payment, two-way chat, admin review and live isolation",
+  );
+})()
+  .catch(async (e) => {
+    console.error(e);
+    process.exitCode = 1;
+    for (const ctx of browser?.contexts() ?? []) {
+      const p = ctx.pages()[0];
+      console.log(
+        p.url(),
+        (
+          await p
+            .locator("body")
+            .innerText()
+            .catch(() => "")
+        ).slice(0, 380),
+      );
+    }
+  })
+  .finally(async () => {
+    await browser?.close();
+    await db.$disconnect();
+    server.kill();
+    lk.kill();
+  });

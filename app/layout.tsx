@@ -1,3 +1,5 @@
+import MasterTools from "@/components/MasterTools";
+import { master,practiceRole } from "@/lib/practice";
 import {pendingSocial} from "@/lib/social";
 import GuestNav from "@/components/GuestNav";
 import QuickMeeting from "@/components/QuickMeeting";
@@ -22,6 +24,8 @@ export default async function RootLayout({
   const session = await getServerSession(authOptions);
   const onboarding = !session && (await pendingSocial())?.purpose==="member";
   const user = session?.user as any;
+  const canPractice = user?.practice || (user?.role==="ADMIN" && await master());
+  const role=canPractice?await practiceRole():null;
 
   return (
     <html lang="ko">
@@ -66,7 +70,7 @@ export default async function RootLayout({
                       <NavUserInfo user={user} />
 
                       <div className="pl-2 border-l border-slate-200 h-6 flex items-center shrink-0">
-                        <LogoutButton />
+                        <LogoutButton practice={!!role} />
                       </div>
                     </>
                   ) : null}
@@ -77,6 +81,7 @@ export default async function RootLayout({
 
             {/* 메인 콘텐츠 영역 */}
             <main className="min-h-[calc(100dvh-4rem)]">
+              {canPractice && <MasterTools role={role}/>}
               {session&&<QuickMeeting/>}
               {children}
             </main>

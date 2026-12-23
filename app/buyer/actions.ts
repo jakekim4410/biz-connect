@@ -5,7 +5,7 @@ import { authorized, ownsMeeting, ownsSlot, confirmSlot } from "@/lib/matching";
 import { changed, activeMeetings } from "@/lib/meetingChanges";
 import { notify } from "@/lib/notify";
 import { slotEnd } from "@/lib/meetingTime";
-import { db } from "../../lib/db"; // (또는 "@/lib/db")
+import { activeDb } from "@/lib/practice";
 import { revalidatePath } from "next/cache";
 import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinRejectedEmail } from "@/lib/email";
 // 💡 [추가] 로그인 세션 확인을 위한 import
@@ -28,6 +28,7 @@ const REJECTION_REASONS = {
 
 // 1. 예약 생성 (장소 포함)
 export async function createSlotAction(formData: FormData, buyerId: number) {
+  const db = await activeDb();
   if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
@@ -60,6 +61,7 @@ export async function createSlotAction(formData: FormData, buyerId: number) {
 
 // 2. 예약 수정 (장소 수정 포함)
 export async function updateSlotAction(slotId: number, formData: FormData) {
+  const db = await activeDb();
   if (!await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
@@ -100,6 +102,7 @@ export async function updateSlotAction(slotId: number, formData: FormData) {
 // 3. 예약 취소 
 // [UPDATE] locale 파라미터 추가
 export async function deleteSlotAction(slotId: number, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
@@ -125,6 +128,7 @@ export async function deleteSlotAction(slotId: number, locale: Locale = "ko") {
 }
 
 export async function handleStatusAction(meetingId: number, slotId: number, action: string, rejectionReason?: string, locale: Locale = "ko") {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
@@ -171,6 +175,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
 
 // 5. 장소 변경 요청 (바이어가 셀러에게 제안)
 export async function requestLocationChange(meetingId: number, newLocation: string) {
+  const db = await activeDb();
   if (!await ownsMeeting("BUYER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const proposal=await db.meeting.update({
     where: { id: meetingId },
@@ -186,6 +191,7 @@ export async function requestLocationChange(meetingId: number, newLocation: stri
 
 // 6. 장소 변경 응답 (셀러가 결정)
 export async function respondLocationChange(meetingId: number, action: "ACCEPT" | "REJECT") {
+  const db = await activeDb();
   if (!await ownsMeeting("SELLER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const meeting = await db.meeting.findUnique({ where: { id: meetingId } });
   if(!meeting?.pendingLocation || meeting.locationChangeStatus!=="PENDING")return {success:false};
@@ -215,6 +221,7 @@ export async function respondLocationChange(meetingId: number, action: "ACCEPT" 
 
 // 7. 멤버 승인/거절 처리 (바이어 마스터 전용)
 export async function handleMemberStatus(memberId: number, status: "APPROVED" | "REJECTED", reason?: string) {
+  const db = await activeDb();
   if (!await authorized("BUYER",memberId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -264,6 +271,7 @@ export async function handleMemberStatus(memberId: number, status: "APPROVED" | 
 
 // 8. 바이어 마스터 권한 위임
 export async function transferMasterRole(newMasterId: number) {
+  const db = await activeDb();
   if (!await authorized("BUYER",newMasterId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -286,6 +294,7 @@ export async function transferMasterRole(newMasterId: number) {
 // 9. 다이렉트 제안 미팅 수락 및 슬롯 매핑
 // [UPDATE] locale 파라미터 추가
 export async function acceptDirectMeetingAction(meetingId: number, slotId: number, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsMeeting("BUYER",meetingId,true) || !await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);
@@ -356,6 +365,7 @@ export async function acceptDirectMeetingAction(meetingId: number, slotId: numbe
 
 // 10. 다이렉트 제안 미팅 거절 (전용 액션)
 export async function rejectDirectMeetingAction(meetingId: number, reason?: string, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsMeeting("BUYER",meetingId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);
@@ -388,6 +398,7 @@ export async function rejectDirectMeetingAction(meetingId: number, reason?: stri
 
 // B-S1. 바이어가 셀러 슬롯에 미팅 신청
 export async function applyToSellerSlotAction(formData: FormData, buyerId: number) {
+  const db = await activeDb();
   if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   try {
     const session = await getServerSession(authOptions);
@@ -453,6 +464,7 @@ export async function applyToSellerSlotAction(formData: FormData, buyerId: numbe
 
 // B-S2. 바이어가 셀러에게 다이렉트 제안 (슬롯 없이)
 export async function sendDirectMeetingToSellerAction(formData: FormData, buyerId: number) {
+  const db = await activeDb();
   if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   try {
     const session = await getServerSession(authOptions);

@@ -1,10 +1,12 @@
 "use server";
 
+import {practiceRole} from "@/lib/practice";
 import { db } from "@/lib/db";
 import { sendForgotPasswordEmail } from "@/lib/email";
 import crypto from "crypto";
 
 export async function forgotPasswordAction(email: string, locale: string = "ko") {
+  if(await practiceRole())return {success:false,error:"운영 복귀 후 비밀번호를 변경해 주세요."};
   try {
     // 1. 유저 존재 여부 확인
     const user = await db.user.findUnique({

@@ -1,3 +1,4 @@
+import {practiceRole} from "@/lib/practice";
 import { db } from "@/lib/db";
 import { currentId } from "@/lib/currentId";
 import { confirm, paymentConfig, startOrder, reconcile } from "@/lib/payments";
@@ -7,6 +8,7 @@ function error(status: number) {
   return Response.json({ error: status }, { status });
 }
 export async function POST(req: Request) {
+  if(await practiceRole())return new Response(null,{status:403});
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
     req.headers.get("origin") !== new URL(process.env.NEXTAUTH_URL || req.url).origin

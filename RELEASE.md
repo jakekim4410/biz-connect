@@ -70,3 +70,9 @@ node tests/flow.cjs
 - 판매 금액은 19,900원이며 1인 30일 단건이다. 승인 시점부터 720시간 유효하다. 이용 기간이 남아 있으면 새 주문을 받지 않는다. /billing 페이지는 본인의 최근 주문 100개를 표시한다. 관리자는 전체 최근 100개를 본다. 관리자 수동 권한은 별도다.
 - 환불 실행은 토스 상점관리자에서 처리한다. 웹훅 또는 결제 상태 다시 확인으로 전체·부분 취소가 확인되면 해당 거래의 이용권을 중지한다. 부분 환불 처리는 운영자가 검토한다. 승인 결과가 불명확한 경우 추가 주문을 잠그고 재조회한다. 매일 인증된 상태 확인 작업에서는 최대 20개를 보조 점검한다.
 - 로컬 격리 DB 테스트는 node tests/payments.cjs individual, node tests/payments.cjs test, node tests/payments.cjs live, node tests/payments.cjs off 순으로 실행한다. 네 가지 테스트 모두 SDK 결제창과 PG API를 가상 응답으로 대체한다.
+
+## Master practice
+
+After provisioning the public schema and verifying the intended owner is the first approved ADMIN with isMaster, generate SQL with `node prisma/practice.cjs` and apply once via Prisma db execute using the schema owner. Verify practice."Owner" contains only the intended admin. Keep practice private and apply future model changes there too. Review the explicit reset table list with schema changes. Never expose the practice schema through the public API.
+
+Run `node tests/master.cjs` against a disposable local PostgreSQL with both schemas, a local LiveKit executable and Chrome. Role selection applies to the browser session. Reset clears only test data. Payments and AI are simulated. Calls use the configured media server with separate room names.

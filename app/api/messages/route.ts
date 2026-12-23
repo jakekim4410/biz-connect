@@ -1,5 +1,5 @@
 import { notify } from "@/lib/notify";
-import { db } from "@/lib/db";
+import { activeDb, table } from "@/lib/practice";
 import { currentId } from "@/lib/currentId";
 
 const include = {
@@ -23,6 +23,7 @@ const member = (uid: number) => [
 ];
 
 export async function GET(req: Request) {
+  const db = await activeDb();
   const params = new URL(req.url).searchParams;
   const id = Number(params.get("meetingId")),
     after = Number(params.get("after"));
@@ -47,6 +48,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const db = await activeDb();
   const uid = await currentId();
   if (!uid) return fail(401);
   if (!req.headers.get("content-type")?.startsWith("application/json"))
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
   const result = await db.$transaction(async (tx) => {
     const [m] = await tx.$queryRaw<
       { buyerId: number; sellerId: number; picId: number | null }[]
-    >`SELECT "buyerId","sellerId","picId" FROM "Meeting" WHERE id=${meetingId} AND ${uid} IN ("buyerId","sellerId","picId") FOR UPDATE`;
+    >`SELECT "buyerId","sellerId","picId" FROM ${table(db,"Meeting")} WHERE id=${meetingId} AND ${uid} IN ("buyerId","sellerId","picId") FOR UPDATE`;
     if (!m) return null;
     if (clientId) {
       const existing = await tx.message.findUnique({

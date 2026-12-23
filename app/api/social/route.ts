@@ -1,3 +1,4 @@
+import {practiceRole} from "@/lib/practice";
 import { pendingSocial } from "@/lib/social";
 import { db } from "@/lib/db";
 const fields = new Set([
@@ -26,6 +27,7 @@ const fields = new Set([
   "linkedinUrl",
 ]);
 export async function GET() {
+  if(await practiceRole())return new Response(null,{status:403});
   const identity = await pendingSocial();
   const headers = { "Cache-Control": "no-store" };
   if (!identity) return Response.json(null, { headers });
@@ -44,6 +46,7 @@ export async function GET() {
   );
 }
 export async function POST(request: Request) {
+  if(await practiceRole())return new Response(null,{status:403});
   const identity = await pendingSocial();
   if (identity?.purpose !== "member")
     return new Response(null, { status: 401 });

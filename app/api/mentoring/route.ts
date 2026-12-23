@@ -2,7 +2,7 @@ import { notify } from "@/lib/notify";
 import { createHmac } from "node:crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { activeDb, table, isPractice } from "@/lib/practice";
 import type { Prisma } from "@prisma/client";
 
 import { media, closeRoom, issueEntry, roomName } from "@/lib/mediaServer";
@@ -25,6 +25,8 @@ function iceServers(uid: number): RTCIceServer[] {
 }
 
 export async function POST(request: Request) {
+  const db = await activeDb();
+  const practice=isPractice(db);
   const session = await getServerSession(authOptions);
   const uid = Number((session?.user as { id?: string })?.id);
   if (!uid) return error(401);
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
   async function handle(tx: Prisma.TransactionClient) {
     // Serialize room resets and final submission against the same meeting.
     if (!["poll","load","entry"].includes(action)) {
-      await tx.$queryRaw`SELECT id FROM "Meeting" WHERE id = ${meetingId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM ${table(db,"Meeting")} WHERE id = ${meetingId} FOR UPDATE`;
     }
     const m = await tx.meeting.findUnique({
       where: { id: meetingId },
@@ -148,7 +150,7 @@ export async function POST(request: Request) {
     if (media) {
       if (action !== "entry") return error(400);
       try {
-        return reply(await issueEntry(meetingId, uid, actor.name + " · " + actor.companyName, endTime));
+        return reply(await issueEntry(meetingId, uid, actor.name + " · " + actor.companyName, endTime, practice));
       } catch {
         return error(503);
       }
@@ -177,10 +179,10 @@ export async function POST(request: Request) {
   if (result.ok && recipients.length) notify(action === "invite" ? "invitation" : "extended", recipients, meetingId);
   if (result.ok && media) {
     if (action === "end" || shouldClose) {
-      await closeRoom(meetingId);
+      await closeRoom(meetingId,practice);
     }
     if (action === "uninvite") {
-      await media.removeParticipant(roomName(meetingId), String(body.userId)).catch(() => {});
+      await media.removeParticipant(roomName(meetingId,practice), String(body.userId)).catch(() => {});
     }
   }
   return result;

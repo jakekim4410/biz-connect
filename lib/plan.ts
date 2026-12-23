@@ -1,5 +1,6 @@
-import { db } from "./db";
+import { activeDb } from "@/lib/practice";
 export async function paidMember(id: number) {
+  const db = await activeDb();
   if (!Number.isSafeInteger(id) || id <= 0) return null;
   return db.user.findFirst({
     where: {

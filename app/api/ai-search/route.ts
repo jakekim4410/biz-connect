@@ -2,7 +2,7 @@ import {paidMember} from "@/lib/plan";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { activeDb,isPractice } from "@/lib/practice";
 import { anthropic } from "@/lib/anthropic";
 import { supabase } from "@/lib/supabase";
 
@@ -46,6 +46,7 @@ function hasGoodDBMatch(query: string, candidates: any[]): boolean {
 }
 
 export async function POST(req: Request) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   if (!session?.user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -67,6 +68,14 @@ export async function POST(req: Request) {
   // ─────────────────────────────────────────────
   // [신규] 쿼리 언어 감지 — 이후 프롬프트에 주입
   // ─────────────────────────────────────────────
+  if(isPractice(db)){
+    const users=await db.user.findMany({where:{role:searchRole,approvalStatus:"APPROVED"},include:{onePager:true},take:5});
+    return NextResponse.json({isFallback:true,results:users.map(({companyName,onePager},i)=>({
+      companyName,matchScore:95-i*5,matchReason:"[테스트] 등록된 가상 회원으로 구성한 추천 예시입니다.",
+      basicInfo:{industry:onePager?.industrySector||"기술 투자",stage:onePager?.investmentStage||"Seed",tech:onePager?.primaryTech||"AI",product:onePager?.productType||"투자 및 멘토링"},
+      webInfo:"실제 AI 검색 및 토큰 사용 없음"
+    }))});
+  }
   const detectedLang = detectQueryLanguage(query);
   const langInstruction =
     detectedLang === "ko"

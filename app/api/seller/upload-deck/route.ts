@@ -1,3 +1,4 @@
+import {practiceRole,practiceClient} from "@/lib/practice";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user || (session.user as any).role !== "SELLER") {
@@ -25,6 +27,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "PDF 파일만 업로드 가능합니다." }, { status: 400 });
     }
 
+    if(await practiceRole()){
+      if(file.size>4*1024*1024)return NextResponse.json({error:"테스트 PDF는 4MB 이하로 선택하세요."},{status:413});
+      const bytes=Buffer.from(await file.arrayBuffer());
+      if(!bytes.subarray(0,5).equals(Buffer.from("%PDF-")))return NextResponse.json({error:"PDF only"},{status:400});
+      await practiceClient().$executeRaw`INSERT INTO practice."Deck"(id,content) VALUES (1,${bytes}) ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content`;
+      return NextResponse.json({success:true,publicUrl:"/api/seller/upload-deck"});
+    }
     const lastDotIndex = file.name.lastIndexOf(".");
     const baseName = lastDotIndex !== -1 ? file.name.substring(0, lastDotIndex) : file.name;
     const safeName = baseName
@@ -58,3 +67,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
+
+export async function GET(){
+  if(!await practiceRole())return new Response(null,{status:403});
+  const [row]=await practiceClient().$queryRaw<{content:Uint8Array}[]>`SELECT content FROM practice."Deck" WHERE id=1`;
+  if(!row)return new Response(null,{status:404});
+  return new Response(new Uint8Array(row.content),{headers:{"Content-Type":"application/pdf","Content-Disposition":"attachment; filename=practice.pdf","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+}

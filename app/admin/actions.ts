@@ -4,14 +4,16 @@ import { changed, activeMeetings, participants } from "@/lib/meetingChanges";
 import { notify } from "@/lib/notify";
 import { isCurrentAdmin } from "@/lib/adminAccess";
 import { slotEnd, minutesBetween } from "@/lib/meetingTime";
-import { db } from "@/lib/db";
+import { activeDb,isPractice,actors } from "@/lib/practice";
 import { revalidatePath } from "next/cache";
 import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinRejectedEmail } from "@/lib/email";
 
 // --- 1. 유저 관련 액션 ---
 
 export async function updateUserAdmin(id: number, data: any) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
+  if(isPractice(db) && Object.values(actors).some(actor=>actor===id && (actors[data.role as keyof typeof actors]!==id||data.approvalStatus!=="APPROVED"||!data.isMaster)))return {success:false,error:"테스트 역할의 권한은 유지해야 합니다."};
   try {
     const previous = await db.user.findUnique({where:{id},select:{approvalStatus:true,name:true,email:true,phone:true,companyName:true,jobTitle:true,role:true,isMaster:true}});
     await db.user.update({
@@ -60,6 +62,7 @@ export async function updateUserAdmin(id: number, data: any) {
 }
 
 export async function approveUserQuickly(id: number) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.user.update({
@@ -83,7 +86,9 @@ export async function approveUserQuickly(id: number) {
 }
 
 export async function deleteUser(userId: number) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
+  if(isPractice(db)&&Object.values(actors).some(actor=>actor===userId))return {success:false,error:"테스트 역할은 삭제할 수 없습니다."};
   try {
     await db.user.delete({ where: { id: userId } });
     revalidatePath("/admin");
@@ -97,6 +102,7 @@ export async function deleteUser(userId: number) {
 // --- 2. 슬롯 관련 액션 ---
 
 export async function updateTimeSlotLocation(slotId: number, location: string) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const before=await db.timeSlot.findUniqueOrThrow({where:{id:slotId}});
@@ -114,6 +120,7 @@ export async function updateTimeSlotLocation(slotId: number, location: string) {
 }
 
 export async function deleteTimeSlot(slotId: number) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const affected=await activeMeetings(slotId);
@@ -129,6 +136,7 @@ export async function deleteTimeSlot(slotId: number) {
 // --- 3. 매칭(미팅) 관련 액션 ---
 
 export async function updateMeetingStatus(id: number, status: string) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const before=await db.meeting.findUniqueOrThrow({where:{id},select:{status:true}});
@@ -179,6 +187,7 @@ export async function updateMeetingStatus(id: number, status: string) {
 }
 
 export async function updateMeetingLocation(meetingId: number, location: string) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const before=await db.meeting.findUniqueOrThrow({where:{id:meetingId},select:{...participants,location:true}});
@@ -193,6 +202,7 @@ export async function updateMeetingLocation(meetingId: number, location: string)
 }
 
 export async function updateMeetingDateTime(slotId: number, dateStr: string, timeStr: string, duration: number) {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const newDateTime = new Date(`${dateStr}T${timeStr}:00Z`);

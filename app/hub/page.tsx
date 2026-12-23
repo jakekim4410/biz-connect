@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { autoExpirePastMeetings } from "../api/meetings/expire/action";
 import Hub from "./Hub";
 import "./hub.css";
 
 const basic = { id: true, companyName: true, role: true } as const;
 async function load(id: number) {
+  const db = await activeDb();
   const me = await db.user.findFirst({
     where: { id, approvalStatus: "APPROVED" },
     include: {

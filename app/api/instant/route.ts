@@ -1,5 +1,5 @@
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
+import { activeDb, table, isPractice } from "@/lib/practice";
 import { media, issueEntry, closeRoom, roomName } from "@/lib/mediaServer";
 import { capacity } from "@/lib/meetingTime";
 import { notify } from "@/lib/notify";
@@ -17,6 +17,8 @@ const valid = (id: number) =>
 const recent = () => ({ seenAt: { gt: new Date(Date.now() - 45000) } });
 
 export async function POST(req: Request) {
+  const db = await activeDb();
+  const practice=isPractice(db);
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return fail(415);
   const uid = await currentId();
@@ -33,7 +35,7 @@ export async function POST(req: Request) {
   const now = new Date();
   if (action === "create") {
     const room = await db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "User" WHERE id=${uid} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM ${table(db,"User")} WHERE id=${uid} FOR UPDATE`;
       const active = await tx.instantRoom.findFirst({
         where: { hostId: uid, endedAt: null, expiresAt: { gt: now } },
         select: { id: true },
@@ -98,7 +100,7 @@ export async function POST(req: Request) {
           where: {
             ...eligible,
             id: { notIn: [uid, ...room.seats.map((s) => s.userId)] },
-            presence: recent(),
+            ...(practice?{}:{presence:recent()}),
             OR: [
               { name: { contains: term, mode: "insensitive" } },
               { companyName: { contains: term, mode: "insensitive" } },
@@ -118,15 +120,16 @@ export async function POST(req: Request) {
             key,
             uid,
             actor.name + " · " + actor.companyName,
-            room.expiresAt,
+            room.expiresAt,practice,
           ),
         );
       } catch {
         return fail(503);
       }
     }
-    if (ended && body.connected && !room.endedAt) await closeRoom(key);
+    if (ended && body.connected && !room.endedAt) await closeRoom(key,practice);
     return ok({
+      practice,
       mentor: owner,
       invited: !owner,
       group: true,
@@ -159,7 +162,7 @@ export async function POST(req: Request) {
   }
   let target = 0;
   const result = await db.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "InstantRoom" WHERE id=${id} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM ${table(db,"InstantRoom")} WHERE id=${id} FOR UPDATE`;
     const room = await tx.instantRoom.findUnique({
       where: { id },
       include: { seats: true },
@@ -216,7 +219,7 @@ export async function POST(req: Request) {
       where: {
         ...eligible,
         ...(valid(userId)
-          ? { id: userId, presence: recent() }
+          ? { id: userId,...(practice?{}:{presence:recent()}) }
           : { email: { equals: email, mode: "insensitive" } }),
       },
       select: { id: true },
@@ -240,10 +243,10 @@ export async function POST(req: Request) {
     return ok({ invited: true });
   });
   if (result.ok) {
-    if (action === "end") await closeRoom(key);
+    if (action === "end") await closeRoom(key,practice);
     if (action === "uninvite")
       await media
-        .removeParticipant(roomName(key), String(userId))
+        .removeParticipant(roomName(key,practice), String(userId))
         .catch(() => {});
     if (target) notify("instant", [target], id);
     if (action === "submit") notify("journal", "admins");

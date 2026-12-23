@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 
 export default async function InvitedMeetings({ userId }: {userId: number}) {
+  const db = await activeDb();
   if (!process.env.LIVEKIT_URL || !process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET) return null;
   const list = await db.meeting.findMany({
     where: {

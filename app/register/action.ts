@@ -2,12 +2,13 @@
 
 import { notify } from "@/lib/notify";
 import { pendingSocial, clearSocial } from "@/lib/social";
-import { db } from "@/lib/db";
+import {activeDb,isPractice} from "@/lib/practice";
 import bcrypt from "bcryptjs";
 import { sendRegistrationReceivedEmail, sendJoinRequestEmail } from "@/lib/email";
 
 // 1. 유사 회사명 존재 여부 확인 — 마스터 이름(한글/영문) + 회사 영문명 포함
 export async function checkExistingCompanyAction(companyName: string) {
+  const db=await activeDb();
   if (!companyName || companyName.length < 2) return [];
   try {
     const existingCompanies = await db.user.findMany({
@@ -35,6 +36,7 @@ export async function checkExistingCompanyAction(companyName: string) {
 
 // 2. 사업자등록번호로 동일 회사 존재 여부 확인
 export async function checkExistingBusinessNumberAction(businessNumber: string) {
+  const db=await activeDb();
   if (!businessNumber || businessNumber.length < 5) return null;
   try {
     return await db.user.findFirst({
@@ -50,6 +52,7 @@ export async function checkExistingBusinessNumberAction(businessNumber: string) 
 
 // 3. 이메일 중복 확인
 export async function checkExistingEmailAction(email: string) {
+  const db=await activeDb();
   if (!email) return false;
   try {
     const existingUser = await db.user.findUnique({ where: { email }, select: { id: true } });
@@ -66,6 +69,7 @@ export async function checkExistingEmailAction(email: string) {
 
 // 4. 회원가입 처리
 export async function registerUserAction(formData: FormData) {
+  const db=await activeDb();
   const email             = formData.get("email") as string;
   const phone             = formData.get("phone") as string;
   const password          = formData.get("password") as string;
@@ -174,7 +178,7 @@ export async function registerUserAction(formData: FormData) {
       const newUser = await tx.user.create({
         data: {
           email,
-          password: hashedPassword,
+          password: isPractice(db)?'!test':hashedPassword,
           ...(social && { identities: { create: { provider: social.provider, subject: social.subject } } }),
           name,
           nameEn,
@@ -276,7 +280,7 @@ export async function registerUserAction(formData: FormData) {
 
     if (social) await clearSocial();
     if (approvalStatus === "PENDING") notify("registration","admins");
-    return { success: true, role: newUser.role, approvalStatus: newUser.approvalStatus };
+    return { success: true, practice:isPractice(db), role: newUser.role, approvalStatus: newUser.approvalStatus };
 
   } catch (e: any) {
     console.error("DB 저장 에러:", e);

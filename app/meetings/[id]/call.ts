@@ -9,6 +9,7 @@ export type Journal = {
 };
 
 export type Room = {
+  practice?: boolean;
   mentor: boolean;
   group: boolean;
   invited: boolean;

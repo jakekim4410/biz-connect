@@ -2,7 +2,7 @@ import BrandWait from "@/components/BrandWait";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { currentId } from "@/lib/currentId";
 import InvitedMeetings from "@/components/InvitedMeetings";
 import {
@@ -40,6 +40,7 @@ const tools = [
 ] as const;
 
 async function Overview() {
+  const db = await activeDb();
   const [members, matches, slots] = await Promise.all([
     db.user.count({ where: { approvalStatus: "PENDING" } }),
     db.meeting.count({ where: { status: "PENDING" } }),
@@ -117,6 +118,7 @@ async function Overview() {
 }
 
 async function Content({ tab }: { tab: string }) {
+  const db = await activeDb();
   if (tab === "home") return <Overview />;
   const users =
     tab === "users"
@@ -173,6 +175,7 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
+  const db = await activeDb();
   const id = await currentId();
   if (
     !id ||

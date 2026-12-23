@@ -1,11 +1,12 @@
 import { notify } from "@/lib/notify";
 import { isCurrentAdmin } from "@/lib/adminAccess";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { revalidatePath } from "next/cache";
 import { MapPin } from "lucide-react";
 
 export default async function MeetingsPage() {
+  const db = await activeDb();
   if (!await isCurrentAdmin()) redirect("/");
   const meetings = await db.meeting.findMany({
     include: { buyer: true, seller: true, timeSlot: true },
@@ -14,6 +15,7 @@ export default async function MeetingsPage() {
 
   async function updateStatus(formData: FormData) {
     "use server";
+  const db = await activeDb();
     if (!await isCurrentAdmin()) return;
     const meetingId = Number(formData.get("meetingId"));
     const status = formData.get("status") as string;

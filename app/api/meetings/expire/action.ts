@@ -1,6 +1,6 @@
 "use server";
 import {notify} from "@/lib/notify";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 
 /**
  * 지난 일정 미팅 자동 폐기 (서버 액션)
@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
  * - 셀러: "일정이 지난 미팅으로 자동 거절 처리되었습니다" 메시지와 함께 거절
  */
 export async function autoExpirePastMeetings() {
+  const db = await activeDb();
   try {
     const now = new Date();
 

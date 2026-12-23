@@ -1,6 +1,6 @@
 import {notify} from "./notify";
 import { currentId } from "./currentId";
-import { db } from "./db";
+import { activeDb } from "@/lib/practice";
 
 type Role = "BUYER" | "SELLER";
 
@@ -9,6 +9,7 @@ export async function authorized(
   owner: number | null,
   masterOnly = false,
 ) {
+  const db = await activeDb();
   const id = await currentId();
   if (!id || !owner) return false;
   const user = await db.user.findFirst({
@@ -25,6 +26,7 @@ export async function authorized(
 }
 
 export async function ownsSlot(role: Role, id: number) {
+  const db = await activeDb();
   const slot = await db.timeSlot.findUnique({ where: { id } });
   return (
     slot?.slotOwner === role &&
@@ -33,6 +35,7 @@ export async function ownsSlot(role: Role, id: number) {
 }
 
 export async function ownsMeeting(role: Role, id: number, direct = false) {
+  const db = await activeDb();
   const m = await db.meeting.findUnique({ where: { id } });
   if (
     !m ||
@@ -51,6 +54,7 @@ export async function confirmSlot(
   picId: number,
   rejectionReason: string,
 ) {
+  const db = await activeDb();
   return db.$transaction(async (tx) => {
     const slot = await tx.timeSlot.update({
       where: { id: slotId, status: "OPEN" },

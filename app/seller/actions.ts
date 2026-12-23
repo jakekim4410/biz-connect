@@ -4,7 +4,7 @@ import { authorized, ownsMeeting, ownsSlot, confirmSlot } from "@/lib/matching";
 import { changed, activeMeetings } from "@/lib/meetingChanges";
 import { notify } from "@/lib/notify";
 import { slotEnd, durations } from "@/lib/meetingTime";
-import { db } from "@/lib/db";
+import { activeDb,practiceRole } from "@/lib/practice";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -27,6 +27,7 @@ const SELLER_REJECTION_REASONS = {
 
 // 1. 미팅 신청 (일반 예약 & 다이렉트 제안 포함)
 export async function applyMeetingAction(formData: FormData, sellerId: number) {
+  const db = await activeDb();
   if (!await authorized("SELLER",sellerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   try {
     const session = await getServerSession(authOptions);
@@ -138,6 +139,7 @@ export async function applyMeetingAction(formData: FormData, sellerId: number) {
 
 // 2. 멤버 승인/거절 처리 (마스터 전용)
 export async function handleMemberStatus(memberId: number, status: "APPROVED" | "REJECTED", reason?: string) {
+  const db = await activeDb();
   if (!await authorized("SELLER",memberId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -205,6 +207,7 @@ export async function handleMemberStatus(memberId: number, status: "APPROVED" | 
 
 // 3. 마스터 권한 위임
 export async function transferMasterRole(newMasterId: number) {
+  const db = await activeDb();
   if (!await authorized("SELLER",newMasterId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -226,6 +229,7 @@ export async function transferMasterRole(newMasterId: number) {
 
 // 4. 거절된 유저 정보 수정 및 재신청
 export async function reRequestApprovalAction(formData: FormData) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
   
@@ -271,6 +275,7 @@ export async function reRequestApprovalAction(formData: FormData) {
 
 // 5. 원페이저 저장 및 전사 동기화
 export async function saveOnePager(formData: FormData) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   if (!session?.user || (session.user as any).role !== "SELLER") return { error: "권한이 없습니다." };
 
@@ -279,6 +284,7 @@ export async function saveOnePager(formData: FormData) {
   let pitchDeckUrl = formData.get("pitchDeckUrl") as string;
 
   if (file && file.size > 0) {
+    if(await practiceRole())return {error:"File uploads are disabled in practice."};
     const isPdf = file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type.includes('pdf'));
     if (!isPdf) {
       return { error: "PDF 파일만 업로드 가능합니다." };
@@ -360,6 +366,7 @@ export async function saveOnePager(formData: FormData) {
 
 // 6. 유사 회사명 존재 여부 확인 (재신청 폼에서 사용)
 export async function checkExistingCompanyAction(companyName: string) {
+  const db = await activeDb();
   if (!companyName || companyName.length < 2) return[];
 
   try {
@@ -389,6 +396,7 @@ export async function checkExistingCompanyAction(companyName: string) {
 
 // 7. 사업자등록번호로 동일 회사 존재 여부 확인 (재신청 폼에서 사용)
 export async function checkExistingBusinessNumberAction(businessNumber: string) {
+  const db = await activeDb();
   if (!businessNumber || businessNumber.length < 10) return null;
 
   try {
@@ -414,6 +422,7 @@ export async function checkExistingBusinessNumberAction(businessNumber: string) 
 
 // S1. 셀러 슬롯 생성
 export async function createSellerSlotAction(formData: FormData, sellerId: number) {
+  const db = await activeDb();
   if (!await authorized("SELLER",sellerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
@@ -446,6 +455,7 @@ export async function createSellerSlotAction(formData: FormData, sellerId: numbe
 
 // S2. 셀러 슬롯 수정
 export async function updateSellerSlotAction(slotId: number, formData: FormData) {
+  const db = await activeDb();
   if (!await ownsSlot("SELLER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
@@ -485,6 +495,7 @@ export async function updateSellerSlotAction(slotId: number, formData: FormData)
 
 // S3. 셀러 슬롯 취소
 export async function deleteSellerSlotAction(slotId: number, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsSlot("SELLER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
@@ -517,6 +528,7 @@ export async function handleSellerSlotStatusAction(
   rejectionReason?: string,
   locale: Locale = "ko"
 ) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
   const tReasons = SELLER_REJECTION_REASONS[locale] || SELLER_REJECTION_REASONS["ko"];
@@ -562,6 +574,7 @@ export async function handleSellerSlotStatusAction(
 
 // S5. 셀러가 받은 다이렉트 제안 수락 (슬롯 매핑)
 export async function acceptDirectMeetingAsSellerAction(meetingId: number, slotId: number, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsMeeting("SELLER",meetingId,true) || !await ownsSlot("SELLER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = SELLER_REJECTION_REASONS[locale] || SELLER_REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);
@@ -636,6 +649,7 @@ export async function acceptDirectMeetingWithNewSlotAction(
   },
   locale: Locale = "ko"
 ) {
+  const db = await activeDb();
   if (!await ownsMeeting("SELLER",meetingId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -718,6 +732,7 @@ export async function acceptDirectMeetingWithNewSlotAction(
 
 // S6. 셀러가 받은 다이렉트 제안 거절
 export async function rejectDirectMeetingAsSellerAction(meetingId: number, reason?: string, locale: Locale = "ko") {
+  const db = await activeDb();
   if (!await ownsMeeting("SELLER",meetingId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = SELLER_REJECTION_REASONS[locale] || SELLER_REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);

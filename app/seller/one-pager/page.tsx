@@ -1,10 +1,11 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import OnePagerForm from "./OnePagerForm";
 
 export default async function OnePagerPage() {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
 
   if (!session || (session.user as any).role !== "SELLER") redirect("/login");

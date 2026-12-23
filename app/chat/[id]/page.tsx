@@ -1,5 +1,5 @@
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { notFound, redirect } from "next/navigation";
 import MeetingChat from "@/components/MeetingChat";
 export default async function Chat({
@@ -7,6 +7,7 @@ export default async function Chat({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const db = await activeDb();
   const uid = await currentId();
   if (!uid) redirect("/login");
   const id = Number((await params).id);

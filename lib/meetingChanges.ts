@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { activeDb } from "@/lib/practice";
 import { notify } from "./notify";
 import { type Kind } from "./noticeText";
 
@@ -23,7 +23,8 @@ export function changed(
   );
   if (ids.length) notify(kind, ids, m.id);
 }
-export function activeMeetings(slotId: number) {
+export async function activeMeetings(slotId: number) {
+  const db = await activeDb();
   return db.meeting.findMany({
     where: { timeSlotId: slotId, status: { in: ["PENDING", "CONFIRMED"] } },
     select: participants,

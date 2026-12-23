@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { isCurrentAdmin } from "@/lib/adminAccess";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 
 export default async function Journals({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
+  const db = await activeDb();
   if (!(await isCurrentAdmin())) redirect("/");
   const page = Math.max(
     1,

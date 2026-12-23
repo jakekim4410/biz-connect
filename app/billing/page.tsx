@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
+import { activeDb,isPractice } from "@/lib/practice";
 import { currentId } from "@/lib/currentId";
 import { paidMember } from "@/lib/plan";
 import { paymentConfig } from "@/lib/payments";
 import Checkout from "./Checkout";
 export const metadata = { referrer: "same-origin" as const };
 export default async function Page() {
+  const db = await activeDb();
   const id = await currentId();
   const member = await db.user.findFirst({
     where: { id, approvalStatus: "APPROVED" },
@@ -13,7 +14,7 @@ export default async function Page() {
   });
   if (!member) redirect("/login");
   const admin = member.role === "ADMIN";
-  const config = paymentConfig();
+  const config = isPractice(db)?null:paymentConfig();
   const mode =
     !config || (config.sandbox && !admin)
       ? "off"

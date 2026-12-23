@@ -1,3 +1,4 @@
+import {practiceRole} from "@/lib/practice";
 import { after } from "next/server";
 import { db } from "@/lib/db";
 import { currentId } from "@/lib/currentId";
@@ -6,6 +7,7 @@ import { deliver, publicKey } from "@/lib/pushDelivery";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  if(await practiceRole())return new Response(null,{status:403});
   const reply = (status: number) => new Response(null, { status });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reply(415);

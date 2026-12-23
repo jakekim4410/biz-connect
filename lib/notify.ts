@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { deliver, publicKey } from "./pushDelivery";
-import { db } from "./db";
+import { activeDb,isPractice } from "./practice";
 import { labels, destination, type Kind } from "./noticeText";
 
 export { publicKey };
@@ -10,8 +10,10 @@ export function notify(
   ids: (number | null)[] | "admins",
   meetingId?: number,
 ) {
+  const target=activeDb();
   after(async () => {
     try {
+      const db=await target;
       let attendees: number[] | undefined;
       if (kind === "confirmed" && meetingId) {
         const meeting = await db.meeting.findUnique({
@@ -50,7 +52,7 @@ export function notify(
         await db.appNotice.createMany({
           data: users.map((user) => ({ userId: user.id, kind, meetingId })),
         });
-      if (!publicKey) return;
+      if (isPractice(db)||!publicKey) return;
       await Promise.allSettled(
         users.flatMap((user) =>
           user.pushDevices.map(async (device) => {

@@ -1,6 +1,6 @@
 import {paidMember} from "@/lib/plan";
 import InvitedMeetings from "@/components/InvitedMeetings";
-import { db } from "../../lib/db";
+import { activeDb } from "@/lib/practice";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/auth";
 import { redirect } from "next/navigation";
@@ -8,6 +8,7 @@ import BuyerClient from "./BuyerClient";
 import { autoExpirePastMeetings } from "../api/meetings/expire/action";
 
 export default async function BuyerPage() {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
 
   if (!session || !["BUYER", "ADMIN"].includes((session.user as any).role)) {

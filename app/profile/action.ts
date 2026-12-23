@@ -1,12 +1,13 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { activeDb } from "@/lib/practice";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 
 export async function getUserData() {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   if (!session?.user) return null;
   const userId = Number((session.user as any).id);
@@ -17,6 +18,7 @@ export async function getUserData() {
 }
 
 export async function updateProfileAction(formData: FormData) {
+  const db = await activeDb();
   const session = await getServerSession(authOptions);
   if (!session) return { success: false, error: "로그인이 필요합니다." };
 
