@@ -1,13 +1,13 @@
-import {practiceRole} from "@/lib/practice";
+import {activeDb, reviewClient, isReviewer, practiceRole} from "@/lib/practice";
 import { after } from "next/server";
-import { db } from "@/lib/db";
 import { currentId } from "@/lib/currentId";
 import { deliver, publicKey } from "@/lib/pushDelivery";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  if(await practiceRole())return new Response(null,{status:403});
+  const review = await isReviewer();
+  if(await practiceRole() && !review)return new Response(null,{status:403});
   const reply = (status: number) => new Response(null, { status });
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return reply(415);
@@ -18,13 +18,14 @@ export async function POST(request: Request) {
   if (action === "receipt") {
     if (
       typeof testId !== "string" ||
-      testId.length !== 36 ||
+      !(testId.length === 36 || (testId.startsWith("review:") && testId.length === 43)) ||
       !["chat", "invite"].includes(sample) ||
       typeof shown !== "boolean"
     )
       return reply(400);
     const field = sample === "chat" ? "testChat" : "testInvite";
-    await db.pushDevice.updateMany({
+    const receiptDb = testId.startsWith("review:") ? reviewClient() : await activeDb();
+    await receiptDb.pushDevice.updateMany({
       where: {
         testId,
         testAt: { gte: new Date(Date.now() - 300000) },
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     });
     return reply(204);
   }
+  const db = await activeDb();
   const userId = await currentId();
   if (!userId) return reply(401);
   if (typeof endpoint !== "string" || endpoint.length > 2048) return reply(400);
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
   }
   if (action !== "start") return reply(400);
   if (!publicKey) return reply(503);
-  const id = crypto.randomUUID();
+  const id = (review ? "review:" : "") + crypto.randomUUID();
   const { count } = await db.pushDevice.updateMany({
     where: {
       endpoint,
@@ -83,6 +85,7 @@ export async function POST(request: Request) {
         device,
         { body, tag: "test-" + sample, url: "/", testId: id, sample },
         true,
+        db,
       );
       const field = chat ? "testChat" : "testInvite";
       await db.pushDevice.updateMany({

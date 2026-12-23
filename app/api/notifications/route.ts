@@ -1,5 +1,5 @@
 import { currentId } from "@/lib/currentId";
-import { activeDb, table,isPractice } from "@/lib/practice";
+import { activeDb, table,isPractice, isReviewer } from "@/lib/practice";
 import { publicKey } from "@/lib/notify";
 import { destination, type Kind } from "@/lib/noticeText";
 
@@ -44,7 +44,7 @@ async function inbox(userId: number) {
     : [];
   return Response.json(
     {
-      publicKey:isPractice(db)?undefined:publicKey,
+      publicKey:isPractice(db) && !await isReviewer()?undefined:publicKey,
       unread,
       chats: chats.map((c) => c.meetingId),
       items: items.map((n) => ({

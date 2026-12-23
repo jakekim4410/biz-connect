@@ -33,6 +33,7 @@ export async function deliver(
   device: PushDevice,
   payload: Payload,
   urgent: boolean,
+  storage = db,
 ) {
   if (!vapidDetails) return "failed";
   const { endpoint, p256dh, auth, userId } = device;
@@ -51,7 +52,7 @@ export async function deliver(
   } catch (e) {
     const status = (e as { statusCode?: number }).statusCode;
     if (status === 404 || status === 410) {
-      await db.pushDevice.deleteMany({ where: { endpoint, userId, auth } });
+      await storage.pushDevice.deleteMany({ where: { endpoint, userId, auth } });
     } else console.warn("Push delivery unavailable", status ?? "network");
     return "failed";
   }

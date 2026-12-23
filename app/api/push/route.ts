@@ -1,6 +1,5 @@
-import {practiceRole} from "@/lib/practice";
+import {activeDb, isReviewer, practiceRole} from "@/lib/practice";
 import { currentId } from "@/lib/currentId";
-import { db } from "@/lib/db";
 import { publicKey } from "@/lib/notify";
 
 export async function GET() {
@@ -10,7 +9,8 @@ export async function GET() {
   );
 }
 export async function POST(req: Request) {
-  if(await practiceRole())return new Response(null,{status:403});
+  if(await practiceRole() && !await isReviewer())return new Response(null,{status:403});
+  const db = await activeDb();
   const userId = await currentId();
   if (!userId) return new Response(null, { status: 401 });
   if (!req.headers.get("content-type")?.startsWith("application/json"))

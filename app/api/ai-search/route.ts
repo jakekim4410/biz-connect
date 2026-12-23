@@ -89,7 +89,6 @@ All values for "matchReason", "industry", "stage", "tech", "product", "webInfo" 
 Even if candidate data contains Korean text, translate and write all output values in English.
 Do NOT use Korean in any field value. This is non-negotiable.`;
 
-  console.log(`[AI Search] query="${query}" | detectedLang=${detectedLang}`);
 
   // ① DB 기반 캐시 확인 (7일 유효) - 기존 유지
   const normalizedQuery = query
@@ -109,7 +108,6 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
     .maybeSingle();
 
   if (cachedEntry) {
-    console.log(`[AI Search] DB Cache HIT: "${normalizedQuery}"`);
     return NextResponse.json({ ...cachedEntry.result_json, fromCache: true });
   }
 
@@ -178,7 +176,6 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
 
   // ② web_search 조건부 스킵 판단 - 기존 유지
   const skipWebSearch = hasGoodDBMatch(query, candidates);
-  console.log(`[AI Search] query="${query}" | web_search: ${skipWebSearch ? "SKIP ✅" : "USE 🌐"}`);
 
   // ③ Anthropic 호출 - 언어 감지값을 system/user 양쪽에 주입 (핵심 수정)
   // [변경점]
