@@ -51,7 +51,7 @@ if (env.DATABASE_URL && env.DIRECT_URL) {
         "onePager",
         "message",
         "socialIdentity",
-        "signupAccount",
+        "signupAccount","purchase",
         "memberAccess","interest","program","enrollment","slotOffer","outcome",
         "appNotice",
         "pushDevice",

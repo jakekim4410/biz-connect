@@ -37,6 +37,7 @@ model User {
   sentMessages      Message[]  @relation("SentMessages")
   journals          MentoringJournal[]
   videoInvites      VideoInvite[]
+  purchases Purchase[]
   access MemberAccess?
   bookmarks Interest[] @relation("Owner")
   markedBy Interest[] @relation("Target")
@@ -298,4 +299,21 @@ model Outcome {
  done Boolean @default(false)
  updatedAt DateTime @updatedAt
  @@id([meetingId,userId])
+}
+
+model Purchase {
+  id String @id @default(uuid())
+  userId Int?
+  user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
+  amount Int
+  sandbox Boolean
+  pendingFor String? @unique
+  status String @default("CREATED")
+  paymentKey String? @unique
+  createdAt DateTime @default(now())
+  approvedAt DateTime?
+  validUntil DateTime?
+  checkedAt DateTime?
+  @@index([userId,createdAt])
+  @@index([status,checkedAt])
 }

@@ -5,7 +5,18 @@ export async function paidMember(id: number) {
     where: {
       id,
       approvalStatus: "APPROVED",
-      access: { paidUntil: { gt: new Date() } },
+      OR: [
+        { access: { paidUntil: { gt: new Date() } } },
+        {
+          purchases: {
+            some: {
+              sandbox: false,
+              status: "DONE",
+              validUntil: { gt: new Date() },
+            },
+          },
+        },
+      ],
     },
     select: { role: true },
   });

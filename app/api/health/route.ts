@@ -1,3 +1,5 @@
+import {checkPending} from "@/lib/payments";
+import {after} from "next/server";
 import { notify } from "@/lib/notify";
 import { db } from "@/lib/db";
 
@@ -11,6 +13,7 @@ export async function GET(request: Request) {
       request.headers.get("authorization") ===
         "Bearer " + process.env.CRON_SECRET
     ) {
+      after(checkPending);
       const now = new Date();
       const day = 86400000;
       const midnight = new Date(now.toISOString().slice(0, 10));

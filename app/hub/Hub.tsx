@@ -836,10 +836,11 @@ export default function Hub({
                 {paid
                   ? accessDate(me.paid) + " (UTC)"
                   : t(
-                      "맞춤 추천, 키워드 검색, 일정 조율, 화상 미팅과 후속 관리는 모두 무료입니다. AI 검색은 결제 확인 후 관리자가 활성화합니다.",
-                      "Recommendations, keyword search, scheduling, meetings and follow-up are free. AI search requires a paid membership activated by an administrator.",
+                      "맞춤 추천, 키워드 검색, 일정 조율, 화상 미팅과 후속 관리는 모두 무료입니다. AI 검색만 유료 이용권이 필요합니다.",
+                      "Recommendations, keyword search, scheduling, meetings and follow-up are free. AI search requires a paid pass.",
                     )}
               </p>
+              <Link className="primary w-fit mb-3" href="/billing">{t("AI 이용권 · 결제 내역","AI pass · Payments")} →</Link>
               {!admin && (
                 <>
                   <p>
@@ -864,8 +865,8 @@ export default function Hub({
                 <h2>{t("회원별 권한", "Member access")}</h2>
                 <p>
                   {t(
-                    "결제를 확인한 경우에만 만료일을 지정하세요. 날짜를 지우고 저장하면 즉시 해지됩니다. 기업 인증은 별도 심사 후 표시하세요.",
-                    "Only grant after payment. Clear date to revoke. Verify businesses separately.",
+                    "결제를 확인한 경우에만 만료일을 지정하세요. 날짜를 지우면 수동 권한만 해지됩니다. 온라인 결제 취소는 토스페이먼츠에서 처리하세요. 기업 인증은 별도 심사 후 표시하세요.",
+                    "Only grant after payment. Clear the date to revoke manual access only. Refund online purchases through Toss Payments. Verify businesses separately.",
                   )}
                 </p>
                 {input}
@@ -880,7 +881,7 @@ export default function Hub({
                       </p>
                       <Action op="access" fields={{ target: p.id }}>
                         <label>
-                          {t("유료 만료일", "Paid through")} (UTC)
+                          {t("수동 권한 만료일", "Manual access through")} (UTC)
                           <input
                             name="until"
                             type="date"

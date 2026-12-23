@@ -10,7 +10,20 @@ async function load() {
   const id = await currentId();
   const me = await db.user.findFirst({
     where: { id, approvalStatus: "APPROVED" },
-    include: { access: true, bookmarks: true },
+    include: {
+      access: true,
+      bookmarks: true,
+      purchases: {
+        where: {
+          sandbox: false,
+          status: "DONE",
+          validUntil: { gt: new Date() },
+        },
+        select: { validUntil: true },
+        orderBy: { validUntil: "desc" },
+        take: 1,
+      },
+    },
   });
   if (!me) redirect("/login");
   const admin = me.role === "ADMIN";
@@ -150,7 +163,10 @@ async function load() {
       id,
       role: me.role,
       company: me.companyName,
-      paid: me.access?.paidUntil ?? null,
+      paid:
+        [me.access?.paidUntil, me.purchases[0]?.validUntil].sort(
+          (a, b) => (b?.getTime() ?? 0) - (a?.getTime() ?? 0),
+        )[0] ?? null,
       verified: !!me.access?.verified,
       progress: Math.round(
         (100 * fields.filter((v) => v?.trim()).length) / fields.length,
