@@ -162,19 +162,19 @@ export default function LandingClient({
         <div className={styles.orbit} aria-hidden="true">
           <Image
             className={styles.scene}
-            src="/flow.webp"
+            src="/scenes/crystal.webp"
             fill
-            sizes="(max-width:740px) 100vw, 53vw"
+            sizes="(max-width:740px) 100vw, 60vw"
             preload
             alt=""
             unoptimized
           />
-          <svg viewBox="0 0 300 200" className={styles.light}>
-            {[0, 1, 2].map((i) => (
+          <svg viewBox="0 0 600 400" className={styles.light}>
+            {[0, 1, 2, 3].map((i) => (
               <path
                 key={i}
                 pathLength="1000"
-                d="M150 100 C209 126 268 106 282 62 C299 1 210 -9 162 77 C128 138 108 188 60 176 C-16 158 4 29 111 81 Q130 92 150 100Z"
+                d="M300 200 C350 150 375 126 411 131 C502 137 504 265 415 270 C367 273 337 244 300 211 C251 161 231 140 196 140 C103 140 91 264 186 268 C229 271 257 242 300 200Z"
               />
             ))}
           </svg>

@@ -17,28 +17,37 @@
 }
 .hero {
   position: relative;
+  min-height: min(37.34vw, 580px);
+  display: grid;
+  align-items: center;
   isolation: isolate;
   color: white;
   background:
-    radial-gradient(ellipse at 22% 112%, #112d69, transparent 54%), #01091f;
+    radial-gradient(ellipse 46% 95% at 9% 106%, #103471, transparent), #000e2b;
   overflow: hidden;
 }
 .orbit {
   position: absolute;
-  width: min(48%, 720px);
-  aspect-ratio: 1.6;
+  width: min(56%, 870px);
+  aspect-ratio: 1.5;
   top: 50%;
-  left: 49%;
-  transform: translateY(-50%);
-  mask-image: radial-gradient(ellipse 56% 58%, black 68%, transparent 97%);
+  left: calc(50% + min(22vw, 308px));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 .scene {
   object-fit: contain;
-  mix-blend-mode: screen;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 15%,
+    #000 99%,
+    transparent
+  );
 }
 .inner {
   position: relative;
-  padding: clamp(82px, 7.7vw, 124px) 0;
+  padding: clamp(82px, 8.6vw, 140px) 0;
 }
 
 .kicker,
@@ -330,23 +339,29 @@
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #bcffff;
+  stroke: #ecffff;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 3px #63eeff);
+  filter: drop-shadow(0 0 3px #63eeff) drop-shadow(0 0 7px #348bff);
 }
 .light path {
-  stroke-width: 1;
-  stroke-dasharray: 48 952;
-  animation: trace 6s linear infinite;
+  stroke-width: 1.6;
+  stroke-dasharray: 54 946;
+  opacity: 0.55;
+  animation: trace 7s linear infinite;
+}
+.light path:nth-child(even) {
+  stroke-width: 4;
+  stroke-dasharray: 3 997;
+  opacity: 1;
 }
 .light path:nth-child(2) {
-  stroke-width: 3;
-  stroke-dasharray: 1 999;
+  animation-delay: -0.357s;
 }
-.light path:last-child {
-  stroke-width: 2;
-  stroke-dasharray: 8 992;
-  animation-delay: -3s;
+.light path:nth-child(3) {
+  animation-delay: -3.5s;
+}
+.light path:nth-child(4) {
+  animation-delay: -3.857s;
 }
 @keyframes trace {
   to {
@@ -452,7 +467,7 @@
     display: flex;
     flex-direction: column;
     background:
-      radial-gradient(ellipse at 15% 10%, #0b2353, transparent 52%), #01091f;
+      radial-gradient(ellipse at 15% 10%, #0b2353, transparent 48%), #000e2b;
   }
   .inner {
     padding: 40px 1% 0;
@@ -464,7 +479,7 @@
     left: auto;
     transform: none;
     width: min(100%, 470px);
-    margin: 12px auto 18px;
+    margin: 0 auto;
   }
   .references > div {
     display: grid;
