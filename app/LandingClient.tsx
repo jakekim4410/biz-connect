@@ -1,19 +1,9 @@
 "use client";
 
+import ServiceArt from "@/components/ServiceArt";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Building2,
-  Rocket,
-  ChevronDown,
-  CalendarCheck2,
-  Video,
-  Globe2,
-  Search,
-  NotebookPen,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Globe2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import styles from "./landing.module.css";
 
@@ -27,7 +17,7 @@ export default function LandingClient({
   const roles = [
     {
       id: "BUYER",
-      icon: Building2,
+      icon: "buyer",
       title: ko ? "투자자 · 바이어" : "Investor · Buyer",
       description: ko
         ? "관심 분야의 스타트업을 찾고 미팅을 제안하세요."
@@ -35,37 +25,37 @@ export default function LandingClient({
     },
     {
       id: "SELLER",
-      icon: Rocket,
+      icon: "startup",
       title: ko ? "스타트업" : "Startup",
       description: ko
         ? "우리 기업을 소개하고 투자자와 바이어를 만나세요."
         : "Showcase your business to investors and buyers.",
     },
-  ];
+  ] as const;
   const steps = [
     [
-      Search,
+      "match",
       ko ? "파트너 탐색" : "Find partners",
       ko
         ? "기업 소개를 등록하고 관심 분야와 협업 목표가 맞는 파트너를 찾아보세요."
         : "Create your profile and find companies that share your goals.",
     ],
     [
-      CalendarCheck2,
+      "date",
       ko ? "일정 조율" : "Schedule",
       ko
         ? "공개된 시간을 선택하거나 직접 미팅을 제안하고, 확정 후 채팅으로 세부 사항을 정하세요."
         : "Choose an open time or send a proposal. Confirm details in chat.",
     ],
     [
-      Video,
+      "video",
       ko ? "화상 미팅" : "Meet online",
       ko
         ? "확정 일정에서 마이크와 스피커를 확인하고, 화면을 공유하며 대화하세요."
         : "Check your audio, join from your schedule and share your screen.",
     ],
     [
-      NotebookPen,
+      "journal",
       ko ? "멘토링 일지" : "Mentoring journal",
       ko
         ? "멘토는 미팅 종료 후 논의한 내용과 다음 과제를 기록하고 관리자에게 제출할 수 있습니다."
@@ -112,15 +102,17 @@ export default function LandingClient({
   return (
     <div className={styles.home}>
       <section className={styles.hero}>
-        <Image
-          className={styles.scene}
-          src="/exhibition.webp"
-          fill
-          sizes="100vw"
-          preload
-          alt=""
-          unoptimized
-        />
+        <div className={styles.orbit} aria-hidden="true">
+          <Image
+            className={styles.scene}
+            src="/flow.webp"
+            fill
+            sizes="(max-width:740px) 100vw, 53vw"
+            preload
+            alt=""
+            unoptimized
+          />
+        </div>
         <div className={styles.inner}>
           <div className={styles.kicker}>
             <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
@@ -128,24 +120,24 @@ export default function LandingClient({
           <h1>
             {ko ? (
               <>
-                전시가 열리기 전에
+                우리 기업에 맞는
                 <br />
-                <em>미팅을 잡으세요</em>
+                <em>파트너를 만나세요</em>
               </>
             ) : (
               <>
-                Book meetings
+                Connect with the
                 <br />
-                <em>before the show.</em>
+                <em>right partners.</em>
               </>
             )}
           </h1>
           <p>
             {ko ? (
               <>
-                우리 기업에 맞는 해외 바이어와 투자자를 찾으세요.
+                스타트업과 투자자, 해외 바이어를 연결합니다.
                 <br />
-                현장 미팅부터 후속 화상 상담까지 한곳에서 관리하세요.
+                미팅 제안부터 화상 상담과 멘토링까지 한곳에서.
               </>
             ) : (
               <>
@@ -192,10 +184,10 @@ export default function LandingClient({
         </div>
       </section>
       <section id="partners" className={styles.roles}>
-        <div className={styles.label}>GET STARTED</div>
-        <h2>{ko ? "내 역할에 맞게 시작하세요" : "Choose your role"}</h2>
+        <div className={styles.label}>BUSINESS MATCHING</div>
+        <h2>{ko ? "어떤 역할로 참여하시나요?" : "Choose your role"}</h2>
         <div className={styles.grid}>
-          {roles.map(({ id, icon: Icon, title, description }) => (
+          {roles.map(({ id, icon, title, description }) => (
             <Link
               key={id}
               href={
@@ -205,7 +197,7 @@ export default function LandingClient({
               }
             >
               <span>
-                <Icon size={30} strokeWidth={1.8} />
+                <ServiceArt kind={icon} />
               </span>
               <div>
                 <h3>{title}</h3>
@@ -217,12 +209,12 @@ export default function LandingClient({
         </div>
       </section>
       <section id="guide" className={styles.guide}>
-        <h2>{ko ? "이용 방법" : "How it works"}</h2>
+        <h2>{ko ? "미팅은 이렇게 진행됩니다" : "How it works"}</h2>
         <ol>
-          {steps.map(([Icon, title, detail], index) => (
+          {steps.map(([icon, title, detail], index) => (
             <li key={title}>
               <div>
-                <Icon size={24} />
+                <ServiceArt kind={icon} />
                 <b>0{index + 1}</b>
               </div>
               <h3>{title}</h3>

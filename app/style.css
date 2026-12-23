@@ -63,24 +63,25 @@ body > nav {
 }
 .brand-lockup:before {
   content: "";
-  width: 34px;
-  height: 34px;
-  background: url(/brand.png) center/contain no-repeat;
+  width: 44px;
+  height: 32px;
+  background: url(/mark.svg) center/contain no-repeat;
 }
 .account-banner {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(115deg, #07112c 14%, #112f73 99%);
+  background:
+    radial-gradient(ellipse at 82% 100%, #10366e, transparent 64%), #05122f;
   color: white;
   padding: 26px clamp(22px, 4vw, 40px);
 }
 .account-banner:before {
   content: "";
   position: absolute;
-  inset: 0 -2% 0 42%;
-  background: url(/exhibition.webp) 85% 34% / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 50%);
+  inset: 0 0 0 45%;
+  background: url(/network.svg) center right / contain no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
   z-index: -2;
 }
 .account-banner:after {
@@ -94,7 +95,7 @@ body > nav {
   font-size: 13px;
   font-weight: 680;
   letter-spacing: 0.035em;
-  color: #7eeaf4;
+  color: #7df5dc;
 }
 .account-banner h1 {
   font-size: clamp(23px, 3vw, 31px);
@@ -120,7 +121,7 @@ body > nav {
   border: 1px solid var(--line);
 }
 .auth-panel .account-banner:before {
-  background-position: 83% 34%;
+  background-position: right center;
 }
 .auth-panel form input {
   padding-block: 13px;
@@ -207,7 +208,7 @@ body > nav {
 }
 .workspace .account-banner:before {
   inset: 0 -1% 0 54%;
-  background-position: 86% 34%;
+  background-position: center;
 }
 .workspace .account-banner h1 {
   max-width: 60%;
@@ -219,11 +220,12 @@ body > nav {
   margin-top: 6px;
 }
 .workspace .dash-strip {
-  box-shadow: 0 5px 16px -10px #27477940;
+  box-shadow: 0 4px 12px -8px #14326326;
   border-color: var(--line);
 }
 .dash-strip button[aria-pressed="true"] {
-  background: linear-gradient(120deg, #123da9, #1758f1);
+  background: #0b2050;
+  box-shadow: inset 0 -3px #29cabd;
   color: white;
 }
 .dash-strip button[aria-pressed="true"] svg {
@@ -287,8 +289,8 @@ body > nav {
     gap: 5px;
   }
   .brand-lockup:before {
-    width: 25px;
-    height: 25px;
+    width: 33px;
+    height: 24px;
   }
   .account-banner:before {
     inset-inline-start: 55%;
@@ -327,7 +329,7 @@ body > nav {
     gap: 3px;
   }
   .brand-lockup:before {
-    width: 21px;
+    width: 29px;
     height: 21px;
   }
   body > nav > div {
@@ -361,4 +363,146 @@ body > nav {
     white-space: normal;
     padding-inline: 3px;
   }
+}
+.brand-wait {
+  min-height: 32dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: var(--ink);
+  font-weight: 770;
+  letter-spacing: -0.055em;
+}
+.brand-wait path {
+  stroke: #195afa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-wait path {
+    animation: pass-loop 1.8s infinite linear;
+    stroke-dasharray: 42 8 42 8;
+  }
+  @keyframes pass-loop {
+    0% {
+      stroke-dashoffset: 0;
+    }
+    50% {
+      stroke: #009d9e;
+    }
+    100% {
+      stroke-dashoffset: -100;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.service-art {
+  flex: none;
+  display: block;
+}
+.auth-surface {
+  background:
+    radial-gradient(ellipse at top left, #e1edff, transparent 55%),
+    radial-gradient(ellipse at bottom right, #daf7f3, transparent 55%), #f7faff;
+}
+.auth-surface > section,
+.auth-panel {
+  border: 1px solid #d8e3f2;
+  box-shadow: 0 22px 70px -32px #0b285942;
+  border-radius: 20px;
+}
+.auth-panel .account-banner,
+.auth-surface > section .account-banner {
+  padding-block: 32px;
+}
+.auth-surface .account-banner:before {
+  inset: 0 -5% 0 37%;
+  mask-image: linear-gradient(90deg, transparent, black 40%);
+}
+.account-banner {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.workspace .dash-strip > div > button,
+.workspace .dash-strip > div > a {
+  min-height: 56px;
+  font-weight: 640;
+  border-radius: 10px;
+}
+.workspace table th {
+  letter-spacing: 0.015em;
+  font-weight: 650;
+}
+.workspace table tbody tr:hover {
+  background-color: #f5f9ff;
+}
+@media (min-width: 1050px) {
+  .workspace .dash-strip > div > button,
+  .workspace .dash-strip > div > a {
+    gap: 10px;
+    min-height: 50px;
+    flex-direction: row;
+  }
+}
+@media (max-width: 700px) {
+  .auth-surface .account-banner:before {
+    opacity: 0.76;
+  }
+  .auth-surface .account-banner h1 {
+    max-width: 70%;
+  }
+}
+
+.auth-story {
+  display: none;
+}
+@media (min-width: 960px) {
+  .auth-surface.auth-entry {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(68px, 9vw, 170px);
+  }
+  .auth-story {
+    display: block;
+    width: min(36vw, 405px);
+    word-break: keep-all;
+  }
+  .auth-story svg {
+    width: 140px;
+    height: auto;
+    margin-left: -14px;
+  }
+  .auth-story h2 {
+    font-size: clamp(35px, 3.5vw, 49px);
+    letter-spacing: -0.052em;
+    color: #091b43;
+    font-weight: 750;
+    line-height: 1.2;
+    margin: 25px 0 18px;
+    text-wrap: balance;
+  }
+  .auth-story p {
+    font-size: 18px;
+    color: #495f80;
+    line-height: 1.65;
+  }
+}
+.hub .empty-match {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 30px;
 }

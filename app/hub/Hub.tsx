@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState, useEffect, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import ServiceArt from "@/components/ServiceArt";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -184,13 +185,7 @@ function Calendar({ m }: { m: Meeting }) {
     </div>
   );
 }
-export default function Hub({
-  data,
-  join,
-}: {
-  data: Data;
-  join?: string;
-}) {
+export default function Hub({ data, join }: { data: Data; join?: string }) {
   const { me, people, slots, offers, programs, admin, marks, meetings, now } =
     data;
   const ko = useI18n().locale === "ko",
@@ -301,7 +296,11 @@ export default function Hub({
       .toLowerCase()
       .includes(term.trim().toLowerCase()),
   );
-  const ranked = filtered
+  const [memberRole, setMemberRole] = useState("ALL");
+  const members = filtered.filter(
+    (p) => memberRole === "ALL" || memberRole === p.role,
+  );
+  const ranked = (tab === "home" ? filtered : [])
     .map((p) => ({
       p,
       tags: score(
@@ -584,7 +583,8 @@ export default function Hub({
               onNavigate={(e) => {
                 if (join) return;
                 e.preventDefault();
-                if (v !== tab) window.history.pushState(null, "", "/hub?view=" + v);
+                if (v !== tab)
+                  window.history.pushState(null, "", "/hub?view=" + v);
                 if (Date.now() - now.getTime() > 30000) router.refresh();
               }}
             >
@@ -613,8 +613,8 @@ export default function Hub({
             <h2>{t("맞춤 파트너", "Recommended partners")}</h2>
             <p>
               {t(
-                "산업·기술·지역·투자 단계·관심 키워드·언어·공개 일정 7개 조건의 일치 수로 정렬합니다. AI를 호출하지 않습니다.",
-                "Sorted by shared sector, technology, region, stage, keywords, language and open times. No AI calls.",
+                "산업, 기술, 지역, 투자 단계, 관심 키워드, 언어, 공개 일정이 많이 일치하는 순서입니다.",
+                "Sorted by shared sector, technology, region, stage, keywords, language and open times.",
               )}
             </p>
             <div className="line">
@@ -633,7 +633,23 @@ export default function Hub({
               {ranked.map(({ p, tags, mark }) => card(p, tags, mark))}
             </section>
             {!ranked.length && (
-              <p>{t("해당 기업이 없습니다.", "No matching companies.")}</p>
+              <article className="empty-match">
+                <ServiceArt kind="match" />
+                <h3>
+                  {t("조건에 맞는 기업이 없습니다.", "No matching companies.")}
+                </h3>
+                {(term || filter !== "ALL") && (
+                  <button
+                    className="soft"
+                    onClick={() => {
+                      search("");
+                      setFilter("ALL");
+                    }}
+                  >
+                    {t("전체 기업 보기", "Show all companies")}
+                  </button>
+                )}
+              </article>
             )}
           </>
         )}
@@ -834,7 +850,8 @@ export default function Hub({
         {tab === "access" && (
           <>
             <h2>{t("AI 검색 이용권", "AI search access")}</h2>
-            <article>
+            <article className="access-pass">
+              <ServiceArt kind="pass" />
               <h3>
                 {paid
                   ? t("유료 회원", "Paid member")
@@ -848,7 +865,9 @@ export default function Hub({
                       "Recommendations, keyword search, scheduling, meetings and follow-up are free. AI search requires a paid pass.",
                     )}
               </p>
-              <Link className="primary w-fit mb-3" href="/billing">{t("AI 이용권 · 결제 내역","AI pass · Payments")} →</Link>
+              <Link className="primary w-fit mb-3" href="/billing">
+                {t("AI 이용권 · 결제 내역", "AI pass · Payments")} →
+              </Link>
               {!admin && (
                 <>
                   <p>
@@ -877,9 +896,41 @@ export default function Hub({
                     "Only grant after payment. Clear the date to revoke manual access only. Refund online purchases through Toss Payments. Verify businesses separately.",
                   )}
                 </p>
-                {input}
-                <section>
-                  {filtered.map((p) => (
+                <div className="line member-search">
+                  {input}
+                  <select
+                    value={memberRole}
+                    aria-label={t("회원 유형", "Member type")}
+                    onChange={(e) => setMemberRole(e.target.value)}
+                  >
+                    <option value="ALL">{t("모든 유형", "All roles")}</option>
+                    <option value="BUYER">
+                      {t("투자자 · 바이어", "Investors / Buyers")}
+                    </option>
+                    <option value="SELLER">{t("스타트업", "Startups")}</option>
+                    <option value="ADMIN">{t("관리자", "Admins")}</option>
+                  </select>
+                  <strong aria-live="polite">
+                    {members.length}
+                    {t("명", " members")}
+                  </strong>
+                </div>
+                {members.length === 0 && (
+                  <article>
+                    {t("조건에 맞는 회원이 없습니다.", "No matching members.")}{" "}
+                    <button
+                      className="soft"
+                      onClick={() => {
+                        search("");
+                        setMemberRole("ALL");
+                      }}
+                    >
+                      {t("조건 초기화", "Clear filters")}
+                    </button>
+                  </article>
+                )}
+                <section className="member-list">
+                  {members.map((p) => (
                     <article key={p.id}>
                       <h3>
                         {p.companyName} · {p.name}

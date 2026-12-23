@@ -3,7 +3,7 @@ self.addEventListener("activate", event => event.waitUntil(self.clients.claim())
 self.addEventListener("push", event => {
   const { body, tag, url } = event.data.json();
   event.waitUntil(self.registration.showNotification("BizConnect", {
-    body, tag, icon: "/app-192.png", data: { url }
+    body, tag, icon: "/loop-192.png", data: { url }
   }));
 });
 self.addEventListener("notificationclick", event => {

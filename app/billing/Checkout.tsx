@@ -1,4 +1,5 @@
 "use client";
+import ServiceArt from "@/components/ServiceArt";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -211,7 +212,7 @@ export default function Checkout({
             <span>BizConnect AI</span>
             <h1>{t("AI 파트너 검색", "AI partner search")}</h1>
           </div>
-          <div className="p-6 sm:p-9">
+          <div className="p-6 sm:p-9"><div className="float-right hidden sm:block"><ServiceArt kind="pass"/></div>
             <div className="flex items-baseline gap-3 flex-wrap">
               <strong className="text-4xl tracking-tight">
                 {price.toLocaleString("en-US")}

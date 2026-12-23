@@ -277,3 +277,105 @@
     break-inside: avoid;
   }
 }
+.hub .shell {
+  max-width: 1200px;
+}
+.hub .account-banner {
+  border-radius: 16px;
+  padding: 32px;
+}
+.hub nav {
+  border: 1px solid #dce5f3;
+  box-shadow: 0 6px 22px -16px #1737634d;
+}
+.hub nav a {
+  min-height: 46px;
+  border-radius: 10px;
+  font-weight: 650;
+}
+.hub nav a:hover:not([aria-current]) {
+  background: #edf4ff;
+  color: #1349ca;
+}
+.hub nav a[aria-current] {
+  background: #0b2050;
+  box-shadow: inset 0 -3px #29cabd;
+}
+.hub nav a[aria-current] svg {
+  color: #81f4e0;
+}
+.hub .metrics a,
+.hub article {
+  border-radius: 14px;
+  box-shadow: 0 6px 24px -19px #1a37614a;
+}
+.hub .metrics a:hover {
+  border-color: #2260ff;
+}
+.hub .access-pass {
+  background: linear-gradient(110deg, #fff 48%, #e9f3ff);
+  padding: 25px;
+}
+.hub .access-pass .service-art {
+  float: right;
+  width: clamp(60px, 12vw, 120px);
+  height: auto;
+  margin-left: 10px;
+}
+.hub .member-search {
+  margin: 18px 0;
+  gap: 12px;
+}
+.hub .member-search input,
+.hub .member-search select {
+  background: white;
+  min-height: 46px;
+}
+.hub .member-list article {
+  display: flex;
+  flex-direction: column;
+}
+.hub .member-list {
+  align-items: stretch;
+}
+.hub .member-list form {
+  margin-top: auto;
+}
+.hub .member-list button {
+  justify-content: center;
+  width: 100%;
+}
+.hub .member-list h3 {
+  font-size: 16px;
+}
+.hub .member-list p {
+  border-bottom: 1px solid #e1eaf5;
+  padding-bottom: 14px;
+}
+@media (max-width: 700px) {
+  .hub .account-banner {
+    padding: 22px 18px;
+  }
+  .hub .account-banner p {
+    max-width: 70%;
+    margin-bottom: 0;
+  }
+  .hub .account-banner h1 {
+    font-size: 22px;
+  }
+  .hub .access-pass {
+    padding: 17px;
+  }
+  .hub .member-search input {
+    flex-basis: 100%;
+  }
+  .hub .member-search select {
+    flex: 1;
+  }
+  .hub nav {
+    box-shadow: 0 -6px 22px -10px #19335229;
+  }
+  .hub nav a {
+    font-size: 12px;
+  }
+}

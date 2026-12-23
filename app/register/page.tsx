@@ -1,5 +1,7 @@
 "use client";
 
+import BrandWait from "@/components/BrandWait";
+import ServiceArt from "@/components/ServiceArt";
 import SocialButtons from "@/components/SocialButtons";
 import Link from "next/link";
 import { Award } from "lucide-react";
@@ -139,7 +141,7 @@ function SectionHeader({ icon, title, subtitle }: { icon: string; title: string;
 }
 
 export default function RegisterPage() {
-  return <Suspense fallback={<div className="p-10 text-center" role="status">BizConnect…</div>}><RegistrationEntry /></Suspense>;
+  return <Suspense fallback={<BrandWait/>}><RegistrationEntry /></Suspense>;
 }
 
 function RegistrationEntry(){
@@ -147,7 +149,8 @@ function RegistrationEntry(){
  const ko=useI18n().locale==="ko";
  const role=params.get("role");
  if(params.get("social")==="1"||params.get("method")==="email")return <RegisterForm/>;
- return <div className="auth-surface min-h-[calc(100dvh-4rem)] grid place-items-center px-4 py-8">
+ return <div className="auth-surface auth-entry min-h-[calc(100dvh-4rem)] grid place-items-center px-4 py-8">
+ <aside className="auth-story"><ServiceArt kind={role==="BUYER"?"buyer":role==="SELLER"?"startup":"match"}/><h2>{ko?<>새로운 파트너를<br/>만날 준비를 하세요</>:<>Find your next<br/>business partner.</>}</h2><p>{ko?"관심 분야를 등록하면 산업과 기술, 협업 목표가 맞는 기업을 찾을 수 있습니다.":"Explore companies by industry, technology and shared business goals."}</p></aside>
  <section className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-md text-slate-900">
  <div className="account-banner"><span>{role==="SELLER"?(ko?"스타트업":"Startup"):role==="BUYER"?(ko?"투자자 · 바이어":"Investor · Buyer"):"BizConnect"}</span><h1>{ko?"간편하게 시작하세요":"Get started"}</h1></div>
  <div className="p-6 sm:p-8">

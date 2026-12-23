@@ -1,4 +1,5 @@
 "use client";
+import BrandWait from "@/components/BrandWait";
 import { useSearchParams } from "next/navigation";
 import MeetingLink from "@/components/MeetingLink";
 import { minutesBetween } from "@/lib/meetingTime";
@@ -1133,7 +1134,7 @@ export default function SellerClient({
     }, 0) || 0;
   }, [mySellerSlots]);
 
-  if (!mounted) return null;
+  if (!mounted) return <BrandWait/>;
   if (!user) return <div className="p-10 text-center font-bold">{isEn ? "Loading user info..." : "사용자 정보를 불러오는 중입니다..."}</div>;
 
   if (user.approvalStatus === "REJECTED") return <RejectedScreen user={user} />;

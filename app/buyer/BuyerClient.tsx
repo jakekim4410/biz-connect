@@ -1,4 +1,5 @@
 "use client";
+import BrandWait from "@/components/BrandWait";
 import MeetingLink from "@/components/MeetingLink";
 import { minutesBetween } from "@/lib/meetingTime";
 import DurationSelect from "@/components/DurationSelect";
@@ -429,7 +430,7 @@ export default function BuyerClient({
   // ── 거절 내역 (REJECTED) 데이터 필터링 ──
   // 서버에서 props로 "rejectedMeetings"가 이미 들어옴
 
-  if (!mounted || !user) return null;
+  if (!mounted || !user) return <BrandWait/>;
 
   // ─── locale별 셀러 표시 데이터 헬퍼 ───
   const getSellerDisplay = (seller: any) => {

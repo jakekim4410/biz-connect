@@ -12,7 +12,7 @@ function Continue({ ko }: { ko: boolean }) {
       disabled={pending}
       className="w-full rounded-xl bg-blue-600 text-white py-3.5 font-bold disabled:opacity-50"
     >
-      {pending ? "…" : ko ? "동의하고 가입 완료" : "Agree and create account"}
+      {pending ? (ko ? "계정을 만드는 중…" : "Creating account…") : ko ? "동의하고 가입 완료" : "Agree and create account"}
     </button>
   );
 }

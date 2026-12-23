@@ -1,3 +1,4 @@
+import BrandWait from "@/components/BrandWait";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,6 +10,7 @@ import {
   ChevronRight,
   UserRoundCheck,
   CalendarDays,
+  CreditCard,
   Handshake,
   ChartNoAxesCombined,
   NotebookPen,
@@ -33,7 +35,7 @@ const tools = [
   ["/hub?view=report", "성과 보고서", ChartNoAxesCombined],
   ["/hub?view=programs", "프로그램", Layers],
   ["/hub?view=access", "회원권 관리", Users],
-  ["/billing", "결제 내역", CalendarDays],
+  ["/billing", "결제 내역", CreditCard],
   ["/admin/ai-search", "AI 검색 · 유료", Sparkles],
 ] as const;
 
@@ -218,14 +220,7 @@ export default async function AdminPage({
         <Suspense fallback={null}>
           <InvitedMeetings userId={id} />
         </Suspense>
-        <Suspense
-          key={active}
-          fallback={
-            <div className={s.loading} role="status">
-              불러오는 중…
-            </div>
-          }
-        >
+        <Suspense key={active} fallback={<BrandWait />}>
           <Content tab={active} />
         </Suspense>
       </div>

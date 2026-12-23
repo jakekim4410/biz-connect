@@ -1,4 +1,5 @@
 "use client";
+import ServiceArt from "@/components/ServiceArt";
 import SocialButtons from "@/components/SocialButtons";
 import { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
@@ -62,7 +63,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center auth-surface font-sans relative overflow-hidden px-4">
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center auth-surface auth-entry font-sans relative overflow-hidden px-4">
+      <aside className="auth-story"><ServiceArt kind="match"/><h2>{locale==="ko"?<>다음 미팅이<br/>여기서 시작됩니다</>:<>Your next meeting<br/>starts here.</>}</h2><p>{locale==="ko"?"받은 제안과 확정된 일정을 확인하고 파트너와 대화를 이어가세요.":"Review invitations, check your schedule and pick up the conversation."}</p></aside>
       <div className="w-full max-w-md py-8">
         <div className="auth-panel bg-white overflow-hidden rounded-3xl border border-slate-200 shadow-sm">
           <div className="account-banner">

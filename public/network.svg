@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" fill="none">
+<defs>
+<linearGradient id="strand"><stop stop-color="#7465ff"/><stop offset=".36" stop-color="#2c74ff"/><stop offset=".75" stop-color="#13d5f5"/><stop offset="1" stop-color="#69ffe2"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#7cf8ff" stop-opacity=".8"/><stop offset="1" stop-color="#459aff" stop-opacity="0"/></radialGradient>
+<g id="point"><circle r="22" fill="url(#glow)"/><circle r="6" stroke="#7ffbf3"/><circle r="3" fill="white"/></g></defs>
+<g stroke-width="1" stroke="url(#strand)">
+<path opacity="0.95" d="M308 126C409 -10 515 8 505 88S414 221 308 126S111 28 100 125S206 262 308 126Z"/>
+<path opacity="0.42" d="M308 126C406 -6 518 11 507 89S415 218 308 126S115 30 102 126S210 259 308 126Z"/>
+<path opacity="0.42" d="M308 126C403 -2 521 14 509 90S416 215 308 126S119 32 104 127S214 256 308 126Z"/>
+<path opacity="0.42" d="M308 126C400 2 524 17 511 91S417 212 308 126S123 34 106 128S218 253 308 126Z"/>
+<path opacity="0.95" d="M308 126C397 6 527 20 513 92S418 209 308 126S127 36 108 129S222 250 308 126Z"/>
+<path opacity="0.42" d="M308 126C394 10 530 23 515 93S419 206 308 126S131 38 110 130S226 247 308 126Z"/>
+<path opacity="0.42" d="M308 126C391 14 533 26 517 94S420 203 308 126S135 40 112 131S230 244 308 126Z"/>
+<path opacity="0.42" d="M308 126C388 18 536 29 519 95S421 200 308 126S139 42 114 132S234 241 308 126Z"/>
+<path opacity="0.95" d="M308 126C385 22 539 32 521 96S422 197 308 126S143 44 116 133S238 238 308 126Z"/>
+<path opacity="0.42" d="M308 126C382 26 542 35 523 97S423 194 308 126S147 46 118 134S242 235 308 126Z"/>
+<path opacity="0.42" d="M308 126C379 30 545 38 525 98S424 191 308 126S151 48 120 135S246 232 308 126Z"/>
+<path opacity="0.42" d="M308 126C376 34 548 41 527 99S425 188 308 126S155 50 122 136S250 229 308 126Z"/>
+<path opacity="0.95" d="M308 126C373 38 551 44 529 100S426 185 308 126S159 52 124 137S254 226 308 126Z"/>
+<path opacity="0.42" d="M308 126C370 42 554 47 531 101S427 182 308 126S163 54 126 138S258 223 308 126Z"/>
+<path opacity="0.42" d="M308 126C367 46 557 50 533 102S428 179 308 126S167 56 128 139S262 220 308 126Z"/>
+<path opacity="0.42" d="M308 126C364 50 560 53 535 103S429 176 308 126S171 58 130 140S266 217 308 126Z"/>
+<path opacity="0.95" d="M308 126C361 54 563 56 537 104S430 173 308 126S175 60 132 141S270 214 308 126Z"/>
+</g>
+<g stroke="#97d6ff" opacity=".44" stroke-dasharray="2 6"><ellipse cx="322" cy="125" rx="294" ry="73" transform="rotate(-12 322 125)"/><ellipse cx="320" cy="124" rx="271" ry="102" transform="rotate(11 320 124)"/></g>
+<use href="#point" x="308" y="126"/><use href="#point" x="111" y="112"/><use href="#point" x="514" y="96"/><use href="#point" x="385" y="53"/>
+</svg>
