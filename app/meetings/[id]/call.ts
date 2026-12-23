@@ -26,9 +26,9 @@ export type Room = {
 };
 
 export async function request<T>(meetingId: number, action: string, data: object = {}): Promise<T> {
-  const result = await fetch("/api/mentoring", {
+  const result = await fetch(meetingId<0?"/api/instant":"/api/mentoring", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ meetingId, action, ...data }),
+    body: JSON.stringify({ ...data, meetingId:Math.abs(meetingId), action }),
     keepalive: action === "leave", signal: AbortSignal.timeout(15000),
   });
   if (!result.ok) throw new Error(String(result.status));

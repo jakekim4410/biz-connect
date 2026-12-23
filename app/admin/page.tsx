@@ -133,7 +133,7 @@ async function Content({ tab }: { tab: string }) {
   const timeSlots =
     tab === "reservations"
       ? await db.timeSlot.findMany({
-          include: { buyer: { select: { companyName: true, name: true } } },
+          include: { buyer: { select: { companyName: true, name: true } },seller:{select:{companyName:true,name:true}} },
           orderBy: { startTime: "desc" },
         })
       : [];
@@ -160,7 +160,7 @@ async function Content({ tab }: { tab: string }) {
   );
   return (
     <AdminClient
-      activeTab={tab}
+      key={tab} activeTab={tab}
       users={users}
       timeSlots={timeSlots}
       meetings={meetings}

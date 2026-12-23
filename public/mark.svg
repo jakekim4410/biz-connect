@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 52" fill="none">
-<defs>
-<linearGradient id="a" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#492af2"/><stop offset=".45" stop-color="#1255fa"/><stop offset="1" stop-color="#04d9c7"/></linearGradient>
-<linearGradient id="b"><stop stop-color="#314fff"/><stop offset=".6" stop-color="#007fe9"/><stop offset="1" stop-color="#05bcca"/></linearGradient>
-</defs>
-<g stroke-width="11.5" stroke-linecap="round">
-<path stroke="url(#a)" d="M40 26C49 15 53 9 60 9C76 9 79 35 62 39C53 41 47 33 40 26S27 11 18 13C1 17 4 43 20 43C27 43 31 37 40 26Z"/>
-<path stroke="#072087" opacity=".42" d="M33 34L47 18"/>
-<path stroke="url(#b)" d="M18 13C27 11 33 19 40 26S53 41 62 39"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="beam" x1="0" y1=".9" x2=".9" y2="0"><stop stop-color="#1932bc"/><stop offset=".5" stop-color="#0072ee"/><stop offset=".8" stop-color="#00cbb2"/><stop offset="1" stop-color="#bcf939"/></linearGradient></defs><path fill="url(#beam)" fill-rule="evenodd" d="M4 16 32 1 60 16V29L32 15 16 24V40L32 49 60 35V48L32 63 4 48Z"/><path fill="#1327a5" d="M23 27 32 22 51 32 32 42 23 37 33 32Z"/></svg>

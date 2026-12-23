@@ -26,19 +26,41 @@
     radial-gradient(ellipse 46% 95% at 9% 106%, #103471, transparent), #000e2b;
   overflow: hidden;
 }
-.orbit {
+.earth {
   position: absolute;
-  width: min(49%, 758px);
-  aspect-ratio: 1.5;
-  top: 50%;
-  left: calc(50% + min(24vw, 315px));
-  transform: translate(-50%, -50%);
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: lighten;
 }
-.scene {
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse 50% 49%, #000 93%, transparent 100%);
+.earth video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.earth:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #060939 0%,
+    #081349e8 26%,
+    #05124270 56%,
+    #060a240d 94%
+  );
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  right: -6%;
+  bottom: -28%;
+  width: min(47vw, 730px);
+  aspect-ratio: 1.08;
+  background: url(/prism.svg) center/contain no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
 }
 .inner {
   position: relative;
@@ -70,7 +92,7 @@
 }
 .hero em {
   font-style: normal;
-  background: linear-gradient(100deg, #96bdff, #70ffeb);
+  background: linear-gradient(100deg, #5ddaff, #66ffcf, #d4ff54);
   background-clip: text;
   color: transparent;
 }
@@ -286,15 +308,15 @@
 }
 .track {
   display: flex;
-  animation: roll 26s linear infinite;
+  animation: roll 35s linear infinite;
 }
 .track ul {
   display: flex;
   flex: 0 0 100%;
-  min-width: 740px;
+  min-width: 1100px;
 }
 .track li {
-  width: 25%;
+  width: calc(100% / 6);
   display: grid;
   justify-items: center;
   gap: 8px;
@@ -328,126 +350,22 @@
     transform: translateX(-100%);
   }
 }
-.light {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  mix-blend-mode: screen;
-}
-.light path {
-  fill: none;
-  stroke: #e5ffff;
-  stroke-linecap: round;
-  transform-origin: 300px 200px;
-  animation: trace 7s linear infinite;
-}
-.stream {
-  stroke-width: 2;
-  stroke-dasharray: 1 5 4 4 9 3 23 951;
-  opacity: 0.85;
-}
-.light .spark {
-  stroke-width: 5;
-  stroke-dasharray: 2 998;
-  animation-delay: -0.329s;
-}
-.light .returnFlow {
-  transform: scale(0.98, 0.91);
-  stroke-width: 1.4;
-  stroke-dasharray: 32 3 9 6 2 948;
-  animation: trace 4.8s -1s linear infinite reverse;
-}
-.light .outer {
-  transform: scale(1.098, 1.52);
-  stroke: #68bcff;
-  stroke-width: 0.55;
-  stroke-dasharray: 82 417 57 444;
-  animation: trace 13s -2s linear infinite;
-  opacity: 0.66;
-}
-.light .innerArc {
-  transform: scale(1.067, 1.4);
-  stroke: #8afffc;
-  stroke-width: 1.8;
-  stroke-dasharray: 1 29 1 469;
-  animation: trace 9s -4s linear infinite reverse;
-}
-.glint,
-.junction {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: glimmer 6.8s ease-in-out infinite;
-}
-.junction {
-  animation: converge 3.5s ease-in-out infinite;
-}
-.orbit::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 25% 33% at 29% 48%, #1463ff55, transparent),
-    radial-gradient(ellipse 25% 33% at 71% 52%, #02dfff44, transparent);
-  mix-blend-mode: screen;
-  animation: tide 6s ease-in-out infinite alternate;
-}
-@keyframes tide {
-  from {
-    opacity: 0.25;
-    transform: scale(0.88);
-  }
-  to {
-    opacity: 0.9;
-    transform: scale(1.08);
-  }
-}
-@keyframes glimmer {
-  0%,
-  19%,
-  48%,
-  100% {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  28% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
-}
-@keyframes converge {
-  0%,
-  100% {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  24%,
-  87% {
-    opacity: 0;
-    transform: scale(0.35);
-  }
-}
-@keyframes trace {
-  25% {
-    stroke-dashoffset: -224;
-  }
-  50% {
-    stroke-dashoffset: -500;
-  }
-  75% {
-    stroke-dashoffset: -724;
-  }
-  100% {
-    stroke-dashoffset: -1000;
-  }
+.track strong {
+  display: grid;
+  align-content: center;
+  height: 43px;
+  color: #0a2357;
+  font-size: 16px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+  text-align: center;
 }
 .track {
-  min-width: 740px;
+  min-width: 1100px;
 }
 .window:hover .track,
-.home[data-paused="true"] .track,
-.home[data-paused="true"] .light *,
-.home[data-paused="true"] .orbit::after {
+.home[data-paused="true"] .track {
   animation-play-state: paused;
 }
 .references span {
@@ -536,30 +454,30 @@
     font-size: 15px;
   }
 }
-@media (min-width: 741px) and (max-width: 980px) {
-  .orbit {
-    left: 76%;
-    width: 44%;
-  }
-}
 @media (max-width: 740px) {
   .hero {
-    display: flex;
-    flex-direction: column;
-    background:
-      radial-gradient(ellipse at 15% 10%, #0b2353, transparent 48%), #000e2b;
+    display: block;
+  }
+  .hero:before {
+    width: 64vw;
+    bottom: -9%;
+    right: -18%;
+  }
+  .earth video {
+    object-position: center bottom;
+    height: 55%;
+    position: absolute;
+    bottom: 0;
+  }
+  .earth:after {
+    background: linear-gradient(#060939 2%, #0a1850 44%, transparent 78%);
   }
   .inner {
-    padding: 40px 1% 0;
+    padding: 40px 1% clamp(164px, 46vw, 290px);
   }
-  .orbit {
-    position: relative;
-    order: 1;
-    top: auto;
-    left: auto;
-    transform: none;
-    width: min(100%, 470px);
-    margin: 0 auto;
+  .track strong {
+    font-size: 14px;
+    height: 35px;
   }
   .references > div {
     display: grid;
@@ -582,7 +500,7 @@
   }
   .track,
   .track ul {
-    min-width: 620px;
+    min-width: 945px;
   }
   .track img {
     width: 122px;
@@ -679,8 +597,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .motion,
-  .orbit::after,
-  .light,
   .track ul[aria-hidden="true"] {
     display: none;
   }
@@ -688,6 +604,9 @@
   .track ul {
     min-width: 0;
     animation: none;
+  }
+  .track li {
+    width: 33.33%;
   }
   .track ul {
     flex-wrap: wrap;

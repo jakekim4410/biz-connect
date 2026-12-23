@@ -71,7 +71,7 @@ let browser;
             ][i],
             email: trial + i + "@example.com",
             password,
-            name: "테스트" + i,
+            name: "테스트" + i + "-" + trial,
             jobTitle: "tester",
             phone: "01000000000",
             isMaster: true,
@@ -138,6 +138,79 @@ let browser;
     }),
   );
   const [b, s, a, x] = pages;
+  const quick = (p, action, meetingId, data = {}) =>
+    p.request.post(baseURL + "/api/instant", {
+      data: { action, meetingId, ...data },
+    });
+  await a.goto("/admin?tab=users");
+  await a.getByRole("searchbox", { name: "회원 검색" }).fill(seller.email);
+  await a.getByText(seller.email, { exact: false }).first().waitFor();
+  await a.screenshot({ path: "scratch/directory.png" });
+  await a.setViewportSize({ width: 375, height: 850 });
+  assert(
+    await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await a.screenshot({ path: "scratch/directory-mobile.png" });
+  await b.request.post(baseURL + "/api/notifications", {
+    data: { sync: true },
+  });
+  await s.getByText("지금 미팅 열기", { exact: true }).click();
+  await s.waitForURL("**/instant/*");
+  const instant = Number(s.url().split("/").pop());
+  assert.equal((await (await quick(s, "create")).json()).id, instant);
+  assert.equal((await quick(x, "entry", instant)).status(), 403);
+  await s.getByPlaceholder("이름 또는 회사 검색").fill(buyer.name);
+  await s.getByText(buyer.name + " · " + buyer.companyName, { exact: true })
+    .locator("..").getByRole("button", { name: "바로 초대" }).click();
+  await s.getByText("초대 취소", { exact: true }).waitFor();
+  await s.screenshot({ path: "scratch/instant.png" });
+  assert.equal((await quick(b, "end", instant)).status(), 403);
+  assert.equal((await quick(b, "online", instant)).status(), 403);
+  assert.equal(
+    (await quick(s, "invite", instant, { userId: buyer.id })).status(),
+    409,
+  );
+  const invitation = b.locator('a[href="/instant/' + instant + '"]').first();
+  await invitation.waitFor({ timeout: 18000 });
+  await invitation.click();
+  await Promise.all(
+    [s, b].map((p) => p.getByText("화상 미팅 입장", { exact: true }).click()),
+  );
+  await Promise.all(
+    [s, b].map((p) =>
+      p
+        .getByText("참여자 · 2 / 6", { exact: true })
+        .waitFor({ timeout: 30000 }),
+    ),
+  );
+  await s.getByText("모두 종료하고 일지 작성").click();
+  await b.getByText(/미팅이 종료되었습니다/).waitFor();
+  await s.fill("[name=topic]", "즉석 테스트 " + trial);
+  await s.fill("[name=advice]", "상담");
+  await s.fill("[name=nextSteps]", "추가 상담");
+  await s.getByText("일지 제출", { exact: true }).click();
+  await s.getByText(/제출 완료/).waitFor();
+  assert.equal((await quick(b, "entry", instant)).status(), 403);
+  assert.equal((await (await quick(b, "load", instant)).json()).journal, null);
+  await a.goto("/admin/journals");
+  await a.getByText("즉석 테스트 " + trial, { exact: false }).waitFor();
+  const second = (await (await quick(b, "create")).json()).id;
+  assert.ok(second && second !== instant);
+  for (const guest of people.slice(1, 6))
+    assert.equal(
+      (await quick(b, "invite", second, { email: guest.email })).status(),
+      200,
+    );
+  assert.equal(
+    (await quick(b, "invite", second, { email: people[6].email })).status(),
+    400,
+  );
+  await quick(b, "uninvite", second, { userId: seller.id });
+  assert.equal((await quick(s, "load", second)).status(), 403);
+  await quick(b, "end", second);
+  console.log(
+    "PASS instant creation, presence, in-app invitation, live media, both host roles, limit, removal, journal",
+  );
   const api = async (p, action, id = m.id, data = {}) =>
     p.request.post(baseURL + "/api/mentoring", {
       data: { action, meetingId: id, ...data },

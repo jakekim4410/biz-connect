@@ -9,3 +9,5 @@ tests/
 *.log
 client_secret*.json
 *.credentials.json
+/*.mp4
+/*.ai

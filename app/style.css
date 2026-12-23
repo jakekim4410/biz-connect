@@ -63,8 +63,8 @@ body > nav {
 }
 .brand-lockup:before {
   content: "";
-  width: 44px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   background: url(/mark.svg) center/contain no-repeat;
 }
 .account-banner {
@@ -80,7 +80,7 @@ body > nav {
   content: "";
   position: absolute;
   inset: 0 0 0 45%;
-  background: url(/network.svg) center right / contain no-repeat;
+  background: url(/prism.svg) center right / contain no-repeat;
   mask-image: linear-gradient(90deg, transparent, black 30%);
   z-index: -2;
 }
@@ -376,25 +376,9 @@ body > nav {
   font-weight: 770;
   letter-spacing: -0.055em;
 }
-.brand-wait path {
-  stroke: #195afa;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .brand-wait path {
-    animation: pass-loop 1.8s infinite linear;
-    stroke-dasharray: 42 8 42 8;
-  }
-  @keyframes pass-loop {
-    0% {
-      stroke-dashoffset: 0;
-    }
-    50% {
-      stroke: #009d9e;
-    }
-    100% {
-      stroke-dashoffset: -100;
-    }
-  }
+@media (prefers-reduced-motion:no-preference){
+ .brand-wait .brand-lockup:before {animation: prism-wait 1.4s ease-in-out infinite alternate}
+ @keyframes prism-wait {to{transform:translateY(-4px);opacity:.65}}
 }
 @media (prefers-reduced-motion: reduce) {
   *,

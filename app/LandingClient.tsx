@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import EarthVideo from "@/components/EarthVideo";
 import ServiceArt from "@/components/ServiceArt";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,6 +27,8 @@ export default function LandingClient({
   const [selected, select] = useState(0);
   const events = [
     ["KOTRA", "kotra.png", ko ? "수출 상담회" : "Trade meetings"],
+    ["KOTRA AI", "", ko ? "기술 교류" : "Technology"],
+    ["INVEST KOREA SUMMIT", "", ko ? "외국인투자 유치" : "Investment summit"],
     ["KSGC", "ksgc.png", ko ? "글로벌 창업 지원" : "Startup mentoring"],
     ["MWC", "mwc.png", "Barcelona"],
     ["CES", "ces.svg", "Las Vegas"],
@@ -126,6 +129,10 @@ export default function LandingClient({
           "소셜 계정으로 먼저 가입하고 기업 정보는 나중에 등록하세요. 스타트업의 첫 등록자는 프로필 제출 후 바로 매칭할 수 있습니다. 투자자와 바이어는 승인 후 이용할 수 있으며, 기존 기업에 합류하려면 담당자의 승인이 필요합니다.",
         ],
         [
+          "예약 없이 미팅을 열 수 있나요?",
+          "승인된 멘토와 셀러는 로그인 후 ‘지금 미팅 열기’를 누르세요. 접속 중인 회원을 선택하거나 이메일로 초대할 수 있습니다. 즉석 미팅은 개설자 포함 최대 6명, 60분이며 종료 후 개설자가 일지를 제출할 수 있습니다.",
+        ],
+        [
           "화상 미팅은 몇 명까지 참여할 수 있나요?",
           "멘토와 스타트업 담당자 외에 승인된 회원 4명을 초대해 최대 6명이 함께할 수 있습니다. 확정된 미팅에서 시작 10분 전부터 입장할 수 있습니다.",
         ],
@@ -144,6 +151,10 @@ export default function LandingClient({
           "Sign up with a social account and add your business profile later. The first startup member can start matching after submitting their profile. Buyers and investors need approval. Existing teams approve new members.",
         ],
         [
+          "Can I meet without a booking?",
+          "Approved mentors and sellers can select Meet now and invite online members or use a member email address. Instant meetings last 60 minutes with up to six people including the host. The host can submit notes afterwards.",
+        ],
+        [
           "How many people can join a meeting?",
           "Up to six, including four invited members. Join from your confirmed meetings up to ten minutes before the start.",
         ],
@@ -159,65 +170,12 @@ export default function LandingClient({
   return (
     <div className={styles.home} data-paused={paused}>
       <section className={styles.hero}>
-        <div className={styles.orbit} aria-hidden="true">
-          <Image
-            className={styles.scene}
-            src="/scenes/fiber-loop.webp"
-            fill
-            sizes="(max-width:740px) 100vw, 50vw"
-            preload
-            alt=""
-            unoptimized
-          />
-          <svg viewBox="0 0 600 400" className={styles.light}>
-            <defs>
-              <radialGradient id="junctionGlow">
-                <stop stopColor="white" />
-                <stop offset=".13" stopColor="#94faff" stopOpacity=".85" />
-                <stop offset=".46" stopColor="#23caff" stopOpacity=".29" />
-                <stop offset="1" stopColor="#145dff" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            {[
-              styles.stream,
-              styles.spark,
-              styles.returnFlow,
-              styles.outer,
-              styles.innerArc,
-            ].map((className) => (
-              <path
-                key={className}
-                className={className}
-                pathLength="1000"
-                d="M300 200 C351 157 397 120 448 120 C508 120 552 155 552 200 C552 245 508 280 448 280 C392 280 351 243 300 200 C249 157 208 120 146 120 C90 120 47 155 47 200 C47 245 90 280 146 280 C208 280 249 243 300 200Z"
-              />
-            ))}
-            <g className={styles.junction} fill="url(#junctionGlow)">
-              <circle cx="300" cy="200" r="52" />
-              <ellipse cx="300" cy="200" rx="99" ry="4" />
-            </g>
-            {[
-              [137, 126],
-              [511, 249],
-              [84, 263],
-              [438, 124],
-              [197, 269],
-              [547, 185],
-            ].map(([cx, cy], i) => (
-              <g
-                key={cx}
-                className={styles.glint}
-                style={{ animationDelay: -i * 1.47 + "s" }}
-              >
-                <circle cx={cx} cy={cy} r="14" fill="url(#junctionGlow)" />
-                <circle cx={cx} cy={cy} r="1.8" fill="white" />
-              </g>
-            ))}
-          </svg>
+        <div className={styles.earth} aria-hidden="true">
+          <EarthVideo paused={paused} />
         </div>
         <div className={styles.inner}>
           <div className={styles.kicker}>
-            <Globe2 size={17} /> MEETINGS & MENTORING
+            <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
           </div>
           <h1>
             {ko ? (
@@ -237,15 +195,15 @@ export default function LandingClient({
           <p>
             {ko ? (
               <>
-                대규모 기업 상담회부터 상시 멘토링까지,
+                글로벌 전시 상담회부터 상시 멘토링까지,
                 <br />
-                예약과 화상 미팅, 상담 기록을 한곳에서 관리하세요.
+                예약하거나 지금 바로 화상 미팅을 열어보세요.
               </>
             ) : (
               <>
                 Run trade meetings and ongoing mentoring.
                 <br />
-                Manage bookings, video calls and notes together.
+                Schedule ahead or start a video meeting now.
               </>
             )}
           </p>
@@ -276,13 +234,31 @@ export default function LandingClient({
                 <ul key={copy} aria-hidden={copy === 1}>
                   {events.map(([name, file, detail]) => (
                     <li key={name}>
-                      <Image
-                        src={`/events/${file}`}
-                        alt={name}
-                        width={154}
-                        height={44}
-                        unoptimized
-                      />
+                      {file ? (
+                        <Image
+                          src={`/events/${file}`}
+                          alt={name}
+                          width={154}
+                          height={44}
+                          unoptimized
+                        />
+                      ) : (
+                        <strong>
+                          {name === "KOTRA AI" ? (
+                            ko ? (
+                              "KOTRA AI혁신포럼"
+                            ) : (
+                              "KOTRA AI Forum"
+                            )
+                          ) : (
+                            <>
+                              INVEST KOREA
+                              <br />
+                              SUMMIT
+                            </>
+                          )}
+                        </strong>
+                      )}
                       <span>{detail}</span>
                     </li>
                   ))}

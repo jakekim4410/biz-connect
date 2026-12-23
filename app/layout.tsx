@@ -1,5 +1,6 @@
 import {pendingSocial} from "@/lib/social";
 import GuestNav from "@/components/GuestNav";
+import QuickMeeting from "@/components/QuickMeeting";
 import AppMenu from "@/components/AppMenu";
 import "./style.css";
 import { getServerSession } from "next-auth";
@@ -11,7 +12,7 @@ import LocaleSwitcher from "../components/LocaleSwitcher";
 import Link from "next/link";
 import NavUserInfo from "../components/NavUserInfo";
 
-export const metadata = { title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/loop-180.png" } };
+export const metadata = { title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/connect-180.png" } };
 
 export default async function RootLayout({
   children,
@@ -76,6 +77,7 @@ export default async function RootLayout({
 
             {/* 메인 콘텐츠 영역 */}
             <main className="min-h-[calc(100dvh-4rem)]">
+              {session&&<QuickMeeting/>}
               {children}
             </main>
           </I18nProvider>

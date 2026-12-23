@@ -9,6 +9,9 @@ datasource db {
 }
 
 model User {
+  instantRooms InstantRoom[]
+  instantSeats InstantSeat[]
+  presence Presence?
   id                Int        @id @default(autoincrement())
   email             String     @unique
   password          String
@@ -316,4 +319,36 @@ model Purchase {
   checkedAt DateTime?
   @@index([userId,createdAt])
   @@index([status,checkedAt])
+}
+
+model Presence {
+  userId Int @id
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  seenAt DateTime @default(now())
+  @@index([seenAt])
+}
+
+model InstantRoom {
+  id Int @id @default(autoincrement())
+  hostId Int
+  host User @relation(fields:[hostId],references:[id],onDelete:Cascade)
+  seats InstantSeat[]
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  endedAt DateTime?
+  topic String?
+  advice String?
+  nextSteps String?
+  savedAt DateTime?
+  submittedAt DateTime?
+  @@index([hostId,expiresAt])
+}
+
+model InstantSeat {
+  roomId Int
+  userId Int
+  room InstantRoom @relation(fields:[roomId],references:[id],onDelete:Cascade)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@id([roomId,userId])
+  @@index([userId])
 }

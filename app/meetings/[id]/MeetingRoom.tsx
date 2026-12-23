@@ -146,13 +146,13 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
   const format = (s: string) => new Date(s).toLocaleString(ko ? "ko-KR" : "en-US", {dateStyle:"medium",timeStyle:"short", timeZone:"UTC"});
   return (
     <div className="room-page mx-auto max-w-5xl space-y-5 p-4 sm:p-8">
-      <Link href={room.invited ? "/" : room.mentor ? (room.ended ? "/buyer?tab=confirmed&filter=past" : "/buyer?tab=confirmed") : "/seller"} className="text-sm font-bold text-blue-700">← {ko ? "대시보드" : "Dashboard"}</Link>
+      <Link href={meetingId<0?"/":room.invited ? "/" : room.mentor ? (room.ended ? "/buyer?tab=confirmed&filter=past" : "/buyer?tab=confirmed") : "/seller"} className="text-sm font-bold text-blue-700">← {ko ? "대시보드" : "Dashboard"}</Link>
       <header className="account-banner rounded-2xl">
-        <span>{room.ended ? (ko ? "미팅 종료" : "Meeting ended") : (ko ? "화상 미팅" : "Video meeting")}</span>
+        <span>{room.ended ? (ko ? "미팅 종료" : "Meeting ended") : meetingId<0?(ko?"즉석 미팅":"Instant meeting"): (ko ? "화상 미팅" : "Video meeting")}</span>
         <h1 className="break-words">{room.partner}</h1>
         <p className="text-sm mt-2">{format(room.startTime)} – {format(room.endTime)} UTC</p>
         <p className="text-sm mt-1">{ko ? "내 시간" : "Local time"} · {new Date(room.startTime).toLocaleString(ko ? "ko-KR" : "en-US")}</p>
-        <p className="text-sm mt-1">{ko ? "최대 "+room.capacity+"명 · 예약 " : "Up to "+room.capacity+" participants · "}{Math.round((Date.parse(room.endTime) - Date.parse(room.startTime)) / 60000)}{ko ? "분" : " min scheduled"}</p>
+        <p className="text-sm mt-1">{ko ? "최대 "+room.capacity+(meetingId<0?"명 · ":"명 · 예약 ") : "Up to "+room.capacity+" participants · "}{Math.round((Date.parse(room.endTime) - Date.parse(room.startTime)) / 60000)}{ko ? "분" : " min scheduled"}</p>
       </header>
       {room.ended ? room.mentor ? <JournalForm meetingId={meetingId} journal={room.journal} ko={ko}/> :
         <p className="rounded-xl bg-white p-6">{ko ? "미팅이 종료되었습니다. 참여해 주셔서 감사합니다." : "The meeting has ended. Thank you for joining."}</p>
@@ -182,9 +182,10 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
               <button className={button+" bg-rose-600 text-white"} onClick={() => { stop.current(); setStage("ready"); }}><PhoneOff size={18}/>{ko ? "나가기" : "Leave"}</button>
             </>}
           </div>
-          {!active && <SoundCheck ko={ko} devices={devices} choose={choose}/>}
+          {!active && meetingId>0 && <SoundCheck ko={ko} devices={devices} choose={choose}/>}
           </>}
           {room.mentor && room.group && <Invitations room={room} id={meetingId} ko={ko} update={update}/>}
+          {meetingId<0&&!joined&&<SoundCheck ko={ko} devices={devices} choose={choose}/>}
           {room.mentor && <div className="border-t border-slate-200 pt-4 text-center">
             <button disabled={!room.canEnd} onClick={endForAll} className={button+" text-rose-700 bg-rose-50"}>{ko ? "모두 종료하고 일지 작성" : "End for all and write journal"}</button>
             <p className="mt-2 text-sm text-slate-500">{ko ? "예정 종료 시각에 자동으로 종료됩니다. 대면 미팅도 종료 후 여기서 일지를 작성할 수 있습니다." : "The call ends at the scheduled time. You can also log an in-person meeting here."}</p>

@@ -7,6 +7,7 @@ import { labels, type Kind } from "@/lib/noticeText";
 type Notice = {
   id: number;
   kind: Kind;
+  host?: string;
   time: string;
   url: string;
   read: boolean;
@@ -68,7 +69,10 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     async function refresh() {
       if (document.hidden) return;
       try {
-        const res = await fetch("/api/notifications", { cache: "no-store" });
+        const res =
+          localStorage.getItem("hide-presence") === "yes"
+            ? await fetch("/api/notifications", { cache: "no-store" })
+            : await post("/api/notifications", { sync: true });
         if (!res.ok) return;
         const data = await res.json();
         if (disposed) return;
@@ -77,8 +81,11 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         setUnread(data.unread);
         const latest = data.items[0];
         if (
-          newest.current !== null &&
-          latest?.id > newest.current &&
+          ((newest.current !== null && latest?.id > newest.current) ||
+            (newest.current === null &&
+              latest?.kind === "instant" &&
+              Date.now() - Date.parse(latest.time) < 60000)) &&
+          (latest.kind !== "instant" || latest.host) &&
           !latest.read
         )
           setToast(latest);
@@ -87,19 +94,24 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         /* Retry on the next refresh. */
       }
     }
+    window.addEventListener("presence-change", refresh);
     void refresh();
-    const timer = setInterval(refresh, 15000);
+    const timer = setInterval(refresh, 8000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       disposed = true;
       clearInterval(timer);
+      window.removeEventListener("presence-change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [signedIn, open]);
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(undefined), 6500);
+    const timer = setTimeout(
+      () => setToast(undefined),
+      toast.kind === "instant" ? 30000 : 6500,
+    );
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -271,6 +283,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
           }}
           className="fixed top-[72px] right-[4vw] w-fit max-w-[92vw] rounded-xl bg-[#101458] text-white p-4 shadow-xl text-sm font-bold"
         >
+          {toast.host && toast.host + " · "}
           {labels[toast.kind]?.[ko ? 0 : 1]} ↗
         </a>
       )}

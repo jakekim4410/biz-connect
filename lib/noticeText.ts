@@ -12,6 +12,7 @@ export const labels = {
   request: ["새 미팅 요청이 도착했습니다", "New meeting request"],
   direct: ["새 미팅 제안이 도착했습니다", "New meeting proposal"],
   confirmed: ["미팅 일정이 확정되었습니다", "Meeting confirmed"],
+  instant: ["지금 화상 미팅에 초대됐습니다 · 참여하기", "Instant meeting invitation · Join now"],
   invitation: ["화상 미팅에 초대되었습니다", "Video meeting invitation"],
   message: ["새 미팅 메시지가 있습니다", "New meeting message"],
   journal: ["멘토링 일지가 제출되었습니다", "Mentoring journal submitted"],
@@ -24,6 +25,7 @@ export function destination(
   meetingId: number | null,
   role: string,
 ) {
+  if(kind==="instant"&&meetingId)return "/instant/"+meetingId;
   if (kind === "followup") return "/hub?view=results";
   if (kind === "reminder") return "/hub?view=offers";
   if (kind === "offer" || kind === "declined" || kind === "retry")
