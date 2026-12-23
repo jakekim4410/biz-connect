@@ -276,6 +276,9 @@
 }
 .home footer {
   display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
   justify-content: space-between;
   border-top: 1px solid #dbe4f4;
   font-size: 14px;

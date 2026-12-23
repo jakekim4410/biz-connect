@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { getProviders, signIn } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -39,7 +40,7 @@ export default function SocialButtons({ role }: { role?: string | null }) {
             key={id}
             type="button"
             disabled={busy}
-            className={`min-h-12 py-3 text-sm font-bold rounded-xl border ${id === "google" ? "border-slate-300 hover:bg-slate-50" : "bg-[#03c75a] text-slate-950 border-transparent hover:brightness-95"}`}
+            className="relative flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-10 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-60"
             onClick={async () => {
               setBusy(true);
               try {
@@ -54,6 +55,14 @@ export default function SocialButtons({ role }: { role?: string | null }) {
               }
             }}
           >
+            <Image
+              src={id === "google" ? "/auth/google.svg" : "/auth/naver.png"}
+              alt=""
+              unoptimized
+              width={id === "google" ? 20 : 26}
+              height={id === "google" ? 20 : 26}
+              className={id === "google" ? "absolute left-4" : "absolute left-[13px]"}
+            />
             {locale === "ko" ? label + "로 계속하기" : "Continue with " + label}
           </button>
         );

@@ -464,7 +464,14 @@ export default function LandingClient({
         </div>
       </section>
       <footer>
-        © 2026 BizConnect{" "}
+        <div className="space-y-1">
+          <p className="font-semibold text-slate-900">© 2026 BizConnect</p>
+          <p>{ko ? "개발사" : "Developer"} · 주식회사 더엣지</p>
+          <p className="flex flex-wrap gap-x-4 text-xs">
+            <span>{ko ? "대표" : "CEO"} 김재현</span>
+            <span>{ko ? "사업자등록번호" : "Business registration no."} 624-87-03269</span>
+          </p>
+        </div>
         <Link href="/privacy">
           {ko ? "개인정보 처리방침" : "Privacy Policy"}
         </Link>

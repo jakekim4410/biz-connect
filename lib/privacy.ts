@@ -12,7 +12,7 @@ export const PRIVACY_CONTENT = {
       { title: "4. 개인정보의 제3자 제공", body: "수집된 개인정보는 원칙적으로 제3자에게 제공하지 않습니다.", items: ["이용자가 사전에 동의한 경우", "법령의 규정에 의거하거나 수사 목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우"] },
       { title: "5. 개인정보 처리의 위탁", items: ["토스페이먼츠 — 이용권 결제 승인 및 거래 확인", "Supabase Inc. — 데이터베이스 및 스토리지 운영", "Resend Inc. — 이메일 발송 서비스", "Amazon Web Services — 클라우드 인프라", "Vercel — 웹 서비스 호스팅", "LiveKit Cloud — 실시간 영상·음성 전달 및 세션 분석(분석 데이터 저장 지역은 미국). BizConnect는 회의 음성·영상을 녹화하지 않습니다."] },
       { title: "6. 정보주체의 권리", body: "이용자는 언제든지 아래 권리를 행사할 수 있습니다.", items: ["개인정보 열람 요청", "개인정보 정정·삭제 요청", "개인정보 처리 정지 요청", "동의 철회 (회원 탈퇴)"] },
-      { title: "7. 개인정보 보호책임자", items: ["서비스명: 비즈커넥트 (BizConnect)", "문의처: jh_kim@openhrd.com"] },
+      { title: "7. 개인정보 보호책임자", items: ["서비스명: 비즈커넥트 (BizConnect)", "개발사: 주식회사 더엣지", "문의처: jh_kim@openhrd.com"] },
     ],
   },
   en: {
@@ -28,7 +28,7 @@ export const PRIVACY_CONTENT = {
       { title: "4. Disclosure to Third Parties", body: "Personal information is not provided to third parties in principle, except in the following cases.", items: ["When the user has given prior consent", "When required by law or by investigative authorities following legal procedures"] },
       { title: "5. Data Processing Consignment", items: ["Toss Payments — Payment authorization and verification", "Supabase Inc. — Database and storage operations", "Resend Inc. — Email delivery service", "Amazon Web Services — Cloud infrastructure", "Vercel — web hosting", "LiveKit Cloud — live media transport and session analytics (analytics stored in the United States). BizConnect does not record meetings."] },
       { title: "6. Rights of Data Subjects", body: "Users may exercise the following rights at any time.", items: ["Request access to personal information", "Request correction or deletion", "Request suspension of processing", "Withdraw consent (account deletion)"] },
-      { title: "7. Privacy Officer", items: ["Service: BizConnect", "Contact: jh_kim@openhrd.com"] },
+      { title: "7. Privacy Officer", items: ["Service: BizConnect", "Developer: 주식회사 더엣지", "Contact: jh_kim@openhrd.com"] },
     ],
   },
 };
