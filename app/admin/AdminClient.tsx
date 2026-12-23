@@ -235,8 +235,10 @@ export default function AdminClient({
         );
         if (!result.success) return alert(result.error);
       }
-      await updateMeetingLocation(id, editForm.location || "");
-      await updateMeetingStatus(id, editForm.status);
+      const place=await updateMeetingLocation(id, editForm.location || "");
+      if(!place.success)return alert(place.error);
+      const state=await updateMeetingStatus(id, editForm.status);
+      if(!state.success)return alert(state.error);
       setEditingId(null);
       alert("매칭 정보가 수정되었습니다.");
     } catch (error) {

@@ -2,6 +2,7 @@
 "use server";
 
 import { authorized, ownsMeeting, ownsSlot, confirmSlot } from "@/lib/matching";
+import { changed, activeMeetings } from "@/lib/meetingChanges";
 import { notify } from "@/lib/notify";
 import { slotEnd } from "@/lib/meetingTime";
 import { db } from "../../lib/db"; // (또는 "@/lib/db")
@@ -89,6 +90,9 @@ export async function updateSlotAction(slotId: number, formData: FormData) {
     where: { id: slotId },
     data: { startTime, endTime, description, location }
   });
+  if (currentSlot && (+currentSlot.startTime!==+startTime || +currentSlot.endTime!==+endTime || currentSlot.description!==description || currentSlot.location!==location)) {
+    for(const m of await activeMeetings(slotId)) changed("schedule",m,currentSlot.buyerId);
+  }
   revalidatePath("/buyer");
   return { success: true };
 }
@@ -101,6 +105,7 @@ export async function deleteSlotAction(slotId: number, locale: Locale = "ko") {
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
   
+  const affected=await activeMeetings(slotId);
   await db.meeting.updateMany({ 
     where: { timeSlotId: slotId },
     data: { 
@@ -113,6 +118,7 @@ export async function deleteSlotAction(slotId: number, locale: Locale = "ko") {
     where: { id: slotId },
     data: { status: "CANCELED" }
   });
+  for(const m of affected) changed("canceled",m,currentUserId);
   revalidatePath("/buyer");
   revalidatePath("/seller");
   return { success: true };
@@ -149,7 +155,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
     }
 
   } else {
-    await db.meeting.update({ 
+    const refused=await db.meeting.update({
       where: { id: meetingId, timeSlotId:slotId, status:"PENDING" },
       data: { 
         status: "REJECTED", 
@@ -157,6 +163,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
         picId: currentUserId
       } 
     });
+    changed("rejected",refused,currentUserId);
   }
   revalidatePath("/buyer");
   revalidatePath("/seller");
@@ -165,13 +172,14 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
 // 5. 장소 변경 요청 (바이어가 셀러에게 제안)
 export async function requestLocationChange(meetingId: number, newLocation: string) {
   if (!await ownsMeeting("BUYER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
-  await db.meeting.update({
+  const proposal=await db.meeting.update({
     where: { id: meetingId },
     data: { 
       pendingLocation: newLocation, 
       locationChangeStatus: "PENDING" 
     }
   });
+  notify("venueRequest",[proposal.sellerId],meetingId);
   revalidatePath("/buyer");
   revalidatePath("/seller");
 }
@@ -180,9 +188,10 @@ export async function requestLocationChange(meetingId: number, newLocation: stri
 export async function respondLocationChange(meetingId: number, action: "ACCEPT" | "REJECT") {
   if (!await ownsMeeting("SELLER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const meeting = await db.meeting.findUnique({ where: { id: meetingId } });
+  if(!meeting?.pendingLocation || meeting.locationChangeStatus!=="PENDING")return {success:false};
   if (action === "ACCEPT") {
     await db.meeting.update({
-      where: { id: meetingId },
+      where: { id: meetingId, locationChangeStatus:"PENDING" },
       data: { 
         location: meeting?.pendingLocation, 
         pendingLocation: null, 
@@ -191,10 +200,11 @@ export async function respondLocationChange(meetingId: number, action: "ACCEPT" 
     });
   } else {
     await db.meeting.update({
-      where: { id: meetingId },
+      where: { id: meetingId, locationChangeStatus:"PENDING" },
       data: { pendingLocation: null, locationChangeStatus: "REJECTED" }
     });
   }
+  notify(action==="ACCEPT"?"location":"venueDeclined",[meeting.buyerId],meetingId);
   revalidatePath("/buyer");
   revalidatePath("/seller");
 }
@@ -353,7 +363,7 @@ export async function rejectDirectMeetingAction(meetingId: number, reason?: stri
 
   try {
     const currentUserId = Number((session.user as any).id);
-    await db.meeting.update({
+    const refused=await db.meeting.update({
       where: { id: meetingId, status:"PENDING" },
       data: { 
         status: "REJECTED", 
@@ -361,6 +371,7 @@ export async function rejectDirectMeetingAction(meetingId: number, reason?: stri
         picId: currentUserId
       }
     });
+    changed("rejected",refused,currentUserId);
 
     revalidatePath("/buyer");
     revalidatePath("/seller");

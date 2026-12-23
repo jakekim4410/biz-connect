@@ -7,6 +7,7 @@ import { labels, type Kind } from "@/lib/noticeText";
 type Notice = {
   id: number;
   kind: Kind;
+  meetingId?: number;
   host?: string;
   time: string;
   url: string;
@@ -19,6 +20,7 @@ const post = (route: string, body: object) =>
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
     keepalive: true,
+    signal: AbortSignal.timeout(10000),
   });
 export async function stopPush() {
   if (!("serviceWorker" in navigator)) return;
@@ -66,41 +68,95 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
     if (!signedIn) return;
     let disposed = false;
+    let busy = false,
+      again = false;
     async function refresh() {
+      if (busy) {
+        again = true;
+        return;
+      }
       if (document.hidden) return;
+      busy = true;
       try {
-        const res =
-          localStorage.getItem("hide-presence") === "yes"
-            ? await fetch("/api/notifications", { cache: "no-store" })
-            : await post("/api/notifications", { sync: true });
+        const res = (() => {
+          try {
+            return localStorage.getItem("hide-presence") === "yes";
+          } catch {
+            return true;
+          }
+        })()
+          ? await fetch("/api/notifications", {
+              cache: "no-store",
+              signal: AbortSignal.timeout(10000),
+            })
+          : await post("/api/notifications", { sync: true });
         if (!res.ok) return;
         const data = await res.json();
         if (disposed) return;
         setKey(data.publicKey ?? "");
         setItems(data.items);
         setUnread(data.unread);
-        const latest = data.items[0];
-        if (
-          ((newest.current !== null && latest?.id > newest.current) ||
-            (newest.current === null &&
-              latest?.kind === "instant" &&
-              Date.now() - Date.parse(latest.time) < 60000)) &&
-          (latest.kind !== "instant" || latest.host) &&
-          !latest.read
-        )
-          setToast(latest);
-        newest.current = latest?.id || 0;
+        window.dispatchEvent(
+          new CustomEvent("unreadChats", { detail: data.chats }),
+        );
+        const incoming: Notice[] = data.items.filter(
+          (n: Notice) =>
+            !n.read &&
+            (newest.current === null
+              ? Date.now() - Date.parse(n.time) < 60000
+              : n.id > newest.current) &&
+            (n.kind !== "instant" || n.host) &&
+            !(
+              n.kind === "message" &&
+              document.querySelector(
+                '[data-chat="' + n.meetingId + '"][data-bottom="true"]',
+              )
+            ),
+        );
+        const latest =
+          incoming.find((n) => n.kind === "instant") ?? incoming[0];
+        setToast((prev) => {
+          const active =
+            prev &&
+            data.items.some(
+              (n: Notice) =>
+                n.id === prev.id && !n.read && (n.kind !== "instant" || n.host),
+            )
+              ? prev
+              : undefined;
+          if (active?.kind === "instant" && latest?.kind !== "instant")
+            return active;
+          return latest ?? active;
+        });
+        newest.current = data.items[0]?.id || 0;
       } catch {
-        /* Retry on the next refresh. */
+        // Retry on the next refresh.
+      } finally {
+        busy = false;
+        if (again && !disposed) {
+          again = false;
+          void refresh();
+        }
       }
     }
+    const events = ["messagesRead", "online", "chatMounted", "inboxRefresh"];
+    events.forEach((e) => window.addEventListener(e, refresh));
+    function onPush(event: MessageEvent) {
+      if (event.data === "inboxRefresh") {
+        void refresh();
+        window.dispatchEvent(new Event("chatRefresh"));
+      }
+    }
+    navigator.serviceWorker?.addEventListener("message", onPush);
     window.addEventListener("presence-change", refresh);
     void refresh();
-    const timer = setInterval(refresh, 8000);
+    const timer = setInterval(refresh, 4000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       disposed = true;
+      events.forEach((e) => window.removeEventListener(e, refresh));
       clearInterval(timer);
+      navigator.serviceWorker?.removeEventListener("message", onPush);
       window.removeEventListener("presence-change", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
@@ -159,6 +215,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   }
   async function read(id: number, through = false) {
     const res = await post("/api/notifications", { id, through });
+    if (res.ok) window.dispatchEvent(new Event("inboxRefresh"));
     if (res.ok && through) {
       setUnread(0);
       setItems(items.map((n) => ({ ...n, read: true })));
@@ -244,10 +301,11 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
                   key={n.id}
                   href={n.url}
                   onClick={() => {
-                    void read(n.id);
+                    if (n.kind !== "message") void read(n.id);
                   }}
                   className={`block border-b border-slate-100 py-3 text-sm ${n.read ? "text-slate-500" : "font-bold text-blue-800"}`}
                 >
+                  {n.host && n.host + " · "}
                   {labels[n.kind]?.[ko ? 0 : 1]}
                   <time className="block text-xs text-slate-500 mt-1">
                     {new Date(n.time).toLocaleString(ko ? "ko-KR" : "en-US")}
@@ -279,7 +337,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
           role="status"
           href={toast.url}
           onClick={() => {
-            void read(toast.id);
+            if (toast.kind !== "message") void read(toast.id);
           }}
           className="fixed top-[72px] right-[4vw] w-fit max-w-[92vw] rounded-xl bg-[#101458] text-white p-4 shadow-xl text-sm font-bold"
         >

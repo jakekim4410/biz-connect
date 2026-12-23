@@ -230,7 +230,7 @@ let browser;
   await login(a, admin.email, "admin");
   await a.goto("/admin?tab=users");
   await a
-    .locator("tr")
+    .locator("article")
     .filter({ hasText: "QAInvestor" + trial })
     .getByText("즉시 승인")
     .click();
@@ -291,8 +291,8 @@ let browser;
   );
   await b.bringToFront();
   await b.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await b.locator("a[role=status]").waitFor();
-  await b.locator("a[role=status]").click();
+  await b.locator('a[role=status][href*="pending"]').waitFor();
+  await b.locator('a[role=status][href*="pending"]').click();
   await b.getByText("상세 검토", { exact: true }).first().click();
   await b.getByText("매칭 확정", { exact: true }).click();
   await b.waitForTimeout(850);

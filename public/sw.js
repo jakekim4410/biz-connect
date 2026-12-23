@@ -2,9 +2,14 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 self.addEventListener("push", event => {
   const { body, tag, url } = event.data.json();
-  event.waitUntil(self.registration.showNotification("BizConnect", {
-    body, tag, icon: "/connect-192.png", data: { url }
-  }));
+  event.waitUntil(Promise.allSettled([
+    self.registration.showNotification("BizConnect", {
+      body, tag, icon: "/connect-192.png", data: { url }
+    }),
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(windows => {
+      for (const client of windows) client.postMessage("inboxRefresh");
+    })
+  ]));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();

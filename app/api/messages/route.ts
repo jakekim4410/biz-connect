@@ -1,70 +1,114 @@
 import { notify } from "@/lib/notify";
-import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-
 import { currentId } from "@/lib/currentId";
 
-async function members(id: number, uid: number) {
-  if (!uid || !Number.isSafeInteger(id) || id < 1) return null;
-  const meeting = await db.meeting.findUnique({where:{id},select:{buyerId:true,sellerId:true,picId:true}});
-  if (!meeting) return null;
-  const ids = [meeting.buyerId,meeting.sellerId,meeting.picId];
-  return ids.includes(uid) ? ids.filter(i=>i !== uid) : null;
-}
+const include = {
+  sender: {
+    select: {
+      id: true,
+      name: true,
+      nameEn: true,
+      companyName: true,
+      role: true,
+    },
+  },
+};
+const valid = (id: number) =>
+  Number.isSafeInteger(id) && id > 0 && id <= 2147483647;
+const fail = (status: number) => new Response(null, { status });
+const member = (uid: number) => [
+  { buyerId: uid },
+  { sellerId: uid },
+  { picId: uid },
+];
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const meetingId = searchParams.get('meetingId');
-
-  if (!meetingId) return NextResponse.json([], { status: 400 });
-
-  try {
-    if (!await members(Number(meetingId), await currentId())) return new Response(null,{status:403});
-    const messages = await db.message.findMany({
-      where: { meetingId: Number(meetingId) },
-      orderBy: { createdAt: 'asc' },
-      include: { 
-        sender: { 
-          select: { id: true, name: true, nameEn: true, companyName: true, role: true } 
-        } 
-      }
-    });
-    return NextResponse.json(messages);
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to fetch messages" }, { status: 500 });
-  }
+  const params = new URL(req.url).searchParams;
+  const id = Number(params.get("meetingId")),
+    after = Number(params.get("after"));
+  if (!valid(id) || (after !== 0 && !valid(after))) return fail(400);
+  const uid = await currentId();
+  if (!uid) return fail(401);
+  const result = await db.meeting.findFirst({
+    where: { id, OR: member(uid) },
+    select: {
+      messages: {
+        where: { id: { gt: after } },
+        orderBy: { id: "asc" },
+        include,
+      },
+    },
+  });
+  return result
+    ? Response.json(result.messages, {
+        headers: { "Cache-Control": "private, no-store" },
+      })
+    : fail(403);
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const userId = Number((session.user as any).id);
-  const body = await req.json();
-  const { meetingId, content } = body;
-
-  if (!meetingId || !content) return NextResponse.json({ error: "Bad request" }, { status: 400 });
-
-  try {
-    const others = await members(Number(meetingId), userId);
-    if (!others) return new Response(null,{status:403});
-    const msg = await db.message.create({
-      data: {
-        meetingId: Number(meetingId),
-        senderId: userId,
-        content,
+  const uid = await currentId();
+  if (!uid) return fail(401);
+  if (!req.headers.get("content-type")?.startsWith("application/json"))
+    return fail(415);
+  const { meetingId, content, clientId, readThrough } =
+    (await req.json().catch(() => null)) ?? {};
+  if (!valid(meetingId)) return fail(400);
+  if (valid(readThrough)) {
+    await db.appNotice.updateMany({
+      where: {
+        userId: uid,
+        meetingId,
+        kind: "message",
+        readAt: null,
+        OR: [{ messageId: { lte: readThrough } }, { messageId: null }],
       },
-      include: { 
-        sender: { 
-          select: { id: true, name: true, nameEn: true, companyName: true, role: true } 
-        } 
-      }
+      data: { readAt: new Date() },
     });
-    notify("message",others,Number(meetingId));
-    return NextResponse.json(msg);
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to save message" }, { status: 500 });
+    return fail(204);
   }
+  if (
+    typeof content !== "string" ||
+    !content.trim() ||
+    content.length > 4000 ||
+    (clientId != null &&
+      (typeof clientId !== "string" || !/^[a-zA-Z0-9-]{8,80}$/.test(clientId)))
+  )
+    return fail(400);
+  // Serialize inserts per meeting so an incremental read cannot skip a late commit.
+  const result = await db.$transaction(async (tx) => {
+    const [m] = await tx.$queryRaw<
+      { buyerId: number; sellerId: number; picId: number | null }[]
+    >`SELECT "buyerId","sellerId","picId" FROM "Meeting" WHERE id=${meetingId} AND ${uid} IN ("buyerId","sellerId","picId") FOR UPDATE`;
+    if (!m) return null;
+    if (clientId) {
+      const existing = await tx.message.findUnique({
+        where: {
+          senderId_meetingId_clientId: { senderId: uid, meetingId, clientId },
+        },
+        include,
+      });
+      if (existing) return { msg: existing, others: [] };
+    }
+    const others = [...new Set([m.buyerId, m.sellerId, m.picId])].filter(
+      (i): i is number => !!i && i !== uid,
+    );
+    const msg = await tx.message.create({
+      data: { meetingId, senderId: uid, clientId, content: content.trim() },
+      include,
+    });
+    if (others.length)
+      await tx.appNotice.createMany({
+        data: others.map((userId) => ({
+          userId,
+          meetingId,
+          kind: "message",
+          messageId: msg.id,
+        })),
+      });
+    return { msg, others };
+  });
+  if (!result) return fail(403);
+  if (result.others.length) notify("message", result.others, meetingId);
+  return Response.json(result.msg);
 }

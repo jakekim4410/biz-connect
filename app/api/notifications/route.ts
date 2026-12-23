@@ -9,7 +9,7 @@ export async function GET() {
   return inbox(userId);
 }
 async function inbox(userId: number) {
-  const [items, unread] = await Promise.all([
+  const [items, unread, chats] = await Promise.all([
     db.appNotice.findMany({
       where: { userId },
       orderBy: { id: "desc" },
@@ -17,6 +17,15 @@ async function inbox(userId: number) {
       include: { user: { select: { role: true } } },
     }),
     db.appNotice.count({ where: { userId, readAt: null } }),
+    db.appNotice.groupBy({
+      by: ["meetingId"],
+      where: {
+        userId,
+        kind: "message",
+        readAt: null,
+        meetingId: { not: null },
+      },
+    }),
   ]);
   const instantIds = items.flatMap((n) =>
     n.kind === "instant" && n.meetingId ? [n.meetingId] : [],
@@ -36,9 +45,11 @@ async function inbox(userId: number) {
     {
       publicKey,
       unread,
+      chats: chats.map((c) => c.meetingId),
       items: items.map((n) => ({
         id: n.id,
         kind: n.kind,
+        meetingId: n.meetingId,
         host:
           n.kind === "instant"
             ? rooms.find(

@@ -145,54 +145,16 @@ export default function BuyerClient({
   // ── 새로운 메시지 알림 state ──
   const [unreadMeetings, setUnreadMeetings] = useState<number[]>([]);
 
-  // ─── 핵심 알림 로직: API 응답 + localStorage lastRead 비교 ───────────────
-  // MeetingChat이 열리면 localStorage.setItem(`lastRead_${user?.id}_${id}`, Date.now())을 저장함
-  // 여기서는 상대방 메시지의 timestamp > lastRead 이면 unread로 판정
-  const checkNewMessages = async () => {
-    if (document.hidden) return;
-    try {
-      const res = await fetch('/api/meetings/new-messages');
-      if (res.ok) {
-        const data = await res.json();
-        const meetings: { meetingId: number; lastMessageAt: number }[] = data.meetings || [];
-
-        const unreadIds = meetings
-          .filter(item => {
-            const lastRead = parseInt(
-              localStorage.getItem(`lastRead_${user?.id}_${item.meetingId}`) || '0',
-              10
-            );
-            // 상대방 메시지 시간이 마지막 읽은 시간보다 나중이면 unread
-            return item.lastMessageAt > lastRead;
-          })
-          .map(item => item.meetingId);
-
-        setUnreadMeetings(previous =>
-          previous.length === unreadIds.length && previous.every((id, i) => id === unreadIds[i])
-            ? previous : unreadIds
-        );
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   useEffect(() => {
-    if (!mounted) return;
-    checkNewMessages();
-    document.addEventListener("visibilitychange", checkNewMessages);
-    const interval = setInterval(checkNewMessages, 10000); // 10초마다 폴링
-    const handleMessagesRead = () => checkNewMessages();
-    const handleUnreadUpdate = () => checkNewMessages();
-    window.addEventListener('messagesRead', handleMessagesRead);
-    window.addEventListener('unreadUpdate', handleUnreadUpdate);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", checkNewMessages);
-      window.removeEventListener('messagesRead', handleMessagesRead);
-      window.removeEventListener('unreadUpdate', handleUnreadUpdate);
-    };
-  }, [mounted]);
+    const update = (event: Event) => setUnreadMeetings((event as CustomEvent<number[]>).detail);
+    window.addEventListener('unreadChats', update);
+    window.dispatchEvent(new Event('chatMounted'));
+    return () => window.removeEventListener('unreadChats', update);
+  }, []);
+  function closeChat() {
+    const pending = document.querySelector<HTMLElement>('[data-chat]')?.dataset.pending;
+    if (!Number(pending) || window.confirm(locale === 'en' ? 'Unsent messages may be lost. Close?' : '아직 전송 중인 메시지가 있습니다. 닫으면 사라질 수 있습니다. 닫을까요?')) setSelectedChatMeeting(null);
+  }
 
   // ── 슬롯 수정: 추가 안내사항 state (신규) ──
   const [editNote, setEditNote] = useState("");
@@ -3361,19 +3323,19 @@ export default function BuyerClient({
       {/* ── Meeting Chat Modal ── */}
       {selectedChatMeeting && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-2 sm:p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setSelectedChatMeeting(null)} />
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={closeChat} />
           <div className="bg-white rounded-[24px] sm:rounded-[32px] shadow-2xl relative w-full max-w-[450px] max-h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col">
             <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
                 <MessageCircle className="text-indigo-500" size={24} />
                 {isEn ? "Meeting Chat" : "대화방"}
               </h3>
-              <button onClick={() => setSelectedChatMeeting(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors active:scale-95">
+              <button onClick={closeChat} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors active:scale-95">
                 <X size={20} />
               </button>
             </div>
             <div className="flex-1 overflow-hidden p-3 sm:p-6 bg-white">
-              <MeetingChat meetingId={selectedChatMeeting.id} currentUser={user} isEn={isEn} meeting={selectedChatMeeting} />
+              <MeetingChat key={selectedChatMeeting.id} meetingId={selectedChatMeeting.id} currentUser={user} isEn={isEn} meeting={selectedChatMeeting} />
             </div>
           </div>
         </div>

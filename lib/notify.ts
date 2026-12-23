@@ -49,7 +49,7 @@ export function notify(
         },
       });
       if (!users.length) return;
-      await db.appNotice.createMany({
+      if(kind !== "message") await db.appNotice.createMany({
         data: users.map((user) => ({ userId: user.id, kind, meetingId })),
       });
       if (!publicKey) return;

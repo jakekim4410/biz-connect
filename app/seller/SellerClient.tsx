@@ -668,7 +668,7 @@ export default function SellerClient({
   const [processingMemberId, setProcessingMemberId] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const tab = useSearchParams().get("tab");
-  const [expandedSection, setExpandedSection] = useState<string | null>(tab && ["confirmed","received-requests","my-slots","profile"].includes(tab) ? tab : "available");
+  const [expandedSection, setExpandedSection] = useState<string | null>(tab && ["confirmed","received-requests","my-slots","profile","rejected"].includes(tab) ? tab : "available");
   const [confirmedSort, setConfirmedSort] = useState("asc");
   const [applyingSlot, setApplyingSlot] = useState<any>(null);
   const [applyingSlots, setApplyingSlots] = useState<any[]>([]);
@@ -839,59 +839,16 @@ export default function SellerClient({
     return confirmedMeetings.filter((m: any) => m.timeSlot && !m.videoRoom?.endedAt && new Date(m.timeSlot.endTime) > today).length;
   }, [confirmedMeetings]);
 
-  // ─── 핵심 알림 로직: API 응답 + localStorage lastRead 비교 ───────────────
-  // MeetingChat이 열리면 localStorage.setItem(`lastRead_${userId}_${id}`, Date.now())을 저장함
-  // 여기서는 상대방 메시지의 timestamp > lastRead 이면 unread로 판정
-  const checkNewMessages = async () => {
-    if (document.hidden) return;
-    try {
-      const res = await fetch('/api/meetings/new-messages');
-      if (res.ok) {
-        const data = await res.json();
-        const meetings: { meetingId: number; lastMessageAt: number }[] = data.meetings || [];
-
-        const unreadIds = meetings
-          .filter(item => {
-            const lastRead = parseInt(
-              localStorage.getItem(`lastRead_${user?.id}_${item.meetingId}`) || '0',
-              10
-            );
-            // 상대방 메시지 시간이 마지막 읽은 시간보다 나중이면 unread
-            return item.lastMessageAt > lastRead;
-          })
-          .map(item => item.meetingId);
-
-        setUnreadMeetings(previous =>
-          previous.length === unreadIds.length && previous.every((id, i) => id === unreadIds[i])
-            ? previous : unreadIds
-        );
-      }
-    } catch (error) {
-      console.error("Failed to check new messages:", error);
-    }
-  };
-
   useEffect(() => {
-    checkNewMessages();
-    document.addEventListener("visibilitychange", checkNewMessages);
-    const interval = setInterval(checkNewMessages, 10000); // 10초마다 폴링
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", checkNewMessages);
-    };
+    const update = (event: Event) => setUnreadMeetings((event as CustomEvent<number[]>).detail);
+    window.addEventListener('unreadChats', update);
+    window.dispatchEvent(new Event('chatMounted'));
+    return () => window.removeEventListener('unreadChats', update);
   }, []);
-
-  useEffect(() => {
-    // MeetingChat에서 메시지 읽음 처리 시 즉시 알림 갱신
-    const handleMessagesRead = () => checkNewMessages();
-    const handleUnreadUpdate = () => checkNewMessages();
-    window.addEventListener('messagesRead', handleMessagesRead);
-    window.addEventListener('unreadUpdate', handleUnreadUpdate);
-    return () => {
-      window.removeEventListener('messagesRead', handleMessagesRead);
-      window.removeEventListener('unreadUpdate', handleUnreadUpdate);
-    };
-  }, []);
+  function closeChat() {
+    const pending = document.querySelector<HTMLElement>('[data-chat]')?.dataset.pending;
+    if (!Number(pending) || window.confirm(locale === 'en' ? 'Unsent messages may be lost. Close?' : '아직 전송 중인 메시지가 있습니다. 닫으면 사라질 수 있습니다. 닫을까요?')) setSelectedChatMeeting(null);
+  }
 
   // AI 검색 state
   const [aiSearchMode, setAiSearchMode] = useState(false);
@@ -3152,19 +3109,19 @@ export default function SellerClient({
       {/* ── Meeting Chat Modal ── */}
       {selectedChatMeeting && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setSelectedChatMeeting(null)} />
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={closeChat} />
           <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-[450px] overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
                 <MessageCircle className="text-indigo-500" size={24} />
                 {isEn ? "Meeting Chat" : "미팅방"}
               </h3>
-              <button onClick={() => setSelectedChatMeeting(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors active:scale-95">
+              <button onClick={closeChat} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors active:scale-95">
                 <XIcon size={20} />
               </button>
             </div>
             <div className="p-6 bg-white">
-              <MeetingChat meetingId={selectedChatMeeting.id} currentUser={user} isEn={isEn} meeting={selectedChatMeeting} />
+              <MeetingChat key={selectedChatMeeting.id} meetingId={selectedChatMeeting.id} currentUser={user} isEn={isEn} meeting={selectedChatMeeting} />
             </div>
           </div>
         </div>

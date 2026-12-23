@@ -139,6 +139,9 @@ model OnePager {
 }
 
 model Message {
+  clientId String?
+  @@unique([senderId, meetingId, clientId])
+  @@index([meetingId, id])
   id        Int      @id @default(autoincrement())
   meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
   meetingId Int
@@ -205,6 +208,8 @@ model SocialIdentity {
 }
 
 model AppNotice {
+  messageId Int?
+  @@index([userId, readAt, kind, meetingId])
   id Int @id @default(autoincrement())
   userId Int
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
