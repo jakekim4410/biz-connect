@@ -31,6 +31,13 @@
         <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
             android:exported="true" android:alwaysRetainTaskState="true">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/start_url" />
+            <!-- AndroidX resolves the web push scope via ACTION_VIEW before binding the service. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="biz-connect-two.vercel.app" />
+            </intent-filter>
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/navy" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/navy" />
             <intent-filter>
