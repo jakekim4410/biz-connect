@@ -232,7 +232,7 @@ export async function POST(req: Request) {
       return fail(409);
     const sent = await tx.appNotice.count({
       where: {
-        kind: "instant",
+        kind: { in: ["instant", "instantAccepted", "instantDeclined"] },
         meetingId: id,
         createdAt: { gt: new Date(Date.now() - 60000) },
       },

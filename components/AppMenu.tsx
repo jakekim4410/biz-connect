@@ -75,8 +75,10 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         )
       : undefined;
   const callId = call?.id;
+  const panel = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!callId) return;
+    panel.current?.close();
     setCallError("");
     const timer = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(timer);
@@ -115,7 +117,6 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     }
   }
   const newest = useRef<number | null>(null);
-  const panel = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     if (!signedIn || !("caches" in window)) return;
