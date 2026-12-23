@@ -162,9 +162,9 @@ export default function LandingClient({
         <div className={styles.orbit} aria-hidden="true">
           <Image
             className={styles.scene}
-            src="/scenes/crystal.webp"
+            src="/scenes/fiber-loop.webp"
             fill
-            sizes="(max-width:740px) 100vw, 60vw"
+            sizes="(max-width:740px) 100vw, 50vw"
             preload
             alt=""
             unoptimized
@@ -174,7 +174,7 @@ export default function LandingClient({
               <path
                 key={i}
                 pathLength="1000"
-                d="M300 200 C350 150 375 126 411 131 C502 137 504 265 415 270 C367 273 337 244 300 211 C251 161 231 140 196 140 C103 140 91 264 186 268 C229 271 257 242 300 200Z"
+                d="M300 200 C351 157 397 120 448 120 C508 120 552 155 552 200 C552 245 508 280 448 280 C392 280 351 243 300 200 C249 157 208 120 146 120 C90 120 47 155 47 200 C47 245 90 280 146 280 C208 280 249 243 300 200Z"
               />
             ))}
           </svg>

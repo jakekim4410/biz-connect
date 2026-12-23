@@ -28,22 +28,17 @@
 }
 .orbit {
   position: absolute;
-  width: min(56%, 870px);
+  width: min(49%, 758px);
   aspect-ratio: 1.5;
   top: 50%;
-  left: calc(50% + min(22vw, 308px));
+  left: calc(50% + min(24vw, 315px));
   transform: translate(-50%, -50%);
   pointer-events: none;
+  mix-blend-mode: lighten;
 }
 .scene {
   object-fit: contain;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 15%,
-    #000 99%,
-    transparent
-  );
+  mask-image: radial-gradient(ellipse 50% 49%, #000 93%, transparent 100%);
 }
 .inner {
   position: relative;
@@ -460,6 +455,12 @@
   }
   .story p {
     font-size: 15px;
+  }
+}
+@media (min-width: 741px) and (max-width: 980px) {
+  .orbit {
+    left: 76%;
+    width: 44%;
   }
 }
 @media (max-width: 740px) {

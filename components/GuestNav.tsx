@@ -5,7 +5,7 @@ export default function GuestNav() {
   const { locale } = useI18n();
   const ko = locale === "ko";
   return (
-    <div className="hidden md:flex gap-8 text-sm font-semibold text-slate-600 ml-10 mr-auto">
+    <div className="hidden md:flex gap-3 lg:gap-8 text-xs lg:text-sm whitespace-nowrap font-semibold text-slate-600 ml-3 lg:ml-10 mr-auto">
       <Link className="hidden lg:block hover:text-blue-700" href="/#uses">
         {ko ? "활용 사례" : "Use cases"}
       </Link>
