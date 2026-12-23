@@ -151,7 +151,6 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
     const buyers = await db.user.findMany({
       where: { role: "BUYER", approvalStatus:"APPROVED" },
       select: {
-        id: true,
         companyName: true,
         jobTitle: true,
         userType: true,
