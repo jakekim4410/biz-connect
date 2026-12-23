@@ -1,9 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import ServiceArt from "@/components/ServiceArt";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronDown, Globe2 } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  Globe2,
+  Pause,
+  Play,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import styles from "./landing.module.css";
 
@@ -14,6 +22,55 @@ export default function LandingClient({
 }) {
   const { locale } = useI18n();
   const ko = locale === "ko";
+  const [paused, setPaused] = useState(false);
+  const [selected, select] = useState(0);
+  const events = [
+    ["KOTRA", "kotra.png", ko ? "수출 상담회" : "Trade meetings"],
+    ["KSGC", "ksgc.png", ko ? "글로벌 창업 지원" : "Startup mentoring"],
+    ["MWC", "mwc.png", "Barcelona"],
+    ["CES", "ces.svg", "Las Vegas"],
+  ];
+  const uses = ko
+    ? [
+        [
+          "B2B 상담회",
+          "수십 개 기업의 상담 일정을 한눈에",
+          "바이어별로 가능한 시간을 열면 참가 기업이 원하는 시간을 신청합니다. 운영자는 대기 중인 요청과 확정된 상담을 구분해 확인합니다.",
+          "현장에서 일정이 바뀌어도 담당자마다 엑셀 시간표를 다시 취합할 필요가 줄어듭니다.",
+        ],
+        [
+          "B2C 개별 상담",
+          "참여자가 직접 고르는 1대1 상담",
+          "창업지원센터에서 전문가 상담을 운영한다면, 프로그램에 등록한 창업자가 가능한 시간을 골라 신청합니다. 확정된 일정에서 바로 화상 상담에 참여합니다.",
+          "담당자가 전화로 시간을 맞추거나 화상회의 링크를 따로 보낼 일을 줄일 수 있습니다.",
+        ],
+        [
+          "상시 멘토링",
+          "다음 상담까지 이어지는 멘토링",
+          "멘토가 상담 가능한 시간을 정기적으로 열고, 참여 기업은 필요한 시점에 미팅을 신청합니다. 상담을 마치면 멘토가 논의 내용과 다음 과제를 일지에 기록해 제출합니다.",
+          "운영자는 미팅별로 제출 현황을 확인할 수 있어 이메일로 일지 파일을 모으는 수고가 줄어듭니다.",
+        ],
+      ]
+    : [
+        [
+          "B2B events",
+          "Coordinate meetings across dozens of companies",
+          "Buyers publish availability and exhibitors request time slots. Organizers see pending requests and confirmed meetings separately.",
+          "When plans change, teams can consult one schedule instead of merging spreadsheets.",
+        ],
+        [
+          "B2C sessions",
+          "Let participants choose a one-on-one session",
+          "At a startup support center, enrolled founders can request an expert’s open slot and join the video call from the confirmed booking.",
+          "Staff spend less time coordinating by phone and sending meeting links.",
+        ],
+        [
+          "Mentoring",
+          "Keep mentoring on track between sessions",
+          "Mentors open slots throughout the program. Teams book as needed. After each call, mentors submit notes and next steps.",
+          "Organizers can check submissions by meeting without collecting files by email.",
+        ],
+      ];
   const roles = [
     {
       id: "BUYER",
@@ -100,7 +157,7 @@ export default function LandingClient({
         ],
       ];
   return (
-    <div className={styles.home}>
+    <div className={styles.home} data-paused={paused}>
       <section className={styles.hero}>
         <div className={styles.orbit} aria-hidden="true">
           <Image
@@ -112,38 +169,47 @@ export default function LandingClient({
             alt=""
             unoptimized
           />
+          <svg viewBox="0 0 300 200" className={styles.light}>
+            {[0, 1, 2].map((i) => (
+              <path
+                key={i}
+                pathLength="1000"
+                d="M150 100 C209 126 268 106 282 62 C299 1 210 -9 162 77 C128 138 108 188 60 176 C-16 158 4 29 111 81 Q130 92 150 100Z"
+              />
+            ))}
+          </svg>
         </div>
         <div className={styles.inner}>
           <div className={styles.kicker}>
-            <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
+            <Globe2 size={17} /> MEETINGS & MENTORING
           </div>
           <h1>
             {ko ? (
               <>
-                우리 기업에 맞는
+                상담 일정부터
                 <br />
-                <em>파트너를 만나세요</em>
+                <em>멘토링 일지까지</em>
               </>
             ) : (
               <>
-                Connect with the
+                One place for
                 <br />
-                <em>right partners.</em>
+                <em>every meeting</em>
               </>
             )}
           </h1>
           <p>
             {ko ? (
               <>
-                스타트업과 투자자, 해외 바이어를 연결합니다.
+                대규모 기업 상담회부터 상시 멘토링까지,
                 <br />
-                미팅 제안부터 화상 상담과 멘토링까지 한곳에서.
+                예약과 화상 미팅, 상담 기록을 한곳에서 관리하세요.
               </>
             ) : (
               <>
-                Connect with global buyers, investors and startups.
+                Run trade meetings and ongoing mentoring.
                 <br />
-                Plan in-person meetings and follow up by video.
+                Manage bookings, video calls and notes together.
               </>
             )}
           </p>
@@ -158,8 +224,8 @@ export default function LandingClient({
                   : "Get started"}
               <ArrowRight size={19} />
             </Link>
-            <a href="#guide">
-              {ko ? "이용 방법" : "How it works"}
+            <a href="#uses">
+              {ko ? "활용 사례" : "Use cases"}
               <ChevronDown size={17} />
             </a>
           </div>
@@ -167,21 +233,103 @@ export default function LandingClient({
       </section>
       <section id="references" className={styles.references}>
         <div>
-          <h2>{ko ? "주요 활용 사례" : "Selected events"}</h2>
-          <ul>
-            {[
-              ["KOTRA", ko ? "수출 상담회" : "Trade meetings"],
-              ["KSGC", "K-Startup Grand Challenge"],
-              ["MWC", "Barcelona"],
-              ["CES", "Las Vegas"],
-            ].map(([name, detail]) => (
-              <li key={name}>
-                <strong>{name}</strong>
-                <span>{detail}</span>
-              </li>
-            ))}
-          </ul>
+          <h2>{ko ? "행사 활용 사례" : "Past events"}</h2>
+          <div className={styles.window}>
+            <div className={styles.track}>
+              {[0, 1].map((copy) => (
+                <ul key={copy} aria-hidden={copy === 1}>
+                  {events.map(([name, file, detail]) => (
+                    <li key={name}>
+                      <Image
+                        src={`/events/${file}`}
+                        alt={name}
+                        width={154}
+                        height={44}
+                        unoptimized
+                      />
+                      <span>{detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            className={styles.motion}
+            onClick={() => setPaused(!paused)}
+            aria-label={
+              paused
+                ? ko
+                  ? "애니메이션 재생"
+                  : "Play animations"
+                : ko
+                  ? "애니메이션 일시 정지"
+                  : "Pause animations"
+            }
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
         </div>
+      </section>
+      <section id="uses" className={styles.story}>
+        <div className={styles.storyInner}>
+          <figure>
+            <Image
+              src="/scenes/consultations.webp"
+              width={1188}
+              height={792}
+              alt=""
+              unoptimized
+            />
+          </figure>
+          <div>
+            <div className={styles.label}>USE CASES</div>
+            <h2>
+              {ko
+                ? "상담 운영, 어떻게 달라질까요?"
+                : "How teams use BizConnect"}
+            </h2>
+            <div
+              className={styles.options}
+              role="group"
+              aria-label={ko ? "운영 유형" : "Program type"}
+            >
+              {uses.map(([name], i) => (
+                <button
+                  type="button"
+                  key={name}
+                  aria-pressed={selected === i}
+                  onClick={() => select(i)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div aria-live="polite" aria-atomic="true">
+              <h3>{uses[selected][1]}</h3>
+              <p>{uses[selected][2]}</p>
+              <p>{uses[selected][3]}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="guide" className={styles.guide}>
+        <h2>
+          {ko ? "한 번 잡은 일정에서 미팅과 일지 제출까지" : "How it works"}
+        </h2>
+        <ol>
+          {steps.map(([icon, title, detail], index) => (
+            <li key={title}>
+              <div>
+                <ServiceArt kind={icon} />
+                <b>0{index + 1}</b>
+              </div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
       </section>
       <section id="partners" className={styles.roles}>
         <div className={styles.label}>BUSINESS MATCHING</div>
@@ -206,75 +354,6 @@ export default function LandingClient({
               <ArrowUpRight size={22} aria-hidden />
             </Link>
           ))}
-        </div>
-      </section>
-      <section id="guide" className={styles.guide}>
-        <h2>{ko ? "미팅은 이렇게 진행됩니다" : "How it works"}</h2>
-        <ol>
-          {steps.map(([icon, title, detail], index) => (
-            <li key={title}>
-              <div>
-                <ServiceArt kind={icon} />
-                <b>0{index + 1}</b>
-              </div>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className={styles.story}>
-        <div className={styles.storyInner}>
-          <figure>
-            <Image
-              src="/bearplane-expo.jpg"
-              width={850}
-              height={639}
-              alt={
-                ko
-                  ? "전시장 KT 부스를 둘러보는 방문객들"
-                  : "Visitors at the KT exhibition booth"
-              }
-              unoptimized
-            />
-            <figcaption>© Bearplane</figcaption>
-          </figure>
-          <div>
-            <div className={styles.label}>BIZCONNECT BY BEARPLANE</div>
-            <h2>
-              {ko ? (
-                <>
-                  전시장에서 시작된 인연을
-                  <br />
-                  다음 미팅으로
-                </>
-              ) : (
-                <>
-                  From the exhibition floor
-                  <br />
-                  to the next meeting
-                </>
-              )}
-            </h2>
-            <p>
-              {ko
-                ? "모회사 베어플레인은 국내외 전시와 기업 행사를 기획하고 운영합니다. BizConnect는 그 현장 경험을 바탕으로 스타트업과 바이어가 만나는 자리를 넓혀가고 있습니다."
-                : "Our parent company Bearplane plans and runs exhibitions and corporate events. BizConnect builds on that experience to bring startups and buyers together across markets."}
-            </p>
-            <p>
-              {ko
-                ? "행사 전에 관심 기업에 시간을 제안하고, 현장에서 만난 담당자와는 화상으로 후속 논의를 이어가세요."
-                : "Propose a time before the event, then pick up the conversation online with the people you met."}
-            </p>
-            <a
-              href="https://bearplane.co.kr/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {ko ? "베어플레인 포트폴리오" : "Explore Bearplane’s work"}
-              <ArrowUpRight size={18} />
-            </a>
-          </div>
         </div>
       </section>
       <section id="faq" className={styles.faq}>

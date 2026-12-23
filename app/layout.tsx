@@ -11,7 +11,7 @@ import LocaleSwitcher from "../components/LocaleSwitcher";
 import Link from "next/link";
 import NavUserInfo from "../components/NavUserInfo";
 
-export const metadata = { title: "BizConnect | 비즈니스 매칭과 온라인 멘토링", icons: { icon: "/mark.svg", apple: "/loop-180.png" } };
+export const metadata = { title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/loop-180.png" } };
 
 export default async function RootLayout({
   children,
