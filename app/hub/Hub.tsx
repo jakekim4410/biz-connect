@@ -130,11 +130,6 @@ function Calendar({ m }: { m: Meeting }) {
   const ko = useI18n().locale === "ko";
   if (!m.timeSlot) return null;
   const url = location.origin + "/meetings/" + m.id;
-  const dateFormat = new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: ready ? undefined : "UTC",
-  });
   const fmt = (d: Date) =>
     d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const start = fmt(m.timeSlot.startTime),
