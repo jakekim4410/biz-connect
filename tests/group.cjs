@@ -236,9 +236,13 @@ let browser;
     (await quick(s, "invite", instant, { userId: buyer.id })).status(),
     409,
   );
-  const invitation = b.locator('a[href="/instant/' + instant + '"]').first();
+  const call = b.getByRole("dialog").filter({has: b.locator('a[href="/instant/' + instant + '"]')});
+  const invitation = call.getByRole("link", {name: /수락|Accept/});
   await invitation.waitFor({ timeout: 18000 });
+  await call.getByRole("button", {name: /벨소리 끄기|Mute/i}).click();
+  await call.getByRole("button", {name: /벨소리 켜기|Unmute/i}).waitFor();
   await invitation.click();
+  await b.waitForURL("**/instant/" + instant);
   await s.evaluate(() => {
     const gum = navigator.mediaDevices.getUserMedia.bind(
       navigator.mediaDevices,

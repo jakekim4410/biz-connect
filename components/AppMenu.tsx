@@ -3,17 +3,16 @@ import { createPortal } from "react-dom";
 import { Bell, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { labels, type Kind } from "@/lib/noticeText";
+import { labels } from "@/lib/noticeText";
 
-type Notice = {
-  id: number;
-  kind: Kind;
-  meetingId?: number;
-  host?: string;
-  time: string;
-  url: string;
-  read: boolean;
-};
+import {
+  IncomingCall,
+  CallRecord,
+  useBellAudio,
+  invitation,
+  missed,
+  type Notice,
+} from "./IncomingCall";
 type AlertMode = "all" | "invites" | "quiet";
 const alertCache = "bizconnect-alerts-v1";
 const settingPath = "/.bizconnect/alerts";
@@ -57,6 +56,64 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [clock, setClock] = useState(0);
+  const [answering, setAnswering] = useState(false);
+  const [callError, setCallError] = useState("");
+  const [settings, setSettings] = useState(false);
+  const audio = useBellAudio(signedIn);
+  const call =
+    mode !== "quiet"
+      ? items.find(
+          (n) =>
+            invitation(n) &&
+            n.active &&
+            !n.read &&
+            !n.later &&
+            !missed(n, clock) &&
+            location.pathname !== n.url &&
+            (!n.expires || Date.parse(n.expires) > clock),
+        )
+      : undefined;
+  const callId = call?.id;
+  useEffect(() => {
+    if (!callId) return;
+    setCallError("");
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [callId]);
+  async function respond(n: Notice, answer: "accept" | "decline") {
+    if (answering) return;
+    setAnswering(true);
+    setCallError("");
+    try {
+      const res = await post("/api/notifications", { id: n.id, answer });
+      if (!res.ok) throw Error();
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === n.id
+            ? {
+                ...item,
+                read: true,
+                accepted: answer === "accept",
+                declined: answer === "decline",
+                active: answer === "accept",
+                missed: false,
+              }
+            : item,
+        ),
+      );
+      if (answer === "accept") window.location.assign(n.url);
+    } catch {
+      const msg = ko
+        ? "초대 상태를 확인하지 못했습니다. 다시 시도해 주세요."
+        : "Could not confirm this invitation. Please retry.";
+      setCallError(msg);
+      setStatus(msg);
+    } finally {
+      setAnswering(false);
+      window.dispatchEvent(new Event("inboxRefresh"));
+    }
+  }
   const newest = useRef<number | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
 
@@ -67,19 +124,32 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       const cache = await caches.open(alertCache);
       const saved = await (await cache.match(settingPath))?.json();
       if (!active) return;
-      setMode(saved?.mode === "invites" ? "invites" :
-        saved?.mode === "quiet" && saved.until > Date.now() ? "quiet" : "all");
+      setMode(
+        saved?.mode === "invites"
+          ? "invites"
+          : saved?.mode === "quiet" && saved.until > Date.now()
+            ? "quiet"
+            : "all",
+      );
       setUntil(saved?.until || 0);
     }
-    const refresh = () => { void syncMode().catch(() => {}); };
+    const refresh = () => {
+      void syncMode().catch(() => {});
+    };
     refresh();
     window.addEventListener("focus", refresh);
-    return () => { active = false; window.removeEventListener("focus", refresh); };
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refresh);
+    };
   }, [signedIn, open]);
 
   useEffect(() => {
     if (mode !== "quiet") return;
-    const timer = setTimeout(() => setMode("all"), Math.max(0, until - Date.now()));
+    const timer = setTimeout(
+      () => setMode("all"),
+      Math.max(0, until - Date.now()),
+    );
     return () => clearTimeout(timer);
   }, [mode, until]);
 
@@ -88,14 +158,23 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     try {
       const expires = next === "quiet" ? Date.now() + 3600000 : 0;
       const cache = await caches.open(alertCache);
-      await cache.put(settingPath, Response.json({ mode: next, until: expires }));
+      await cache.put(
+        settingPath,
+        Response.json({ mode: next, until: expires }),
+      );
       setMode(next);
       setUntil(expires);
       setToast(undefined);
       setStatus("");
     } catch {
-      setStatus(ko ? "이 기기에 설정을 저장하지 못했습니다." : "Could not save on this device.");
-    } finally { setSaving(false); }
+      setStatus(
+        ko
+          ? "이 기기에 설정을 저장하지 못했습니다."
+          : "Could not save on this device.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   useEffect(() => {
@@ -111,7 +190,8 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
         !matchMedia("(display-mode: standalone)").matches,
     );
-    return () => window.removeEventListener("beforeinstallprompt", suppressInstallPrompt);
+    return () =>
+      window.removeEventListener("beforeinstallprompt", suppressInstallPrompt);
   }, []);
 
   useEffect(() => {
@@ -143,7 +223,17 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         const data = await res.json();
         if (disposed) return;
         setKey(data.publicKey ?? "");
+        setClock(Date.now());
         setItems(data.items);
+        for (const n of data.items as Notice[]) {
+          if (
+            !n.read &&
+            invitation(n) &&
+            n.active &&
+            location.pathname === n.url
+          )
+            void post("/api/notifications", { id: n.id, answer: "accept" });
+        }
         setUnread(data.unread);
         window.dispatchEvent(
           new CustomEvent("unreadChats", { detail: data.chats }),
@@ -154,7 +244,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
             (newest.current === null
               ? Date.now() - Date.parse(n.time) < 60000
               : n.id > newest.current) &&
-            (n.kind !== "instant" || n.host) &&
+            (!invitation(n) || n.later) &&
             !(
               n.kind === "message" &&
               document.querySelector(
@@ -162,21 +252,13 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
               )
             ),
         );
-        const latest =
-          incoming.find((n) => n.kind === "instant") ?? incoming[0];
-        setToast((prev) => {
-          const active =
-            prev &&
-            data.items.some(
-              (n: Notice) =>
-                n.id === prev.id && !n.read && (n.kind !== "instant" || n.host),
-            )
+        setToast(
+          (prev) =>
+            incoming[0] ??
+            (prev && data.items.some((n: Notice) => n.id === prev.id && !n.read)
               ? prev
-              : undefined;
-          if (active?.kind === "instant" && latest?.kind !== "instant")
-            return active;
-          return latest ?? active;
-        });
+              : undefined),
+        );
         newest.current = data.items[0]?.id || 0;
       } catch {
         // Retry on the next refresh.
@@ -213,10 +295,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(
-      () => setToast(undefined),
-      toast.kind === "instant" ? 30000 : 6500,
-    );
+    const timer = setTimeout(() => setToast(undefined), 6500);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -284,8 +363,8 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       if (!res.ok) throw Error();
       setStatus(
         ko
-          ? "이제 화면을 잠그거나 앱을 닫으세요. 약 20초 뒤부터 두 알림이 차례로 도착합니다."
-          : "Lock the screen or close the app now. Two samples start in about 20 seconds.",
+          ? "테스트를 시작했습니다. 잠시 후 채팅과 미팅 초대 알림이 차례로 도착합니다."
+          : "Test started. Chat and meeting alerts will arrive shortly.",
       );
     } catch {
       setStatus(
@@ -395,6 +474,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         className="relative rounded-xl p-2 hover:bg-slate-100"
         onClick={() => {
           setStatus("");
+          setSettings(false);
           setOpen(true);
           setToast(undefined);
           panel.current?.showModal();
@@ -423,51 +503,112 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
           </button>
         </div>
         <div className="mb-4">
-          <div className="flex justify-between text-sm font-bold mb-2">
-            {key ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm">
+            <div>
+              <strong>{ko ? "이 기기 알림" : "Device notifications"}</strong>
+              <p className="text-xs text-slate-600 mt-1">
+                {checking
+                  ? ko
+                    ? "연결 확인 중"
+                    : "Checking…"
+                  : subscribed
+                    ? ko
+                      ? "브라우저 푸시 연결됨"
+                      : "Push enabled for this browser"
+                    : ko
+                      ? "사이트 안에서만 표시됩니다"
+                      : "In-app alerts only"}
+              </p>
+            </div>
+            {key && !appleTab && (
               <button
-                disabled={busy || checking || appleTab}
+                disabled={busy || checking}
                 onClick={enablePush}
-                className="text-blue-700"
+                className={`shrink-0 rounded-lg px-3 py-2 font-bold ${subscribed ? "text-blue-800 bg-blue-100" : "bg-[#101458] text-white"}`}
+                role="switch"
+                aria-checked={subscribed}
+                aria-label={ko ? "기기 알림" : "Device notifications"}
               >
                 {subscribed
                   ? ko
-                    ? "기기 알림 끄기"
-                    : "Disable push"
+                    ? "켜짐"
+                    : "On"
                   : ko
-                    ? "기기 알림 켜기"
-                    : "Enable push"}
-              </button>
-            ) : (
-              <span>{ko ? "앱 내 알림" : "In-app notifications"}</span>
-            )}
-            {unread > 0 && items[0] && (
-              <button onClick={() => read(items[0].id, true)}>
-                {ko ? "모두 읽음" : "Mark all read"}
+                    ? "알림 켜기"
+                    : "Enable"}
               </button>
             )}
           </div>
-          {key && (
-            <div className="text-xs leading-5 rounded-xl bg-slate-50 p-3 mb-2 text-slate-700">
-              {appleTab ? (
-                ko ? (
-                  "iPhone에서는 Safari 공유 → 홈 화면에 추가 후 홈 화면 아이콘으로 열어 주세요."
-                ) : (
-                  "In Safari, use Share → Add to Home Screen, then launch the icon."
-                )
-              ) : subscribed ? (
-                <>
-                  <p>
-                    {ko
-                      ? "이 기기에만 새 채팅과 미팅 초대 테스트를 보냅니다. 로그아웃하지 마세요."
-                      : "Send sample chat and invitation alerts to this device only. Stay signed in."}
-                  </p>
+          {appleTab && (
+            <p className="my-2 text-sm">
+              {ko
+                ? "iPhone에서는 Safari 공유 → 홈 화면에 추가 후 홈 화면 아이콘으로 열어 주세요."
+                : "On iPhone, use Safari → Share → Add to Home Screen and launch the icon."}
+            </p>
+          )}
+          <button
+            className="flex w-full justify-between py-3 text-sm font-bold text-blue-800"
+            aria-expanded={settings}
+            onClick={() => setSettings(!settings)}
+          >
+            <span>
+              {ko ? "알림 설정" : "Alert settings"} {settings ? "−" : "+"}
+            </span>
+            <span>
+              {mode === "quiet"
+                ? ko
+                  ? "잠시 무음"
+                  : "Muted"
+                : mode === "invites"
+                  ? ko
+                    ? "미팅 초대만"
+                    : "Invites only"
+                  : ko
+                    ? "모든 알림"
+                    : "All alerts"}
+            </span>
+          </button>
+          {settings && (
+            <>
+              <label className="block rounded-xl border border-slate-200 p-3 my-3 text-sm font-semibold">
+                {ko
+                  ? "이 기기의 팝업과 알림음"
+                  : "Pop-ups and sounds on this device"}
+                <select
+                  className="block w-full rounded-lg bg-slate-100 p-2 my-2 text-[#101458]"
+                  value={mode}
+                  disabled={saving}
+                  onChange={(e) => changeMode(e.target.value as AlertMode)}
+                >
+                  <option value="all">{ko ? "모든 알림" : "All alerts"}</option>
+                  <option value="invites">
+                    {ko ? "화상 미팅 초대만" : "Video invitations only"}
+                  </option>
+                  <option value="quiet">
+                    {mode === "quiet"
+                      ? new Date(until).toLocaleTimeString(ko ? "ko" : "en", {
+                          hour: "numeric",
+                          minute: "2-digit",
+                        }) + (ko ? "까지 무음" : " · resume all")
+                      : ko
+                        ? "1시간 무음 후 전체 알림"
+                        : "Mute for 1 hour, then resume all"}
+                  </option>
+                </select>
+                <span className="block text-xs leading-5 font-normal text-slate-600">
+                  {ko
+                    ? "무음 알림도 알림함에 남습니다. 기기 팝업과 소리는 시스템 설정에 따라 달라집니다. 테스트 알림은 제외됩니다."
+                    : "Silent alerts stay in your inbox. System settings control banners and sounds. Tests bypass this filter."}
+                </span>
+              </label>
+              {subscribed && (
+                <div className="text-xs text-slate-600">
                   <button
                     disabled={busy || checking || testAge < 60000}
                     className="my-2 py-2 px-3 rounded-lg bg-blue-700 text-white disabled:bg-slate-500 font-semibold"
                     onClick={startTest}
                   >
-                    {ko ? "20초 후 알림 테스트" : "Test push in 20 seconds"}
+                    {ko ? "테스트 알림 보내기" : "Send test alerts"}
                   </button>
                   {test && (
                     <div>
@@ -490,26 +631,20 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
                       </p>
                     </div>
                   )}
-                </>
-              ) : ko ? (
-                "이 기기에서 알림을 허용해 주세요. 차단했다면 브라우저와 휴대폰의 알림 설정을 확인하세요."
-              ) : (
-                "Allow notifications in your browser and device settings."
+                </div>
               )}
+            </>
+          )}
+          {unread > 0 && items[0] && (
+            <div className="flex justify-end">
+              <button
+                className="text-sm text-blue-700 font-bold py-2"
+                onClick={() => read(items[0].id, true)}
+              >
+                {ko ? "모두 읽음" : "Mark all read"}
+              </button>
             </div>
           )}
-          <label className="block rounded-xl border border-slate-200 p-3 my-3 text-sm font-semibold">
-            {ko ? "이 기기의 팝업과 알림음" : "Pop-ups and sounds on this device"}
-            <select className="block w-full rounded-lg bg-slate-100 p-2 my-2 text-[#101458]"
-              value={mode} disabled={saving} onChange={e => changeMode(e.target.value as AlertMode)}>
-              <option value="all">{ko ? "모든 알림" : "All alerts"}</option>
-              <option value="invites">{ko ? "화상 미팅 초대만" : "Video invitations only"}</option>
-              <option value="quiet">{mode === "quiet" ? new Date(until).toLocaleTimeString(ko ? "ko" : "en", {hour:"numeric",minute:"2-digit"}) + (ko ? "까지 무음" : " · resume all") : ko ? "1시간 무음 후 전체 알림" : "Mute for 1 hour, then resume all"}</option>
-            </select>
-            <span className="block text-xs leading-5 font-normal text-slate-600">
-              {ko ? "무음 알림도 알림함에 남습니다. 기기 팝업과 소리는 시스템 설정에 따라 달라집니다. 테스트 알림은 제외됩니다." : "Silent alerts stay in your inbox. System settings control banners and sounds. Tests bypass this filter."}
-            </span>
-          </label>
           <p role="status" className="text-sm">
             {status}
           </p>
@@ -519,27 +654,56 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
             </p>
           )}
           {open &&
-            items.map((n) => (
-              <a
-                key={n.id}
-                href={n.url}
-                onClick={() => {
-                  if (n.kind !== "message") void read(n.id);
-                }}
-                className={`block border-b border-slate-100 py-3 text-sm ${n.read ? "text-slate-500" : "font-bold text-blue-800"}`}
-              >
-                {n.host && n.host + " · "}
-                {labels[n.kind]?.[ko ? 0 : 1]}
-                <time className="block text-xs text-slate-500 mt-1">
-                  {new Date(n.time).toLocaleString(ko ? "ko-KR" : "en-US")}
-                </time>
-              </a>
-            ))}
+            items.map((n) =>
+              invitation(n) ? (
+                <CallRecord
+                  key={n.id}
+                  n={n}
+                  ko={ko}
+                  busy={answering}
+                  respond={respond}
+                  now={clock}
+                  read={read}
+                />
+              ) : (
+                <a
+                  key={n.id}
+                  href={n.url}
+                  onClick={() => {
+                    if (n.kind !== "message") void read(n.id);
+                  }}
+                  className={`block border-b border-slate-100 py-3 text-sm ${n.read ? "text-slate-500" : "font-bold text-blue-800"}`}
+                >
+                  {n.host && n.host + " · "}
+                  {labels[n.kind]?.[ko ? 0 : 1]}
+                  <time className="block text-xs text-slate-500 mt-1">
+                    {new Date(n.time).toLocaleString(ko ? "ko-KR" : "en-US")}
+                  </time>
+                </a>
+              ),
+            )}
         </div>
       </dialog>
+      {call &&
+        createPortal(
+          <IncomingCall
+            key={call.id}
+            n={call}
+            ko={ko}
+            busy={answering}
+            respond={respond}
+            audio={audio}
+            error={callError}
+            dismiss={() => void read(call.id)}
+          />,
+          document.body,
+        )}
       {!open &&
+        !call &&
         toast &&
-        (mode === "all" || (mode === "invites" && ["instant", "invitation"].includes(toast.kind))) &&
+        (mode === "all" ||
+          (mode === "invites" &&
+            ["instant", "invitation"].includes(toast.kind))) &&
         createPortal(
           <div className="fixed right-[4vw] bottom-[max(20px,env(safe-area-inset-bottom))] z-[60] flex items-center max-w-[92vw] rounded-xl bg-[#101458] text-white shadow-md text-sm font-bold">
             <a
@@ -550,7 +714,9 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
               }}
               className="p-4 break-words min-w-0"
             >
-              <span className="block text-xs text-teal-200 mb-1">BizConnect</span>
+              <span className="block text-xs text-teal-200 mb-1">
+                BizConnect
+              </span>
               {toast.host && toast.host + " · "}
               {labels[toast.kind]?.[ko ? 0 : 1]} ↗
             </a>

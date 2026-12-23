@@ -149,8 +149,9 @@ let browser;
       PushManager.prototype.getSubscription = async () => sub;
     }, sub);
     await p.getByRole("button", { name: "알림", exact: true }).click();
-    await p.getByText("20초 후 알림 테스트").click();
-    await p.getByText(/이제 화면을 잠그거나/).waitFor();
+    await p.getByRole("button",{name:/알림 설정/}).click();
+    await p.getByText("테스트 알림 보내기").click();
+    await p.getByText(/테스트를 시작했습니다/).waitFor();
     assert.equal((await post(p, endpoint, "start")).status(), 409);
     await p
       .getByText(/전송 대기/)
