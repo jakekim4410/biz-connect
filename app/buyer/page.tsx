@@ -19,9 +19,10 @@ export default async function BuyerPage() {
   const now = new Date();
 
   // 1단계: 기본 사용자 정보 및 기만료 미팅 처리를 병렬로 실행
-  const [user, companyMaster] = await Promise.all([
+  const [user, companyMaster, membership] = await Promise.all([
     db.user.findUnique({ where: { id: buyerId } }),
     db.user.findFirst({ where: { companyName, isMaster: true } }),
+    paidMember(buyerId),
     autoExpirePastMeetings()
   ]);
 
@@ -152,7 +153,7 @@ export default async function BuyerPage() {
     <>
       <InvitedMeetings userId={buyerId}/>
       <BuyerClient
-        user={{...user,canSearch:!!(await paidMember(user.id))}}
+        user={{...user,canSearch:!!membership}}
         mySlots={mySlots}
         confirmedMeetings={confirmedMeetings}
         directRequests={directRequests}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import * as XLSX from "xlsx";
+
 import {
   Sparkles, Search, Clock, AlertCircle, Building2,
   Globe, Info, TrendingUp, Download, FileSpreadsheet,
@@ -151,7 +151,8 @@ export default function AiSearchClient({
   };
 
   // ── 엑셀 ─────────────────────────────────────────────────────────────────
-  const downloadExcel = () => {
+  const downloadExcel = async () => {
+    const XLSX=await import("xlsx");
     if (!buyerResults.length && !sellerResults.length) return;
     const wb = XLSX.utils.book_new();
     const mapRow = (r: SearchResultItem, role: string) => ({

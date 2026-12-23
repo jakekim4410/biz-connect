@@ -156,6 +156,42 @@ let browser;
     login(a, admin.email, "admin"),
   ]);
   for (const p of [a, s, b]) assert.equal(await ai(p), 403);
+  const adminNav = a.locator('nav[aria-label="관리자 메뉴"]');
+  await a.getByRole("heading", { name: "운영 도구" }).waitFor();
+  assert.equal(await a.getByText("플랫폼 유저 분포").count(), 0);
+  for (const width of [390, 1440]) {
+    await a.setViewportSize({ width, height: 920 });
+    assert(
+      await a.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await a.screenshot({ path: "scratch/ops" + width + ".png" });
+  }
+  for (const [label, title] of [
+    ["회원 관리", "가입 회원 관리"],
+    ["슬롯 관리", "상담 슬롯 관리"],
+    ["매칭 관리", "미팅 매칭 관리"],
+  ]) {
+    await adminNav.getByText(label, { exact: true }).click();
+    await a.getByRole("heading", { name: title }).waitFor();
+    const [file] = await Promise.all([
+      a.waitForEvent("download"),
+      a.getByRole("button", { name: /EXCEL/ }).click(),
+    ]);
+    assert(file.suggestedFilename().endsWith(".xlsx"));
+  }
+  await adminNav.getByText("성과 보고서").click();
+  await a.locator(".hub nav").waitFor();
+  const waitForView = async (v) =>
+    a
+      .locator('.hub nav a[href="/hub?view=' + v + '"][aria-current=page]')
+      .waitFor();
+  await a.locator('.hub nav [href="/hub?view=access"]').click();
+  await waitForView("access");
+  await a.goBack();
+  await waitForView("report");
+  console.log("PASS operations, Excel and hub navigation");
   const go = async (p, v) => {
     await p.goto("/hub?view=" + v);
     await p.locator(".hub nav").waitFor();

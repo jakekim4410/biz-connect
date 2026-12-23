@@ -8,6 +8,7 @@ import "./hub.css";
 const basic = { id: true, companyName: true, role: true } as const;
 async function load() {
   const id = await currentId();
+  if(!id) redirect("/login");
   const me = await db.user.findFirst({
     where: { id, approvalStatus: "APPROVED" },
     include: {
@@ -194,7 +195,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ view?: string; join?: string }>;
 }) {
-  const { view, join } = await searchParams;
+  const { join } = await searchParams;
   if (join && !(await currentId()))
     return (
       <div className="hub">
@@ -217,5 +218,5 @@ export default async function Page({
         </div>
       </div>
     );
-  return <Hub data={await load()} view={view} join={join} />;
+  return <Hub data={await load()} join={join} />;
 }

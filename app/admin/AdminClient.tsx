@@ -1,10 +1,7 @@
 "use client";
-import { useSearchParams } from "next/navigation";
 import { minutesBetween } from "@/lib/meetingTime";
 import DurationSelect from "@/components/DurationSelect";
-import DashboardNav from "@/components/DashboardNav";
-import Link from "next/link";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { 
   deleteUser, 
   updateUserAdmin, 
@@ -18,16 +15,12 @@ import {
 import { 
   Trash2, MapPin, Save, X, Edit2, Search, RotateCcw, 
   ShieldCheck, Users, Calendar, Clock, CheckCircle2, Ban, 
-  Check, Download, BarChart3, Handshake, PieChart, Activity, Building2, Target, Zap,
+  Check, Download, Building2, Target,
   FileSearch, Award, Globe, Sparkles, TrendingUp, Lightbulb, Briefcase, FileText,
   Mail, Phone, User as UserIcon
 } from "lucide-react";
-import * as XLSX from "xlsx";
 
-export default function AdminClient({ stats, users, timeSlots, meetings }: any) {
-  const [mounted, setMounted] = useState(false);
-  const tab = useSearchParams().get("tab");
-  const [activeTab, setActiveTab] = useState(tab === "users" ? tab : "dashboard");
+export default function AdminClient({ activeTab, users, timeSlots, meetings }: any) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [isProcessing, setIsProcessing] = useState(false);
@@ -42,35 +35,12 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
   const [filterSeller, setFilterSeller] = useState("");
   const [matchStatusFilter, setMatchStatusFilter] = useState("ALL");
 
-  useEffect(() => setMounted(true), []);
+
 
   const formatDate = (date: any) => date ? new Date(date).toISOString().split('T')[0] : "";
   const formatTime = (date: any) => date ? new Date(date).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' }) : "";
 
-  // 통계 계산 (Dashboard 시각화용)
-  const analytics = useMemo(() => {
-    const roles = { ADMIN: 0, BUYER: 0, SELLER: 0 };
-    const statuses = { APPROVED: 0, PENDING: 0, REJECTED: 0 };
-    
-    users.forEach((u: any) => {
-      if (u.role in roles) roles[u.role as keyof typeof roles]++;
-      if (u.approvalStatus in statuses) statuses[u.approvalStatus as keyof typeof statuses]++;
-    });
-
-    const slotStats = { OPEN: 0, MATCHED: 0 };
-    timeSlots.forEach((s: any) => {
-      if (s.status === "OPEN") slotStats.OPEN++;
-      else slotStats.MATCHED++;
-    });
-
-    const meetingStats = { PENDING: 0, ACCEPTED: 0, CONFIRMED: 0, REJECTED: 0, CANCELLED: 0 };
-    meetings.forEach((m: any) => {
-      if (m.status in meetingStats) meetingStats[m.status as keyof typeof meetingStats]++;
-    });
-
-    return { roles, statuses, slotStats, meetingStats };
-  }, [users, timeSlots, meetings]);
-
+  const pendingUsers = users.filter((u: any) => u.approvalStatus === "PENDING").length;
   const filteredUsers = useMemo(() => users.filter((u: any) => 
     u.name.toLowerCase().includes(filterUser.toLowerCase()) || 
     (u.companyName && u.companyName.toLowerCase().includes(filterUser.toLowerCase()))
@@ -96,7 +66,8 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
   }), [meetings, filterDate, filterBuyer, filterSeller, matchStatusFilter]);
 
   // --- 엑셀 다운로드 함수들 (한영 병기 및 URL 추가) ---
-  const downloadUsersExcel = () => {
+  const downloadUsersExcel = async () => {
+    const XLSX = await import("xlsx");
     const data = filteredUsers.map((u: any) => ({
       "가입일 (Joined Date)": new Date(u.createdAt).toLocaleDateString(),
       "회사명 (Company Name)": u.companyName || "-",
@@ -116,7 +87,8 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
     XLSX.writeFile(wb, `Admin_Users_${formatDate(new Date())}.xlsx`);
   };
 
-  const downloadSlotsExcel = () => {
+  const downloadSlotsExcel = async () => {
+    const XLSX = await import("xlsx");
     const data = filteredSlots.map((s: any) => ({
       "날짜 (Date)": formatDate(s.startTime),
       "시간 (Time)": formatTime(s.startTime),
@@ -131,7 +103,8 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
     XLSX.writeFile(wb, `Admin_Slots_${formatDate(new Date())}.xlsx`);
   };
 
-  const downloadMeetingsExcel = () => {
+  const downloadMeetingsExcel = async () => {
+    const XLSX = await import("xlsx");
     const data = filteredMeetings.map((m: any) => ({
       "미팅 일자 (Meeting Date)": formatDate(m.timeSlot?.startTime),
       "미팅 시간 (Meeting Time)": formatTime(m.timeSlot?.startTime),
@@ -197,15 +170,6 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
     setSelectedOnePager({ ...u.onePager, user: u });
   };
 
-  if (!mounted) return null;
-
-const navItems = [
-  { id: 'dashboard', label: '대시보드', sub: 'ANALYTICS', icon: <BarChart3 size={22}/> },
-  { id: 'users', label: '회원 관리', sub: 'USERS', icon: <Users size={22}/>, alert: analytics.statuses.PENDING > 0 },
-  { id: 'reservations', label: '슬롯 관리', sub: 'SLOTS', icon: <Calendar size={22}/> },
-  { id: 'matches', label: '매칭 관리', sub: 'MEETINGS', icon: <Handshake size={22}/> },
-];
-
   const getRoleBadge = (role: string) => {
     switch(role) {
       case "BUYER": return "bg-blue-100 text-blue-700 border-blue-200";
@@ -227,210 +191,7 @@ const navItems = [
   return (
     <div className={`space-y-5 md:space-y-6 pb-20 font-pretendard text-[#121926] text-left relative ${isProcessing ? 'opacity-50 pointer-events-none transition-opacity' : ''}`}>
       
-      <DashboardNav
-        items={navItems.map(item => ({
-          ...item, count: null, alertCount: item.alert ? String(analytics.statuses.PENDING) : null,
-        }))}
-        active={activeTab}
-        onSelect={id => { setActiveTab(id); cancelEditing(); }}
-      >
-        <Link href="/admin/journals" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-blue-50 text-blue-700">
-          <FileText size={20} /> 멘토링 일지
-        </Link>
-        <Link href="/hub" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-blue-50 text-blue-700"><FileText size={20}/>성과 · 회원권</Link>
-        <Link href="/admin/ai-search" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-indigo-50 text-indigo-700">
-          <Sparkles size={20} /> AI 검색 · 유료
-        </Link>
-      </DashboardNav>
-
-      {/* --- 메인 콘텐츠 영역 --- */}
-      <main className="min-h-[700px]">
-        
-        {/* [1] 대시보드 탭 */}
-        {activeTab === "dashboard" && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 space-y-8 md:space-y-12 px-1 md:px-0">
-            {/* 고밀도 요약 카드 섹션 */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8">
-              <button onClick={() => { setActiveTab("users"); setFilterUser(""); }} className="bg-white border-slate-100 text-left p-6 md:p-9 rounded-[32px] md:rounded-[40px] border shadow-sm group hover:shadow-2xl hover:border-blue-200 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden">
-                <div className="absolute -right-6 -bottom-6 opacity-5 group-hover:opacity-10 transition-opacity"><Users size={120} className="text-blue-500"/></div>
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                  <Users size={24}/>
-                </div>
-                <p className="text-slate-400 text-[10px] md:text-xs font-black uppercase tracking-widest">총 가입 유저</p>
-                <div className="flex items-end gap-2 mt-4">
-                  <p className="text-4xl md:text-5xl font-black text-slate-900 leading-none">{stats.userCount}</p>
-                  <p className="text-xs md:text-sm font-bold text-slate-400 pb-1">TOTAL USERS</p>
-                </div>
-              </button>
-
-              <button onClick={() => { setActiveTab("reservations"); setSlotSubFilter("ALL"); }} className="bg-white border-slate-100 text-left p-6 md:p-9 rounded-[32px] md:rounded-[40px] border shadow-sm group hover:shadow-2xl hover:border-indigo-200 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden">
-                <div className="absolute -right-6 -bottom-6 opacity-5 group-hover:opacity-10 transition-opacity"><Calendar size={120} className="text-indigo-500"/></div>
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                  <Calendar size={24}/>
-                </div>
-                <p className="text-slate-400 text-[10px] md:text-xs font-black uppercase tracking-widest">생성된 슬롯</p>
-                <div className="flex items-end gap-2 mt-4">
-                  <p className="text-4xl md:text-5xl font-black text-slate-900 leading-none">{stats.slotCount}</p>
-                  <p className="text-xs md:text-sm font-bold text-slate-400 pb-1">TOTAL SLOTS</p>
-                </div>
-              </button>
-
-              <button onClick={() => { setActiveTab("matches"); setMatchStatusFilter("CONFIRMED"); }} className="bg-white border-slate-100 text-left p-6 md:p-9 rounded-[32px] md:rounded-[40px] border shadow-sm group hover:shadow-2xl hover:border-emerald-200 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden">
-                <div className="absolute -right-6 -bottom-6 opacity-5 group-hover:opacity-10 transition-opacity"><CheckCircle2 size={120} className="text-emerald-500"/></div>
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                  <CheckCircle2 size={24}/>
-                </div>
-                <p className="text-slate-400 text-[10px] md:text-xs font-black uppercase tracking-widest">확정 매칭 건수</p>
-                <div className="flex items-end gap-2 mt-4">
-                  <p className="text-4xl md:text-5xl font-black text-slate-900 leading-none">{stats.activeMatches}</p>
-                  <p className="text-xs md:text-sm font-bold text-slate-400 pb-1">CONFIRMED</p>
-                </div>
-              </button>
-
-              <button onClick={() => { setActiveTab("matches"); setMatchStatusFilter("PENDING"); }} className="bg-white border-slate-100 text-left p-6 md:p-9 rounded-[32px] md:rounded-[40px] border shadow-sm group hover:shadow-2xl hover:border-amber-200 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden">
-                <div className="absolute -right-6 -bottom-6 opacity-5 group-hover:opacity-10 transition-opacity"><Clock size={120} className="text-amber-500"/></div>
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-amber-500 group-hover:text-white transition-colors">
-                  <Clock size={24}/>
-                </div>
-                <p className="text-slate-400 text-[10px] md:text-xs font-black uppercase tracking-widest">검토중인 매칭</p>
-                <div className="flex items-end gap-2 mt-4">
-                  <p className="text-4xl md:text-5xl font-black text-slate-900 leading-none">{stats.pendingMatches}</p>
-                  <p className="text-xs md:text-sm font-bold text-slate-400 pb-1">PENDING</p>
-                </div>
-              </button>
-            </div>
-
-            {/* 시각화 섹션 */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-              <div className="bg-white p-8 md:p-12 rounded-[40px] md:rounded-[56px] shadow-sm border border-slate-100 relative overflow-hidden">
-                <div className="flex items-center gap-5 mb-10">
-                  <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-50"><PieChart size={28}/></div>
-                  <div>
-                    <h3 className="font-black text-xl md:text-2xl text-slate-900 leading-none">플랫폼 유저 분포</h3>
-                    <p className="text-[10px] md:text-xs font-black text-slate-400 uppercase tracking-widest mt-1.5">User Roles Distribution</p>
-                  </div>
-                </div>
-                <div className="space-y-8">
-                  {[
-                    { name: 'SELLER (스타트업)', count: analytics.roles.SELLER, color: 'bg-indigo-600', sub: 'STARTUPS' },
-                    { name: 'BUYER (바이어)', count: analytics.roles.BUYER, color: 'bg-slate-900', sub: 'INVESTORS/PARTNERS' },
-                    { name: 'ADMIN (관리자)', count: analytics.roles.ADMIN, color: 'bg-slate-300', sub: 'SYSTEM OPERATORS' }
-                  ].map((role) => (
-                    <div key={role.name} className="space-y-3">
-                      <div className="flex justify-between items-end">
-                        <div className="min-w-0">
-                          <span className="text-[11px] md:text-xs font-black text-slate-600 block">{role.name}</span>
-                          <span className="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-tight">{role.sub}</span>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-xl md:text-2xl font-black text-slate-900">{role.count}</span>
-                          <span className="text-xs font-black text-slate-400 ml-1">({( (role.count / stats.userCount) * 100 || 0 ).toFixed(1)}%)</span>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 md:h-4 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
-                        <div className={`h-full ${role.color} rounded-full transition-all duration-1000 ease-out`} style={{width: `${(role.count/stats.userCount)*100}%`}}></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-slate-900 p-8 md:p-12 rounded-[40px] md:rounded-[56px] text-white shadow-3xl relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-80 h-80 bg-white opacity-5 rounded-bl-[200px] pointer-events-none group-hover:scale-110 transition-transform duration-1000"></div>
-                <div className="flex items-center gap-5 mb-10 relative z-10">
-                  <div className="w-12 h-12 bg-white/10 text-emerald-400 rounded-2xl flex items-center justify-center backdrop-blur-md shadow-xl"><Activity size={28}/></div>
-                  <div>
-                    <h3 className="font-black text-xl md:text-2xl leading-none">회원 승인 현황</h3>
-                    <p className="text-[10px] md:text-xs font-black text-slate-500 uppercase tracking-widest mt-1.5">User Approval Pipeline</p>
-                  </div>
-                </div>
-                <div className="space-y-8 relative z-10">
-                  {[
-                    { name: 'APPROVED (승인 완료)', count: analytics.statuses.APPROVED, color: 'bg-emerald-400', pct: (analytics.statuses.APPROVED/stats.userCount)*100 },
-                    { name: 'PENDING (승인 대기)', count: analytics.statuses.PENDING, color: 'bg-amber-400', pct: (analytics.statuses.PENDING/stats.userCount)*100 },
-                    { name: 'REJECTED (거절됨)', count: analytics.statuses.REJECTED, color: 'bg-rose-500', pct: (analytics.statuses.REJECTED/stats.userCount)*100 }
-                  ].map((status) => (
-                    <div key={status.name} className="space-y-3">
-                      <div className="flex justify-between items-end">
-                        <span className="text-[11px] md:text-xs font-black text-slate-300">{status.name}</span>
-                        <div className="text-right">
-                          <span className="text-xl md:text-2xl font-black">{status.count}</span>
-                          <span className="text-xs font-black text-slate-500 ml-1">MEMBERS</span>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 md:h-4 bg-white/10 rounded-full overflow-hidden">
-                        <div className={`h-full ${status.color} rounded-full transition-all duration-1000 ease-out`} style={{width: `${status.pct}%`}}></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-12 pt-8 border-t border-white/10 flex justify-between items-center relative z-10">
-                   <div>
-                     <p className="text-[10px] md:text-xs font-black text-slate-500 uppercase tracking-widest">전체 슬롯 대비 확정 비율</p>
-                     <p className="text-2xl md:text-3xl font-black text-emerald-400 mt-1">{( (stats.activeMatches / stats.slotCount) * 100 || 0 ).toFixed(1)}%</p>
-                   </div>
-                   <div className="flex -space-x-2">
-                     {[...Array(5)].map((_,i) => <div key={i} className="w-8 h-8 rounded-full border-2 border-slate-900 bg-slate-700 flex items-center justify-center text-[10px] font-black text-slate-400">?</div>)}
-                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 고차원 파이프라인 섹션 */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-               <div className="bg-white p-8 md:p-10 rounded-[40px] shadow-sm border border-slate-100 group">
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-11 h-11 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center transition-colors group-hover:bg-blue-600 group-hover:text-white"><Target size={24}/></div>
-                  <h3 className="font-black text-lg md:text-xl text-slate-900 tracking-tight">상담 슬롯 예약 지표</h3>
-                </div>
-                <div className="space-y-8">
-                  {[
-                    { name: 'MATCHED (매칭 완료)', count: analytics.slotStats.MATCHED, color: 'bg-blue-600', total: stats.slotCount },
-                    { name: 'OPEN (신청 대기 중)', count: analytics.slotStats.OPEN, color: 'bg-slate-200', total: stats.slotCount }
-                  ].map((stat) => (
-                    <div key={stat.name} className="space-y-3">
-                      <div className="flex justify-between items-end text-[11px] md:text-xs font-black">
-                        <span className="text-slate-500 uppercase tracking-widest">{stat.name}</span>
-                        <div className="text-right">
-                          <span className="text-slate-900 text-lg md:text-xl font-black">{stat.count}</span>
-                          <span className="text-slate-400 ml-1">/ {stat.total}</span>
-                        </div>
-                      </div>
-                      <div className="w-full h-2.5 bg-slate-50 rounded-full overflow-hidden shadow-inner border border-slate-100">
-                        <div className={`h-full ${stat.color} rounded-full transition-all duration-1000`} style={{width: `${(stat.count/stat.total)*100}%`}}></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white p-8 md:p-10 rounded-[40px] shadow-sm border border-slate-100 group">
-                <div className="flex items-center gap-4 mb-10">
-                  <div className="w-11 h-11 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center transition-colors group-hover:bg-amber-600 group-hover:text-white"><Zap size={24}/></div>
-                  <h3 className="font-black text-lg md:text-xl text-slate-900 tracking-tight">미팅 라이프사이클 분배</h3>
-                </div>
-                <div className="space-y-7">
-                  {[
-                    { name: '검토 (PENDING)', count: analytics.meetingStats.PENDING, color: 'bg-amber-400' },
-                    { name: '승인 (ACCEPTED/CONFIRMED)', count: analytics.meetingStats.ACCEPTED + analytics.meetingStats.CONFIRMED, color: 'bg-indigo-600' },
-                    { name: '종결 (REJECTED/CANCELLED)', count: analytics.meetingStats.REJECTED + analytics.meetingStats.CANCELLED, color: 'bg-slate-200' }
-                  ].map((stat) => (
-                    <div key={stat.name} className="space-y-2.5">
-                      <div className="flex justify-between items-end text-[11px] md:text-xs font-black">
-                        <span className="text-slate-500 uppercase tracking-widest">{stat.name}</span>
-                        <span className="text-slate-900 text-base md:text-lg font-black">{stat.count} <span className="text-xs text-slate-400 font-bold ml-0.5">REQ</span></span>
-                      </div>
-                      <div className="w-full h-2 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
-                        <div className={`h-full ${stat.color} rounded-full transition-all duration-1000`} style={{width: `${(stat.count/meetings.length)*100}%`}}></div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
+      <section>
         {/* [2] 회원 관리 탭 */}
         {activeTab === "users" && (
           <div className="animate-in fade-in slide-in-from-bottom-4 space-y-6 md:space-y-8 px-1 md:px-0">
@@ -462,10 +223,10 @@ const navItems = [
                     className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 rounded-2xl text-sm font-bold outline-none transition-all shadow-sm" 
                   />
                 </div>
-                {analytics.statuses.PENDING > 0 && (
+                {pendingUsers > 0 && (
                    <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-xl border border-amber-100 animate-pulse">
                      <Clock size={14}/>
-                     <span className="text-[11px] font-black">승인 대기 중: {analytics.statuses.PENDING}명</span>
+                     <span className="text-[11px] font-black">승인 대기 중: {pendingUsers}명</span>
                    </div>
                 )}
               </div>
@@ -857,7 +618,7 @@ const navItems = [
             </div>
           </div>
         )}
-      </main>
+      </section>
 
       {/* --- 원페이저 상세 모달 (Admin 뷰어) --- */}
       {selectedOnePager && (

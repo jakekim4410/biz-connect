@@ -148,6 +148,7 @@ export default function BuyerClient({
   // MeetingChat이 열리면 localStorage.setItem(`lastRead_${user?.id}_${id}`, Date.now())을 저장함
   // 여기서는 상대방 메시지의 timestamp > lastRead 이면 unread로 판정
   const checkNewMessages = async () => {
+    if (document.hidden) return;
     try {
       const res = await fetch('/api/meetings/new-messages');
       if (res.ok) {
@@ -165,7 +166,10 @@ export default function BuyerClient({
           })
           .map(item => item.meetingId);
 
-        setUnreadMeetings(unreadIds);
+        setUnreadMeetings(previous =>
+          previous.length === unreadIds.length && previous.every((id, i) => id === unreadIds[i])
+            ? previous : unreadIds
+        );
       }
     } catch (e) {
       console.error(e);
@@ -175,6 +179,7 @@ export default function BuyerClient({
   useEffect(() => {
     if (!mounted) return;
     checkNewMessages();
+    document.addEventListener("visibilitychange", checkNewMessages);
     const interval = setInterval(checkNewMessages, 10000); // 10초마다 폴링
     const handleMessagesRead = () => checkNewMessages();
     const handleUnreadUpdate = () => checkNewMessages();
@@ -182,6 +187,7 @@ export default function BuyerClient({
     window.addEventListener('unreadUpdate', handleUnreadUpdate);
     return () => {
       clearInterval(interval);
+      document.removeEventListener("visibilitychange", checkNewMessages);
       window.removeEventListener('messagesRead', handleMessagesRead);
       window.removeEventListener('unreadUpdate', handleUnreadUpdate);
     };

@@ -21,11 +21,12 @@ export default async function SellerPage() {
   const now = new Date();
 
   // 1단계: 기본 사용자 정보 및 기만료 미팅 처리를 병렬로 실행
-  const [user] = await Promise.all([
+  const [user, membership] = await Promise.all([
     db.user.findUnique({
       where: { id: sellerId },
       include: { onePager: true }
     }),
+    paidMember(sellerId),
     autoExpirePastMeetings()
   ]);
 
@@ -147,7 +148,7 @@ export default async function SellerPage() {
     <>
       <InvitedMeetings userId={sellerId}/>
       <SellerClient
-        user={{...user,canSearch:!!(await paidMember(user.id))}}
+        user={{...user,canSearch:!!membership}}
         sellerId={sellerId}
         confirmedMeetings={confirmedMeetings}
         pendingMeetings={pendingMeetings}

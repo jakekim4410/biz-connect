@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState, useEffect, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -129,6 +130,11 @@ function Calendar({ m }: { m: Meeting }) {
   const ko = useI18n().locale === "ko";
   if (!m.timeSlot) return null;
   const url = location.origin + "/meetings/" + m.id;
+  const dateFormat = new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: ready ? undefined : "UTC",
+  });
   const fmt = (d: Date) =>
     d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const start = fmt(m.timeSlot.startTime),
@@ -185,11 +191,9 @@ function Calendar({ m }: { m: Meeting }) {
 }
 export default function Hub({
   data,
-  view,
   join,
 }: {
   data: Data;
-  view?: string;
   join?: string;
 }) {
   const { me, people, slots, offers, programs, admin, marks, meetings, now } =
@@ -203,14 +207,15 @@ export default function Hub({
   useEffect(() => {
     mount(true);
   }, []);
+  const dateFormat = new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: ready ? undefined : "UTC",
+  });
   const fmt = (d: Date) =>
     !ready
       ? d.toISOString().slice(0, 16).replace("T", " ")
-      : new Intl.DateTimeFormat(ko ? "ko-KR" : "en-US", {
-          dateStyle: "medium",
-          timeStyle: "short",
-          timeZone: ready ? undefined : "UTC",
-        }).format(d);
+      : dateFormat.format(d);
   const zone = ready ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
   const home = "/" + me.role.toLowerCase();
   const paid = me.paid && me.paid > now;
@@ -234,6 +239,8 @@ export default function Hub({
       admin ? Users : ShieldCheck,
     ],
   ] as const;
+  const router = useRouter();
+  const view = useSearchParams().get("view");
   const tab = tabs.find((x) => x[0] === view)?.[0] ?? tabs[0][0];
   const mine = (s: Data["slots"][number], id: number) =>
     s.buyerId === id || s.sellerId === id;
@@ -579,6 +586,12 @@ export default function Hub({
               key={v}
               aria-current={tab === v ? "page" : undefined}
               href={"/hub?view=" + v}
+              onNavigate={(e) => {
+                if (join) return;
+                e.preventDefault();
+                if (v !== tab) window.history.pushState(null, "", "/hub?view=" + v);
+                if (Date.now() - now.getTime() > 30000) router.refresh();
+              }}
             >
               <Icon size={18} />
               {title}

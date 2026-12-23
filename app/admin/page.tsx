@@ -1,63 +1,233 @@
-import { isCurrentAdmin } from "@/lib/adminAccess";
-import InvitedMeetings from "@/components/InvitedMeetings";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { currentId } from "@/lib/currentId";
+import InvitedMeetings from "@/components/InvitedMeetings";
+import {
+  ArrowUpRight,
+  ChevronRight,
+  UserRoundCheck,
+  CalendarDays,
+  Handshake,
+  ChartNoAxesCombined,
+  NotebookPen,
+  Users,
+  Sparkles,
+  Globe2,
+  Layers,
+} from "lucide-react";
 import AdminClient from "./AdminClient";
+import Pending from "./Pending";
+import s from "./operations.module.css";
 
-export default async function AdminPage() {
-  const session = await getServerSession(authOptions);
+const tabs = [
+  ["home", "운영 홈"],
+  ["users", "회원 관리"],
+  ["reservations", "슬롯 관리"],
+  ["matches", "매칭 관리"],
+] as const;
+const url = (id: string) => (id === "home" ? "/admin" : "/admin?tab=" + id);
+const tools = [
+  ["/admin/journals", "멘토링 일지", NotebookPen],
+  ["/hub?view=report", "성과 보고서", ChartNoAxesCombined],
+  ["/hub?view=programs", "프로그램", Layers],
+  ["/hub?view=access", "회원권 관리", Users],
+  ["/billing", "결제 내역", CalendarDays],
+  ["/admin/ai-search", "AI 검색 · 유료", Sparkles],
+] as const;
 
-  if (!session || !await isCurrentAdmin()) {
-    redirect("/login");
-  }
-
-  // 매칭 상태 카운트 구하기
-  const [userCount, slotCount, activeMatches, pendingMatches] = await Promise.all([
-    db.user.count(),
-    db.timeSlot.count(),
-    db.meeting.count({ where: { status: { in: ["ACCEPTED", "CONFIRMED"] } } }),
+async function Overview() {
+  const [members, matches, slots] = await Promise.all([
+    db.user.count({ where: { approvalStatus: "PENDING" } }),
     db.meeting.count({ where: { status: "PENDING" } }),
+    db.timeSlot.findMany({
+      where: { endTime: { gt: new Date() } },
+      select: { startTime: true, buyer: { select: { companyName: true } } },
+      orderBy: { startTime: "asc" },
+      take: 2,
+    }),
   ]);
-
-  // 유저 정보 가져올 때 onePager 정보 포함
-  const users = await db.user.findMany({ 
-    include: { onePager: true },
-    orderBy: { createdAt: "desc" } 
-  });
-
-  const timeSlots = await db.timeSlot.findMany({
-    include: { buyer: true },
-    orderBy: { startTime: "desc" },
-  });
-
-  // 미팅 정보 가져올 때 상대 셀러의 onePager 정보도 포함 (엑셀 출력용)
-  const meetings = await db.meeting.findMany({
-    include: { 
-      buyer: true, 
-      seller: { include: { onePager: true } }, 
-      timeSlot: true 
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
   return (
-    <div className="workspace min-h-screen relative overflow-clip bg-[#f4f7fa] font-pretendard text-[#121926]">
-      {/* Background Animated Blobs */}
-      <div className="absolute top-[-10%] left-[-5%] w-[150%] md:w-[45%] h-[40%] bg-indigo-300/20 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-5%] w-[100%] md:w-[40%] h-[50%] bg-blue-300/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div className={s.overview}>
+      <section>
+        <h2>운영 현황</h2>
+        <Link href={url("users")}>
+          <UserRoundCheck />
+          <div>
+            회원 승인
+            <span>
+              {members
+                ? "승인 대기 " + members + "명"
+                : "대기 중인 회원이 없습니다"}
+            </span>
+          </div>
+          <ChevronRight />
+          <Pending />
+        </Link>
+        <Link href={url("matches")}>
+          <Handshake />
+          <div>
+            미팅 신청
+            <span>
+              {matches
+                ? "검토 대기 " + matches + "건"
+                : "대기 중인 신청이 없습니다"}
+            </span>
+          </div>
+          <ChevronRight />
+          <Pending />
+        </Link>
+        <Link href={url("reservations")}>
+          <CalendarDays />
+          <div>
+            다가오는 슬롯
+            {slots.length ? (
+              slots.map((item, i) => (
+                <span key={i}>
+                  {item.startTime.toISOString().slice(0, 16).replace("T", " ")}{" "}
+                  UTC · {item.buyer?.companyName}
+                </span>
+              ))
+            ) : (
+              <span>예정된 슬롯이 없습니다</span>
+            )}
+          </div>
+          <ChevronRight />
+          <Pending />
+        </Link>
+      </section>
+      <section>
+        <h2>운영 도구</h2>
+        <div className={s.tools}>
+          {tools.map(([href, label, Icon]) => (
+            <Link key={href} href={href}>
+              <Icon />
+              {label}
+              <ArrowUpRight />
+              <Pending />
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
 
-      <div className="relative z-10 p-4 md:p-8 lg:p-12 max-w-7xl mx-auto">
-        <header className="account-banner mb-6"><span>BizConnect Admin</span><h1>운영 대시보드</h1><p>회원 승인, 매칭 일정과 멘토링 일지를 관리하세요.</p></header>
+async function Content({ tab }: { tab: string }) {
+  if (tab === "home") return <Overview />;
+  const users =
+    tab === "users"
+      ? await db.user.findMany({
+          include: { onePager: true },
+          orderBy: { createdAt: "desc" },
+        })
+      : [];
+  users.sort(
+    (a, b) =>
+      Number(b.approvalStatus === "PENDING") -
+      Number(a.approvalStatus === "PENDING"),
+  );
+  const timeSlots =
+    tab === "reservations"
+      ? await db.timeSlot.findMany({
+          include: { buyer: { select: { companyName: true, name: true } } },
+          orderBy: { startTime: "desc" },
+        })
+      : [];
+  const meetings =
+    tab === "matches"
+      ? await db.meeting.findMany({
+          include: {
+            buyer: { select: { companyName: true } },
+            seller: {
+              select: {
+                companyName: true,
+                onePager: { select: { pitchDeckUrl: true } },
+              },
+            },
+            timeSlot: {
+              select: { startTime: true, endTime: true, location: true },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        })
+      : [];
+  meetings.sort(
+    (a, b) => Number(b.status === "PENDING") - Number(a.status === "PENDING"),
+  );
+  return (
+    <AdminClient
+      activeTab={tab}
+      users={users}
+      timeSlots={timeSlots}
+      meetings={meetings}
+    />
+  );
+}
 
-        <InvitedMeetings userId={Number((session.user as {id?:string}).id)}/>
-        <AdminClient
-          stats={{ userCount, slotCount, activeMatches, pendingMatches }}
-          users={users} 
-          timeSlots={timeSlots} 
-          meetings={meetings} 
-        />
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const id = await currentId();
+  if (
+    !id ||
+    (await db.user.findUnique({ where: { id }, select: { role: true } }))
+      ?.role !== "ADMIN"
+  )
+    redirect("/login");
+  const { tab } = await searchParams;
+  const active = tabs.find(([k]) => k === tab)?.[0] ?? "home";
+  return (
+    <div className={"workspace " + s.root}>
+      <header className={s.hero}>
+        <div>
+          <span>
+            <Globe2 size={16} />
+            BIZCONNECT OPERATIONS
+          </span>
+          <h1>운영 센터</h1>
+          <p>회원 승인부터 미팅 조율, 멘토링 성과까지 관리하세요.</p>
+        </div>
+      </header>
+      <nav className={s.nav} aria-label="관리자 메뉴">
+        <div>
+          {tabs.map(([id, label]) => (
+            <Link
+              href={url(id)}
+              key={id}
+              aria-current={active === id ? "page" : undefined}
+            >
+              {label}
+              <Pending />
+            </Link>
+          ))}
+          <Link href="/admin/journals">
+            멘토링 일지
+            <Pending />
+          </Link>
+          <Link href="/hub?view=report">
+            성과 보고서
+            <Pending />
+          </Link>
+        </div>
+      </nav>
+      <div className={s.body}>
+        <Suspense fallback={null}>
+          <InvitedMeetings userId={id} />
+        </Suspense>
+        <Suspense
+          key={active}
+          fallback={
+            <div className={s.loading} role="status">
+              불러오는 중…
+            </div>
+          }
+        >
+          <Content tab={active} />
+        </Suspense>
       </div>
     </div>
   );
