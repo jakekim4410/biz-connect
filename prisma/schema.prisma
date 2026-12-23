@@ -35,6 +35,11 @@ model User {
   meetingsAsBuyer   Meeting[]  @relation("BuyerMeetings")
   meetingsAsSeller  Meeting[]  @relation("SellerMeetings")
   sentMessages      Message[]  @relation("SentMessages")
+  journals          MentoringJournal[]
+  videoInvites      VideoInvite[]
+  identities        SocialIdentity[]
+  notifications     AppNotice[]
+  pushDevices       PushDevice[]
   meetingsAsPic     Meeting[]  @relation("PicMeetings")
   onePager          OnePager?
   createdAt         DateTime   @default(now())
@@ -68,6 +73,7 @@ model TimeSlot {
 model Meeting {
   id                   Int       @id @default(autoincrement())
   meetingType          String    @default("REGULAR") // "REGULAR", "DIRECT_REQUEST"
+  requestedByRole      String?
   rewardStatus         String? // 추후 과금/리워드 추적용 예약 필드
   status               String    @default("PENDING")
   proposal             String?
@@ -84,6 +90,9 @@ model Meeting {
   pic                  User?     @relation("PicMeetings", fields: [picId], references: [id])
   picId                Int?
   messages             Message[]
+  videoRoom            VideoRoom?
+  videoInvites         VideoInvite[]
+  journal              MentoringJournal?
   createdAt            DateTime  @default(now())
 }
 
@@ -135,4 +144,80 @@ model AiSearchCache {
 
   @@index([queryText, searchRole], name: "idx_ai_cache_query_role")
   @@map("ai_search_cache")
+}
+
+model VideoRoom {
+  meetingId Int @id
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  mentorKey String?
+  guestKey String?
+  offer String? @db.Text
+  answer String? @db.Text
+  endedAt DateTime?
+}
+
+model MentoringJournal {
+  meetingId Int @id
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  authorId Int
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  topic String
+  advice String @db.Text
+  nextSteps String @db.Text
+  updatedAt DateTime @updatedAt
+  submittedAt DateTime?
+
+  @@index([submittedAt])
+}
+
+model VideoInvite {
+  meetingId Int
+  userId    Int
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([meetingId, userId])
+  @@index([userId])
+}
+
+model SocialIdentity {
+  provider String
+  subject String
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([provider, subject])
+  @@unique([userId, provider])
+}
+
+model AppNotice {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind String
+  meetingId Int?
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  @@index([userId, id])
+}
+
+model PushDevice {
+  endpoint String @id
+  p256dh String
+  auth String
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+// Social members are kept outside the matching directory until profile completion.
+model SignupAccount {
+  provider String
+  subject String
+  email String @unique
+  role String?
+  consentAt DateTime @default(now())
+
+  @@id([provider, subject])
 }

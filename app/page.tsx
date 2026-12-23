@@ -1,3 +1,4 @@
+import {pendingSocial} from "@/lib/social";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -13,5 +14,5 @@ export default async function LandingPage() {
     if (role === "SELLER") redirect("/seller");
   }
 
-  return <LandingClient />;
+  return <LandingClient onboarding={(await pendingSocial())?.purpose==="member"} />;
 }

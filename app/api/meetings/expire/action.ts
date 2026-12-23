@@ -28,7 +28,7 @@ export async function autoExpirePastMeetings() {
 
     // 일괄 REJECTED 처리
     await db.meeting.updateMany({
-      where: { id: { in: expiredIds } },
+      where: { id: { in: expiredIds }, status:"PENDING", timeSlot:{ startTime:{lt:now} } },
       data: {
         status: "REJECTED",
         rejectionReason: "EXPIRED_SCHEDULE", // 코드로 구분, 클라이언트에서 메시지 표시

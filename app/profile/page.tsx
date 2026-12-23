@@ -44,9 +44,9 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-10 text-slate-900 font-sans">
-      <div className="bg-white p-12 rounded-[40px] shadow-2xl w-full max-w-2xl space-y-6 border border-slate-100">
-        <h1 className="text-3xl font-black text-blue-600 mb-8 text-center tracking-tighter">회원 정보 수정</h1>
+    <div className="min-h-screen auth-surface flex items-center justify-center p-4 text-slate-900 font-sans">
+      <div className="auth-panel overflow-hidden bg-white p-6 sm:p-8 rounded-3xl w-full max-w-2xl space-y-6 border border-slate-100">
+        <header className="account-banner -mx-6 -mt-6 sm:-mx-8 sm:-mt-8"><span>BizConnect</span><h1>회원 정보 수정</h1></header>
         
         {message && (
           <div className="bg-emerald-50 text-emerald-600 p-4 rounded-2xl text-sm font-bold border border-emerald-100 text-center animate-pulse">

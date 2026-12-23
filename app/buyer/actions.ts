@@ -1,6 +1,9 @@
 // app/buyer/actions.ts
 "use server";
 
+import { authorized, ownsMeeting, ownsSlot, confirmSlot } from "@/lib/matching";
+import { notify } from "@/lib/notify";
+import { slotEnd } from "@/lib/meetingTime";
 import { db } from "../../lib/db"; // (또는 "@/lib/db")
 import { revalidatePath } from "next/cache";
 import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinRejectedEmail } from "@/lib/email";
@@ -24,6 +27,7 @@ const REJECTION_REASONS = {
 
 // 1. 예약 생성 (장소 포함)
 export async function createSlotAction(formData: FormData, buyerId: number) {
+  if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
   const minute = formData.get("minute") as string;
@@ -31,13 +35,14 @@ export async function createSlotAction(formData: FormData, buyerId: number) {
   const description = formData.get("description") as string;
 
   const startTime = new Date(`${date}T${hour}:${minute}:00Z`);
-  const endTime = new Date(startTime.getTime() + 30 * 60000);
+  const endTime = slotEnd(startTime, Number(formData.get("duration") ?? 30));
+  if (!endTime) return { success: false, error: "미팅 시간을 확인하세요. Check the duration." };
 
   const existing = await db.timeSlot.findFirst({
     where: {
       buyerId,
-      startTime,
-      status: { not: "CANCELED" },
+      startTime: { lt: endTime }, endTime: { gt: startTime },
+      status: { notIn: ["CANCELED", "CANCELLED"] },
     },
   });
 
@@ -54,6 +59,7 @@ export async function createSlotAction(formData: FormData, buyerId: number) {
 
 // 2. 예약 수정 (장소 수정 포함)
 export async function updateSlotAction(slotId: number, formData: FormData) {
+  if (!await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const date = formData.get("date") as string;
   const hour = formData.get("hour") as string;
   const minute = formData.get("minute") as string;
@@ -61,15 +67,16 @@ export async function updateSlotAction(slotId: number, formData: FormData) {
   const description = formData.get("description") as string;
 
   const startTime = new Date(`${date}T${hour}:${minute}:00Z`);
-  const endTime = new Date(startTime.getTime() + 30 * 60000);
+  const endTime = slotEnd(startTime, Number(formData.get("duration") ?? 30));
+  if (!endTime) return { success: false, error: "미팅 시간을 확인하세요. Check the duration." };
 
   const currentSlot = await db.timeSlot.findUnique({ where: { id: slotId } });
 
   const existing = await db.timeSlot.findFirst({
     where: {
       buyerId: currentSlot?.buyerId,
-      startTime,
-      status: { not: "CANCELED" },
+      startTime: { lt: endTime }, endTime: { gt: startTime },
+      status: { notIn: ["CANCELED", "CANCELLED"] },
       id: { not: slotId },
     },
   });
@@ -89,6 +96,7 @@ export async function updateSlotAction(slotId: number, formData: FormData) {
 // 3. 예약 취소 
 // [UPDATE] locale 파라미터 추가
 export async function deleteSlotAction(slotId: number, locale: Locale = "ko") {
+  if (!await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
@@ -115,33 +123,9 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
   const currentUserId = session?.user ? Number((session.user as any).id) : null;
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
 
+  if (!currentUserId || !await ownsSlot("BUYER",slotId)) throw Error("Forbidden");
   if (action === "ACCEPT") {
-    const slot = await db.timeSlot.findUnique({ where: { id: slotId } });
-    
-    const confirmedMeeting = await db.meeting.update({ 
-      where: { id: meetingId }, 
-      data: { 
-        status: "CONFIRMED", 
-        location: slot?.location,
-        picId: currentUserId // 담당자 지정
-      },
-      include: {
-        buyer: true,
-        seller: true,
-        timeSlot: true,
-      }
-    });
-
-    await db.meeting.updateMany({ 
-      where: { timeSlotId: slotId, id: { not: meetingId } }, 
-      data: { 
-        status: "REJECTED", 
-        rejectionReason: tReasons.matchedOther,
-        picId: currentUserId // 다른 건들을 거절한 주체도 본인으로 기록
-      } 
-    });
-    await db.timeSlot.update({ where: { id: slotId }, data: { status: "CLOSED" } });
-
+    const confirmedMeeting = await confirmSlot(slotId,meetingId,currentUserId,tReasons.matchedOther);
     if (confirmedMeeting.timeSlot?.startTime) {
       const meetingDateStr = new Intl.DateTimeFormat('ko-KR', {
         timeZone: 'UTC',
@@ -149,6 +133,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
         hour: '2-digit', minute: '2-digit', hour12: false
       }).format(confirmedMeeting.timeSlot.startTime);
 
+      notify("confirmed", [confirmedMeeting.buyerId, confirmedMeeting.sellerId, confirmedMeeting.picId], confirmedMeeting.id);
       await sendMeetingConfirmationEmails({
         buyerEmail: confirmedMeeting.buyer?.email || "", 
         buyerName: confirmedMeeting.buyer?.companyName || confirmedMeeting.buyer?.name || "바이어",
@@ -165,7 +150,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
 
   } else {
     await db.meeting.update({ 
-      where: { id: meetingId }, 
+      where: { id: meetingId, timeSlotId:slotId, status:"PENDING" },
       data: { 
         status: "REJECTED", 
         rejectionReason: rejectionReason || tReasons.defaultReason,
@@ -179,6 +164,7 @@ export async function handleStatusAction(meetingId: number, slotId: number, acti
 
 // 5. 장소 변경 요청 (바이어가 셀러에게 제안)
 export async function requestLocationChange(meetingId: number, newLocation: string) {
+  if (!await ownsMeeting("BUYER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
   await db.meeting.update({
     where: { id: meetingId },
     data: { 
@@ -192,6 +178,7 @@ export async function requestLocationChange(meetingId: number, newLocation: stri
 
 // 6. 장소 변경 응답 (셀러가 결정)
 export async function respondLocationChange(meetingId: number, action: "ACCEPT" | "REJECT") {
+  if (!await ownsMeeting("SELLER",meetingId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const meeting = await db.meeting.findUnique({ where: { id: meetingId } });
   if (action === "ACCEPT") {
     await db.meeting.update({
@@ -218,6 +205,7 @@ export async function respondLocationChange(meetingId: number, action: "ACCEPT" 
 
 // 7. 멤버 승인/거절 처리 (바이어 마스터 전용)
 export async function handleMemberStatus(memberId: number, status: "APPROVED" | "REJECTED", reason?: string) {
+  if (!await authorized("BUYER",memberId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
   
@@ -237,6 +225,7 @@ export async function handleMemberStatus(memberId: number, status: "APPROVED" | 
     where: { id: memberId },
     data: dataToUpdate
   });
+  if (status === "APPROVED") notify("approved",[memberId]);
 
   // 💡 바이어는 원페이저(OnePager)를 작성하지 않으므로, 셀러에 있던 원페이저 동기화 로직은 삭제했습니다.
   
@@ -265,6 +254,7 @@ export async function handleMemberStatus(memberId: number, status: "APPROVED" | 
 
 // 8. 바이어 마스터 권한 위임
 export async function transferMasterRole(newMasterId: number) {
+  if (!await authorized("BUYER",newMasterId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
   
@@ -286,6 +276,7 @@ export async function transferMasterRole(newMasterId: number) {
 // 9. 다이렉트 제안 미팅 수락 및 슬롯 매핑
 // [UPDATE] locale 파라미터 추가
 export async function acceptDirectMeetingAction(meetingId: number, slotId: number, locale: Locale = "ko") {
+  if (!await ownsMeeting("BUYER",meetingId,true) || !await ownsSlot("BUYER",slotId)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -296,7 +287,7 @@ export async function acceptDirectMeetingAction(meetingId: number, slotId: numbe
     const [confirmedMeeting] = await db.$transaction([
       // 미팅 상태 확정 및 슬롯 매핑
       db.meeting.update({
-        where: { id: meetingId },
+        where: { id: meetingId, status:"PENDING" },
         data: {
           timeSlotId: slotId,
           picId: currentUserId, // 👈 현재 수락한 사람을 담당자로 지정
@@ -316,7 +307,7 @@ export async function acceptDirectMeetingAction(meetingId: number, slotId: numbe
       }),
       // 슬롯 상태 폐쇄 (CLOSED)
       db.timeSlot.update({ 
-        where: { id: slotId }, 
+        where: { id: slotId, status:"OPEN" },
         data: { status: "CLOSED" } 
       })
     ]);
@@ -329,6 +320,7 @@ export async function acceptDirectMeetingAction(meetingId: number, slotId: numbe
         hour: '2-digit', minute: '2-digit', hour12: false
       }).format(confirmedMeeting.timeSlot.startTime);
 
+      notify("confirmed", [confirmedMeeting.buyerId, confirmedMeeting.sellerId, confirmedMeeting.picId], confirmedMeeting.id);
       await sendMeetingConfirmationEmails({
         buyerEmail: confirmedMeeting.buyer?.email || "", 
         buyerName: confirmedMeeting.buyer?.companyName || confirmedMeeting.buyer?.name || "바이어",
@@ -354,6 +346,7 @@ export async function acceptDirectMeetingAction(meetingId: number, slotId: numbe
 
 // 10. 다이렉트 제안 미팅 거절 (전용 액션)
 export async function rejectDirectMeetingAction(meetingId: number, reason?: string, locale: Locale = "ko") {
+  if (!await ownsMeeting("BUYER",meetingId,true)) return { success:false, error:"권한이 없습니다. Access denied." };
   const tReasons = REJECTION_REASONS[locale] || REJECTION_REASONS["ko"];
   const session = await getServerSession(authOptions);
   if (!session) return { error: "로그인이 필요합니다." };
@@ -361,7 +354,7 @@ export async function rejectDirectMeetingAction(meetingId: number, reason?: stri
   try {
     const currentUserId = Number((session.user as any).id);
     await db.meeting.update({
-      where: { id: meetingId },
+      where: { id: meetingId, status:"PENDING" },
       data: { 
         status: "REJECTED", 
         rejectionReason: reason || tReasons.defaultReason,
@@ -384,25 +377,28 @@ export async function rejectDirectMeetingAction(meetingId: number, reason?: stri
 
 // B-S1. 바이어가 셀러 슬롯에 미팅 신청
 export async function applyToSellerSlotAction(formData: FormData, buyerId: number) {
+  if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   try {
     const session = await getServerSession(authOptions);
     if (!session) return { error: "로그인이 필요합니다." };
 
     const slotId = Number(formData.get("slotId"));
     const sellerId = Number(formData.get("sellerId"));
+    if (!await db.user.findFirst({where:{id:sellerId,role:"SELLER",approvalStatus:"APPROVED"}})) return {error:"스타트업을 확인하세요. Check the recipient."};
     const proposal = formData.get("proposal") as string;
 
     if (!slotId || slotId === -1) {
       // 다이렉트 제안 (슬롯 없이)
-      await db.meeting.create({
+      const applied = await db.meeting.create({
         data: {
           buyerId,
           sellerId,
           proposal,
           status: "PENDING",
-          meetingType: "DIRECT_REQUEST",
+          meetingType: "DIRECT_REQUEST", requestedByRole: "BUYER",
         }
       });
+      notify(applied.meetingType === "DIRECT_REQUEST" ? "direct" : "request", [applied.sellerId], applied.id);
       revalidatePath("/buyer");
       revalidatePath("/seller");
       return { success: true };
@@ -410,10 +406,10 @@ export async function applyToSellerSlotAction(formData: FormData, buyerId: numbe
 
     const slot = await db.timeSlot.findUnique({
       where: { id: slotId },
-      select: { startTime: true, status: true }
+      select: { startTime: true, status: true, slotOwner:true, sellerId:true }
     });
 
-    if (!slot) return { error: "존재하지 않는 슬롯입니다." };
+    if (!slot || slot.sellerId !== sellerId || slot.slotOwner !== "SELLER" || slot.status !== "OPEN") return { error: "존재하지 않는 슬롯입니다." };
     if (slot.status !== "OPEN") return { error: "이미 마감된 슬롯입니다." };
     if (slot.startTime < new Date()) return { error: "이미 시간이 지난 슬롯입니다." };
 
@@ -423,7 +419,7 @@ export async function applyToSellerSlotAction(formData: FormData, buyerId: numbe
     });
     if (existing) return { error: "이미 신청한 슬롯입니다." };
 
-    await db.meeting.create({
+    const applied = await db.meeting.create({
       data: {
         timeSlotId: slotId,
         buyerId,
@@ -433,6 +429,7 @@ export async function applyToSellerSlotAction(formData: FormData, buyerId: numbe
         meetingType: "REGULAR",
       }
     });
+    notify(applied.meetingType === "DIRECT_REQUEST" ? "direct" : "request", [applied.sellerId], applied.id);
 
     revalidatePath("/buyer");
     revalidatePath("/seller");
@@ -445,22 +442,25 @@ export async function applyToSellerSlotAction(formData: FormData, buyerId: numbe
 
 // B-S2. 바이어가 셀러에게 다이렉트 제안 (슬롯 없이)
 export async function sendDirectMeetingToSellerAction(formData: FormData, buyerId: number) {
+  if (!await authorized("BUYER",buyerId)) return { success:false, error:"권한이 없습니다. Access denied." };
   try {
     const session = await getServerSession(authOptions);
     if (!session) return { error: "로그인이 필요합니다." };
 
     const sellerId = Number(formData.get("sellerId"));
+    if (!await db.user.findFirst({where:{id:sellerId,role:"SELLER",approvalStatus:"APPROVED"}})) return {error:"스타트업을 확인하세요. Check the recipient."};
     const proposal = formData.get("proposal") as string;
 
-    await db.meeting.create({
+    const applied = await db.meeting.create({
       data: {
         buyerId,
         sellerId,
         proposal,
         status: "PENDING",
-        meetingType: "DIRECT_REQUEST",
+        meetingType: "DIRECT_REQUEST", requestedByRole: "BUYER",
       }
     });
+    notify(applied.meetingType === "DIRECT_REQUEST" ? "direct" : "request", [applied.sellerId], applied.id);
 
     revalidatePath("/buyer");
     revalidatePath("/seller");

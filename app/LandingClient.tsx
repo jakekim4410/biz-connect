@@ -1,117 +1,223 @@
 "use client";
 
 import Link from "next/link";
-import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  Rocket,
+  ChevronDown,
+  CalendarCheck2,
+  Video,
+  Search,
+  NotebookPen,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import styles from "./landing.module.css";
 
-export default function LandingClient() {
-  const { data: session } = useSession();
-  const { locale, setLocale, isInitialized, t } = useI18n();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => { setMounted(true); }, []);
-
-  if (!mounted || !isInitialized) return null;
-
+export default function LandingClient({
+  onboarding = false,
+}: {
+  onboarding?: boolean;
+}) {
+  const { locale } = useI18n();
+  const ko = locale === "ko";
+  const roles = [
+    {
+      id: "BUYER",
+      icon: Building2,
+      title: ko ? "투자자 · 바이어" : "Investor · Buyer",
+      description: ko
+        ? "관심 분야의 스타트업을 찾고 미팅을 제안하세요."
+        : "Find startups in your sector and propose a meeting.",
+    },
+    {
+      id: "SELLER",
+      icon: Rocket,
+      title: ko ? "스타트업" : "Startup",
+      description: ko
+        ? "우리 기업을 소개하고 투자자와 바이어를 만나세요."
+        : "Showcase your business to investors and buyers.",
+    },
+  ];
+  const steps = [
+    [
+      Search,
+      ko ? "파트너 탐색" : "Find partners",
+      ko
+        ? "기업 소개를 등록하고 관심 분야와 협업 목표가 맞는 파트너를 찾아보세요."
+        : "Create your profile and find companies that share your goals.",
+    ],
+    [
+      CalendarCheck2,
+      ko ? "일정 조율" : "Schedule",
+      ko
+        ? "공개된 시간을 선택하거나 직접 미팅을 제안하고, 확정 후 채팅으로 세부 사항을 정하세요."
+        : "Choose an open time or send a proposal. Confirm details in chat.",
+    ],
+    [
+      Video,
+      ko ? "화상 미팅" : "Meet online",
+      ko
+        ? "확정 일정에서 마이크와 스피커를 확인하고, 화면을 공유하며 대화하세요."
+        : "Check your audio, join from your schedule and share your screen.",
+    ],
+    [
+      NotebookPen,
+      ko ? "멘토링 일지" : "Mentoring journal",
+      ko
+        ? "멘토는 미팅 종료 후 논의한 내용과 다음 과제를 기록하고 관리자에게 제출할 수 있습니다."
+        : "After the meeting, mentors can record next steps and submit a journal to the organizer.",
+    ],
+  ] as const;
+  const faq = ko
+    ? [
+        [
+          "가입 후 바로 이용할 수 있나요?",
+          "소셜 계정으로 먼저 가입하고 기업 정보는 나중에 등록하세요. 스타트업의 첫 등록자는 프로필 제출 후 바로 매칭할 수 있습니다. 투자자와 바이어는 승인 후 이용할 수 있으며, 기존 기업에 합류하려면 담당자의 승인이 필요합니다.",
+        ],
+        [
+          "화상 미팅은 몇 명까지 참여할 수 있나요?",
+          "멘토와 스타트업 담당자 외에 승인된 회원 4명을 초대해 최대 6명이 함께할 수 있습니다. 확정된 미팅에서 시작 10분 전부터 입장할 수 있습니다.",
+        ],
+        [
+          "회의 시간을 연장할 수 있나요?",
+          "처음 예약할 때 30분부터 120분까지 선택할 수 있습니다. 종료 5분 전부터 다음 일정과 겹치지 않으면 멘토가 15분씩 연장할 수 있습니다.",
+        ],
+        [
+          "스마트폰에서도 사용할 수 있나요?",
+          "모바일 브라우저에서 이용할 수 있습니다. 홈 화면에 추가한 후 로그인하고 상단 알림 메뉴에서 기기 알림을 켜세요.",
+        ],
+      ]
+    : [
+        [
+          "Can I start right away?",
+          "Sign up with a social account and add your business profile later. The first startup member can start matching after submitting their profile. Buyers and investors need approval. Existing teams approve new members.",
+        ],
+        [
+          "How many people can join a meeting?",
+          "Up to six, including four invited members. Join from your confirmed meetings up to ten minutes before the start.",
+        ],
+        [
+          "Can I extend a meeting?",
+          "Book 30 to 120 minutes. In the last five minutes, the mentor can add 15 minutes if schedules allow.",
+        ],
+        [
+          "Can I use my phone?",
+          "Use a mobile browser, add BizConnect to your home screen and enable device notifications from the bell menu.",
+        ],
+      ];
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#fcfdfe] font-sans relative overflow-x-hidden flex flex-col items-center justify-center py-10 md:py-16">
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-50/20 via-transparent to-transparent pointer-events-none"></div>
-
-      <div className="relative z-10 w-full max-w-5xl px-6 flex flex-col items-center text-center">
-        
-        {/* 상단 배지 */}
-        <div className="inline-block px-3 py-1 border border-slate-200 rounded-full bg-white/50 mb-8">
-          <p className="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Professional Matching Platform</p>
-        </div>
-        
-        {/* 메인 로고 */}
-        <h1 className="text-6xl sm:text-7xl md:text-9xl font-black tracking-tighter leading-none mb-10">
-          <span className="text-[#111827]">Biz</span>
-          <span className="text-[#2563eb]">Connect</span>
-        </h1>
-
-        {/* 🔹 중앙 언어 선택 섹션 (상시 노출) */}
-        <div className="mb-12 md:mb-16">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Choose Language</p>
-          <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200 shadow-inner">
-            <button
-              onClick={() => setLocale("ko")}
-              className={`px-8 py-3 rounded-xl font-black text-sm transition-all flex items-center gap-2 ${
-                locale === "ko" ? "bg-white text-blue-600 shadow-sm" : "text-slate-400 hover:text-slate-600"
-              }`}
-            >
-              <span>🇰🇷</span> 한국어
-            </button>
-            <button
-              onClick={() => setLocale("en")}
-              className={`px-8 py-3 rounded-xl font-black text-sm transition-all flex items-center gap-2 ${
-                locale === "en" ? "bg-white text-blue-600 shadow-sm" : "text-slate-400 hover:text-slate-600"
-              }`}
-            >
-              <span>🌐</span> English
-            </button>
-          </div>
-        </div>
-        
-        {/* 슬로건 및 설명 */}
-        <div className="max-w-2xl mx-auto space-y-4 mb-16 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <h2 className="text-2xl md:text-4xl font-medium text-slate-700 tracking-tight break-keep">
-            {locale === 'ko' ? (
-              <>비즈니스의 본질은 <span className="font-black text-slate-900">연결</span>에 있습니다.</>
+    <div className={styles.home}>
+      <section className={styles.hero}>
+        <div className={styles.inner}>
+          <div className={styles.kicker}>GLOBAL BUSINESS MATCHING</div>
+          <h1>
+            {ko ? (
+              <>
+                함께 성장할
+                <br />
+                <em>파트너를 만나세요</em>
+              </>
             ) : (
-              <>The essence of business is in <span className="font-black text-slate-900">Connection</span>.</>
+              <>
+                Meet your next
+                <br />
+                <em>business partner</em>
+              </>
             )}
-          </h2>
-          <p className="text-slate-400 text-sm md:text-xl font-medium leading-relaxed break-keep">
-            {locale === 'ko' 
-              ? "BizConnect는 복잡한 절차 없이 당신의 비즈니스 시간을 최적화합니다."
-              : "BizConnect optimizes your business time without complex procedures."}
+          </h1>
+          <p>
+            {ko ? (
+              <>
+                스타트업과 투자자, 바이어를 연결합니다.
+                <br />
+                파트너 탐색부터 화상 미팅과 멘토링까지 한곳에서.
+              </>
+            ) : (
+              <>
+                Connect with startups, investors and buyers.
+                <br />
+                Find a match, meet online and plan your next steps.
+              </>
+            )}
           </p>
-        </div>
-
-        {/* 핵심 가치 섹션 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12 w-full max-w-4xl mb-16 px-4 text-left">
-            <div className="space-y-2 border-l-2 border-blue-600 pl-6 group hover:bg-blue-50/50 transition-all p-2 rounded-r-lg">
-                <p className="text-blue-600 font-black text-[10px] md:text-xs uppercase italic">Direct</p>
-                <p className="text-slate-800 font-bold text-sm md:text-base">{locale === 'ko' ? "빠른 연결" : "Fast Connection"}</p>
-                <p className="text-slate-400 text-[11px] leading-snug">
-                  {locale === 'ko' ? "중개 과정 없이 바이어에게 직접 미팅을 예약하세요." : "Book meetings directly with buyers without intermediaries."}
-                </p>
-            </div>
-            <div className="space-y-2 border-l-2 border-blue-600 pl-6 group hover:bg-blue-50/50 transition-all p-2 rounded-r-lg">
-                <p className="text-blue-600 font-black text-[10px] md:text-xs uppercase italic">Real-time</p>
-                <p className="text-slate-800 font-bold text-sm md:text-base">{locale === 'ko' ? "실시간 현황 관리" : "Real-time Management"}</p>
-                <p className="text-slate-400 text-[11px] leading-snug">
-                  {locale === 'ko' ? "모든 매칭 현황을 한눈에 파악하고 즉시 처리합니다." : "Track and process all matching statuses at a glance."}
-                </p>
-            </div>
-            <div className="space-y-2 border-l-2 border-blue-600 pl-6 group hover:bg-blue-50/50 transition-all p-2 rounded-r-lg">
-                <p className="text-blue-600 font-black text-[10px] md:text-xs uppercase italic">Verified</p>
-                <p className="text-slate-800 font-bold text-sm md:text-base">{locale === 'ko' ? "명확한 파트너 정보" : "Verified Partner Info"}</p>
-                <p className="text-slate-400 text-[11px] leading-snug">
-                  {locale === 'ko' ? "상호간의 정보를 명확하게 파악하여 매칭 성공률을 높입니다." : "Improve matching success by clearly identifying partner info."}
-                </p>
-            </div>
-        </div>
-
-        {/* 하단 액션 버튼 */}
-        {!session && (
-          <div className="flex flex-col items-center gap-4 w-full max-w-[280px] md:max-w-xs">
-            <Link href="/login" className="w-full py-4 bg-[#111827] text-white rounded-2xl font-black text-center hover:bg-blue-700 transition-all shadow-lg active:scale-95 text-lg">
-              {t.common.login}
+          <div className={styles.actions}>
+            <Link href={onboarding ? "/welcome" : "/register"}>
+              {onboarding
+                ? ko
+                  ? "프로필 작성"
+                  : "Create profile"
+                : ko
+                  ? "간편 가입하기"
+                  : "Get started"}
+              <ArrowRight size={19} />
             </Link>
-            <Link href="/register" className="w-full py-4 bg-white text-slate-900 border border-slate-200 rounded-2xl font-black text-center hover:border-blue-600 hover:text-blue-600 transition-all text-lg">
-              {t.common.register}
-            </Link>
+            <a href="#guide">
+              {ko ? "이용 방법" : "How it works"}
+              <ChevronDown size={17} />
+            </a>
           </div>
-        )}
-      </div>
-
-      <footer className="mt-20 opacity-40 text-center">
-        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em]">
-          &copy; 2026 BizConnect. Standard Business Platform.
-        </p>
+        </div>
+      </section>
+      <section id="partners" className={styles.roles}>
+        <h2>{ko ? "어떤 역할로 참여하시나요?" : "Choose your role"}</h2>
+        <div className={styles.grid}>
+          {roles.map(({ id, icon: Icon, title, description }) => (
+            <Link
+              key={id}
+              href={
+                onboarding
+                  ? `/register?social=1&role=${id}`
+                  : `/register?role=${id}`
+              }
+            >
+              <span>
+                <Icon size={30} strokeWidth={1.8} />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+              <ArrowUpRight size={22} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section id="guide" className={styles.guide}>
+        <h2>{ko ? "이용 방법" : "How it works"}</h2>
+        <ol>
+          {steps.map(([Icon, title, detail], index) => (
+            <li key={title}>
+              <div>
+                <Icon size={24} />
+                <b>0{index + 1}</b>
+              </div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section id="faq" className={styles.faq}>
+        <h2>{ko ? "자주 묻는 질문" : "Frequently asked questions"}</h2>
+        <div>
+          {faq.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <ChevronDown size={19} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <footer>
+        © 2026 BizConnect{" "}
+        <Link href="/privacy">
+          {ko ? "개인정보 처리방침" : "Privacy Policy"}
+        </Link>
       </footer>
     </div>
   );

@@ -1,4 +1,8 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { minutesBetween } from "@/lib/meetingTime";
+import DurationSelect from "@/components/DurationSelect";
+import DashboardNav from "@/components/DashboardNav";
 import Link from "next/link";
 import { useState, useMemo, useEffect } from "react";
 import { 
@@ -22,7 +26,8 @@ import * as XLSX from "xlsx";
 
 export default function AdminClient({ stats, users, timeSlots, meetings }: any) {
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const tab = useSearchParams().get("tab");
+  const [activeTab, setActiveTab] = useState(tab === "users" ? tab : "dashboard");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [isProcessing, setIsProcessing] = useState(false);
@@ -144,7 +149,7 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
 
   const startEditing = (item: any) => {
     setEditingId(item.id);
-    setEditForm({ ...item, tempDate: formatDate(item.timeSlot?.startTime), tempTime: formatTime(item.timeSlot?.startTime) });
+    setEditForm({ ...item, duration: item.timeSlot ? minutesBetween(item.timeSlot.startTime, item.timeSlot.endTime) : 30, tempDate: formatDate(item.timeSlot?.startTime), tempTime: formatTime(item.timeSlot?.startTime) });
   };
 
   const cancelEditing = () => {
@@ -171,11 +176,12 @@ export default function AdminClient({ stats, users, timeSlots, meetings }: any) 
 
   const handleMeetingUpdate = async (id: number) => {
     try {
-      await Promise.all([
-        updateMeetingLocation(id, editForm.location || ""),
-        updateMeetingStatus(id, editForm.status),
-        updateMeetingDateTime(editForm.timeSlotId, editForm.tempDate, editForm.tempTime)
-      ]);
+      if (editForm.timeSlotId) {
+        const result = await updateMeetingDateTime(editForm.timeSlotId, editForm.tempDate, editForm.tempTime, editForm.duration);
+        if (!result.success) return alert(result.error);
+      }
+      await updateMeetingLocation(id, editForm.location || "");
+      await updateMeetingStatus(id, editForm.status);
       setEditingId(null);
       alert("매칭 정보가 수정되었습니다.");
     } catch (error) {
@@ -219,52 +225,22 @@ const navItems = [
   };
 
   return (
-    <div className={`space-y-6 md:space-y-10 pb-20 font-pretendard text-[#121926] text-left relative ${isProcessing ? 'opacity-50 pointer-events-none transition-opacity' : ''}`}>
+    <div className={`space-y-5 md:space-y-6 pb-20 font-pretendard text-[#121926] text-left relative ${isProcessing ? 'opacity-50 pointer-events-none transition-opacity' : ''}`}>
       
-      {/* --- 네비게이션 --- */}
-      {/* --- 네비게이션 --- */}
-      <header className="bg-white/90 backdrop-blur-2xl p-2 md:p-6 rounded-[24px] md:rounded-[48px] shadow-2xl shadow-slate-200 border border-white/50 sticky top-4 z-40 mx-1 md:mx-0">
-        <div className="flex flex-row md:flex-wrap md:justify-around gap-2 md:gap-4 overflow-x-auto snap-x hide-scrollbar">
-          {navItems.map((item) => (
-            <button 
-              key={item.id} 
-              onClick={() => { setActiveTab(item.id); cancelEditing(); }} 
-              className={`relative flex flex-col items-center gap-1.5 p-3 md:p-4 transition-all duration-300 snap-center min-w-[80px] md:min-w-[100px] group`}
-            >
-              {item.alert && (
-                <span className="absolute top-2 right-4 w-3 h-3 bg-rose-500 border-2 border-white rounded-full animate-pulse z-10 shadow-sm"></span>
-              )}
-              <div className={`w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl flex items-center justify-center transition-all duration-300 ${activeTab === item.id ? 'bg-slate-900 text-white shadow-xl shadow-slate-200 scale-110' : 'bg-slate-50 text-slate-400 border border-slate-100 group-hover:bg-white group-hover:shadow-md'}`}>
-                {item.icon}
-              </div>
-              <div className="text-center mt-2">
-                <span className={`text-[11px] md:text-[14px] font-black block leading-none tracking-tight ${activeTab === item.id ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600'}`}>
-                  {item.label}
-                </span>
-                <span className="text-[9px] md:text-[10px] font-black opacity-40 uppercase mt-1 block tracking-widest">{item.sub}</span>
-              </div>
-              {activeTab === item.id && (
-                <div className="absolute -bottom-1 w-6 h-1 bg-slate-900 rounded-full animate-in fade-in slide-in-from-bottom-2"></div>
-              )}
-            </button>
-          ))}
-
-          <Link
-            href="/admin/ai-search"
-            className="flex flex-col items-center gap-1.5 p-3 md:p-4 transition-all duration-300 snap-center min-w-[80px] md:min-w-[100px] group"
-          >
-            <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl flex items-center justify-center bg-indigo-50 text-indigo-500 border border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white group-hover:shadow-xl transition-all">
-              <Sparkles size={22}/>
-            </div>
-            <div className="text-center mt-2">
-              <span className="text-[11px] md:text-[14px] font-black block leading-none tracking-tight text-slate-400 group-hover:text-indigo-600">
-                AI 검색
-              </span>
-              <span className="text-[9px] md:text-[10px] font-black opacity-40 uppercase mt-1 block tracking-widest">AI SEARCH</span>
-            </div>
-          </Link>
-        </div>
-      </header>
+      <DashboardNav
+        items={navItems.map(item => ({
+          ...item, count: null, alertCount: item.alert ? String(analytics.statuses.PENDING) : null,
+        }))}
+        active={activeTab}
+        onSelect={id => { setActiveTab(id); cancelEditing(); }}
+      >
+        <Link href="/admin/journals" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-blue-50 text-blue-700">
+          <FileText size={20} /> 멘토링 일지
+        </Link>
+        <Link href="/admin/ai-search" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-indigo-50 text-indigo-700">
+          <Sparkles size={20} /> AI 검색
+        </Link>
+      </DashboardNav>
 
       {/* --- 메인 콘텐츠 영역 --- */}
       <main className="min-h-[700px]">
@@ -805,6 +781,7 @@ const navItems = [
                               <div className="flex flex-col gap-2 max-w-[150px]">
                                 <input type="date" className="border border-indigo-200 px-3 py-2 text-xs font-black rounded-xl bg-white outline-none focus:ring-4 focus:ring-indigo-100 shadow-sm" value={editForm.tempDate} onChange={e => setEditForm({...editForm, tempDate: e.target.value})} />
                                 <input type="time" className="border border-indigo-200 px-3 py-2 text-xs font-black rounded-xl bg-white outline-none focus:ring-4 focus:ring-indigo-100 shadow-sm" value={editForm.tempTime} onChange={e => setEditForm({...editForm, tempTime: e.target.value})} />
+                                <DurationSelect slot={editForm.timeSlot} onChange={duration => setEditForm({...editForm, duration})}/>
                               </div>
                             ) : (
                               <div className="min-w-[100px]">

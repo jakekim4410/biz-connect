@@ -1,3 +1,4 @@
+import InvitedMeetings from "@/components/InvitedMeetings";
 import { db } from "../../lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/auth";
@@ -49,7 +50,7 @@ export default async function SellerPage() {
           sellerId: sellerId
         })
       },
-      include: { timeSlot: true, buyer: true, pic: true },
+      include: { timeSlot: true, buyer: true, pic: true, videoRoom: { select: { endedAt: true } } },
       orderBy: { createdAt: 'desc' }
     }),
     // 바이어가 개설한 슬롯 (셀러가 탐색/신청)
@@ -111,6 +112,7 @@ export default async function SellerPage() {
           sellerId: sellerId
         }),
         meetingType: "DIRECT_REQUEST",
+        AND: [{ OR: [{requestedByRole:null},{requestedByRole:"BUYER"}] }],
         status: "PENDING",
       },
       include: {
@@ -141,20 +143,23 @@ export default async function SellerPage() {
   const uniqueBuyers: any[] = [];
 
   return (
-    <SellerClient
-      user={user}
-      sellerId={sellerId}
-      confirmedMeetings={confirmedMeetings}
-      pendingMeetings={pendingMeetings}
-      rejectedMeetings={rejectedMeetings}
-      availableSlots={availableSlots}
-      hasOnePager={companyHasOnePager}
-      pendingMembers={pendingMembers}
-      approvedMembers={approvedMembers}
-      rejectedTeamMembers={rejectedTeamMembers}
-      mySellerSlots={mySellerSlotsRaw}
-      allBuyers={uniqueBuyers}
-      sellerDirectRequests={sellerDirectRequestsRaw}
-    />
+    <>
+      <InvitedMeetings userId={sellerId}/>
+      <SellerClient
+        user={user}
+        sellerId={sellerId}
+        confirmedMeetings={confirmedMeetings}
+        pendingMeetings={pendingMeetings}
+        rejectedMeetings={rejectedMeetings}
+        availableSlots={availableSlots}
+        hasOnePager={companyHasOnePager}
+        pendingMembers={pendingMembers}
+        approvedMembers={approvedMembers}
+        rejectedTeamMembers={rejectedTeamMembers}
+        mySellerSlots={mySellerSlotsRaw}
+        allBuyers={uniqueBuyers}
+        sellerDirectRequests={sellerDirectRequestsRaw}
+      />
+    </>
   );
 }

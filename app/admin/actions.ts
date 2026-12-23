@@ -1,5 +1,8 @@
 "use server";
 
+import { notify } from "@/lib/notify";
+import { isCurrentAdmin } from "@/lib/adminAccess";
+import { slotEnd, minutesBetween } from "@/lib/meetingTime";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinRejectedEmail } from "@/lib/email";
@@ -7,7 +10,9 @@ import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinReje
 // --- 1. 유저 관련 액션 ---
 
 export async function updateUserAdmin(id: number, data: any) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
+    const previous = await db.user.findUnique({where:{id},select:{approvalStatus:true}});
     await db.user.update({
       where: { id },
       data: {
@@ -21,7 +26,8 @@ export async function updateUserAdmin(id: number, data: any) {
         approvalStatus: data.approvalStatus,
       },
     });
-    if (data.approvalStatus === "APPROVED") {
+    if (data.approvalStatus === "APPROVED" && previous?.approvalStatus !== "APPROVED") {
+      notify("approved",[id]);
       const user = await db.user.findUnique({ where: { id } });
       if (user) {
         await sendApprovalCompletedEmail(user.email, user.name, (user as any).preferredLanguage || "ko");
@@ -50,15 +56,17 @@ export async function updateUserAdmin(id: number, data: any) {
 }
 
 export async function approveUserQuickly(id: number) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.user.update({
       where: { id },
       data: { approvalStatus: "APPROVED" },
     });
+    notify("approved",[id]);
     if (id) {
       const user = await db.user.findUnique({ where: { id } });
       if (user) {
-        sendApprovalCompletedEmail(user.email, user.name, (user as any).preferredLanguage || "ko");
+        await sendApprovalCompletedEmail(user.email, user.name, (user as any).preferredLanguage || "ko");
       }
     }
 
@@ -71,6 +79,7 @@ export async function approveUserQuickly(id: number) {
 }
 
 export async function deleteUser(userId: number) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.user.delete({ where: { id: userId } });
     revalidatePath("/admin");
@@ -84,6 +93,7 @@ export async function deleteUser(userId: number) {
 // --- 2. 슬롯 관련 액션 ---
 
 export async function updateTimeSlotLocation(slotId: number, location: string) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.timeSlot.update({
       where: { id: slotId },
@@ -97,6 +107,7 @@ export async function updateTimeSlotLocation(slotId: number, location: string) {
 }
 
 export async function deleteTimeSlot(slotId: number) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.timeSlot.delete({ where: { id: slotId } });
     revalidatePath("/admin");
@@ -109,6 +120,7 @@ export async function deleteTimeSlot(slotId: number) {
 // --- 3. 매칭(미팅) 관련 액션 ---
 
 export async function updateMeetingStatus(id: number, status: string) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const updatedMeeting = await db.meeting.update({
       where: { id },
@@ -132,6 +144,7 @@ export async function updateMeetingStatus(id: number, status: string) {
         hour12: false,
       }).format(updatedMeeting.timeSlot.startTime);
 
+      notify("confirmed", [updatedMeeting.buyerId, updatedMeeting.sellerId, updatedMeeting.picId], updatedMeeting.id);
       await sendMeetingConfirmationEmails({
         buyerEmail: updatedMeeting.buyer?.email || "",
         buyerName: updatedMeeting.buyer?.companyName || updatedMeeting.buyer?.name || "바이어",
@@ -154,6 +167,7 @@ export async function updateMeetingStatus(id: number, status: string) {
 }
 
 export async function updateMeetingLocation(meetingId: number, location: string) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     await db.meeting.update({
       where: { id: meetingId },
@@ -166,15 +180,26 @@ export async function updateMeetingLocation(meetingId: number, location: string)
   }
 }
 
-export async function updateMeetingDateTime(slotId: number, dateStr: string, timeStr: string) {
+export async function updateMeetingDateTime(slotId: number, dateStr: string, timeStr: string, duration: number) {
+  if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   try {
     const newDateTime = new Date(`${dateStr}T${timeStr}:00Z`);
 
+    const current = await db.timeSlot.findUniqueOrThrow({ where: { id: slotId } });
+    const endTime = slotEnd(newDateTime, duration) ?? (duration === minutesBetween(current.startTime, current.endTime)
+      ? new Date(newDateTime.getTime() + duration * 60000) : null);
+    if (!endTime) return { success: false, error: "유효하지 않은 미팅 시간입니다." };
+    const conflict = await db.timeSlot.findFirst({ where: {
+      id: { not: slotId }, buyerId: current.buyerId, sellerId: current.sellerId,
+      status: { notIn: ["CANCELED", "CANCELLED"] },
+      startTime: { lt: endTime }, endTime: { gt: newDateTime },
+    } });
+    if (conflict) return { success: false, error: "다른 일정과 겹칩니다." };
     await db.timeSlot.update({
       where: { id: slotId },
       data: {
         startTime: newDateTime,
-        endTime: new Date(newDateTime.getTime() + 60 * 60 * 1000),
+        endTime,
       },
     });
     revalidatePath("/admin");

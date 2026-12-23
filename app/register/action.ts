@@ -1,5 +1,7 @@
 "use server";
 
+import { notify } from "@/lib/notify";
+import { pendingSocial, clearSocial } from "@/lib/social";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { sendRegistrationReceivedEmail, sendJoinRequestEmail } from "@/lib/email";
@@ -51,7 +53,11 @@ export async function checkExistingEmailAction(email: string) {
   if (!email) return false;
   try {
     const existingUser = await db.user.findUnique({ where: { email }, select: { id: true } });
-    return !!existingUser;
+    if(existingUser) return true;
+    const account = await db.signupAccount.findUnique({where:{email:email.trim().toLowerCase()}});
+    if(!account) return false;
+    const session=await pendingSocial();
+    return session?.purpose!=="member" || session.provider!==account.provider || session.subject!==account.subject;
   } catch (e) {
     console.error("이메일 중복 확인 에러:", e);
     return false;
@@ -89,15 +95,20 @@ export async function registerUserAction(formData: FormData) {
   const yearFounded       = formData.get("yearFounded") as string || "";
   const linkedinUrl       = formData.get("linkedinUrl") as string || "";
 
+  const linking = formData.get("social") === "yes";
+  const social = linking ? await pendingSocial() : null;
+  if (linking && (!social || social.purpose !== "member" || email !== social.email)) {
+    return { error: locale === "ko" ? "인증이 만료되었습니다. 소셜 로그인을 다시 시작하세요." : "Please restart social sign-in." };
+  }
+  if (role !== "BUYER" && role !== "SELLER") return { error: "Invalid account type" };
   // 필수값 검사
-  if (!email || !phone || !password || !name || !companyName) {
+  if (!email || !phone || (!social && !password) || !name || !companyName) {
     return { error: "필수 정보를 모두 입력해주세요." };
   }
+  if (!social && password.length < 8) return {error:"비밀번호를 8자 이상 입력하세요. Use at least 8 characters."};
   if (!privacyConsent) {
     return { error: "개인정보 처리방침에 동의해주세요." };
   }
-  // KSGC 참가사 선택 시 businessNumber는 'KSGC-{companyName}' 형태로 전달됨
-  const isKsgcEntry = businessNumber?.startsWith("KSGC-");
   if (role === "SELLER" && businessNumber === "" && formData.get("bizNumRequired") === "true") {
     return { error: "스타트업(SELLER)은 사업자등록번호를 반드시 입력해야 합니다." };
   }
@@ -127,7 +138,7 @@ export async function registerUserAction(formData: FormData) {
       return { error: `[가입 불가] '${companyName}'은(는) 이미 ${roleName}로 등록된 회사입니다.` };
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = social ? "!social" : await bcrypt.hash(password, 10);
 
     // 마스터 유저 조회
     const masterUser = await db.user.findFirst({
@@ -154,48 +165,99 @@ export async function registerUserAction(formData: FormData) {
     const finalCeoNameEn     = isMasterFlow ? ceoNameEn     : (masterUser?.ceoNameEn ?? "");
 
     // 유저 생성
-    const newUser = await db.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        name,
-        nameEn,
-        companyName,
-        companyNameEn: finalCompanyNameEn,
-        ceoNameKo: finalCeoNameKo,
-        ceoNameEn: finalCeoNameEn,
-        businessNumber: businessNumber || null,
-        jobTitle,
-        jobTitleEn,        // ✅ 추가
-        phone,
-        privacyConsent,
-        role,
-        userType,
-        userTypeDetail,
-        preferredPartners,
-        isMaster,
-        approvalStatus,
-        // preferredLanguage: locale, // [임시 중단] Prisma Client 업데이트 지연으로 인해 아래에서 Raw Query로 처리
-        industrySector,
-        primaryTech,
-        investmentStage,
-        yearFounded,
-        linkedinUrl,
-      },
-    });
+    const newUser = await db.$transaction(async tx => {
+      if(!social && await tx.signupAccount.findUnique({where:{email:email.trim().toLowerCase()}}))throw new Error("SocialAccount");
+      if(social) {
+        const removed = await tx.signupAccount.deleteMany({where:{provider:social.provider,subject:social.subject,email}});
+        if(removed.count !== 1) throw new Error("Signup expired");
+      }
+      const newUser = await tx.user.create({
+        data: {
+          email,
+          password: hashedPassword,
+          ...(social && { identities: { create: { provider: social.provider, subject: social.subject } } }),
+          name,
+          nameEn,
+          companyName,
+          companyNameEn: finalCompanyNameEn,
+          ceoNameKo: finalCeoNameKo,
+          ceoNameEn: finalCeoNameEn,
+          businessNumber: businessNumber || null,
+          jobTitle,
+          jobTitleEn,        // ✅ 추가
+          phone,
+          privacyConsent,
+          role,
+          userType,
+          userTypeDetail,
+          preferredPartners,
+          isMaster,
+          approvalStatus,
+          preferredLanguage: locale, primaryRegion, secondaryRegion,
+          industrySector,
+          primaryTech,
+          investmentStage,
+          yearFounded,
+          linkedinUrl,
+        },
+      });
 
-    // --- [임시] Prisma Client 자동 생성이 잠겨있어 Raw SQL로 언어 및 지역 설정 업데이트 ---
-    try {
-      await db.$executeRawUnsafe(
-        `UPDATE "User" SET "preferredLanguage" = $1, "primaryRegion" = $2, "secondaryRegion" = $3 WHERE id = $4`,
-        locale,
-        primaryRegion,
-        secondaryRegion,
-        newUser.id
-      );
-    } catch (e) {
-      console.error("Raw SQL Update failed:", e);
-    }
+      // SELLER OnePager 자동 생성
+      if (role === "SELLER") {
+        if (masterUser?.onePager) {
+          // 기존 마스터의 OnePager 데이터를 복사해서 신규 멤버 OnePager 생성
+          await tx.onePager.create({
+            data: {
+              userId:          newUser.id,
+              companyNameKr:   masterUser.onePager.companyNameKr   || "",
+              companyNameEn:   masterUser.onePager.companyNameEn   || finalCompanyNameEn,
+              ceoName:         masterUser.onePager.ceoName         || finalCeoNameKo,
+              ceoNameEn:       masterUser.onePager.ceoNameEn       || finalCeoNameEn,
+              picName:         name,
+              picNameEn:       nameEn,
+              picTitle:        jobTitle,
+              picTitleEn:      jobTitleEn,   // ✅ 추가
+              contactEmail:    email,
+              productType:     masterUser.onePager.productType     || "",
+              solutionSummary: masterUser.onePager.solutionSummary || "",
+              problem:         masterUser.onePager.problem         || "",
+              solution:        masterUser.onePager.solution        || "",
+              traction:        masterUser.onePager.traction        || "",
+              bizModel:        masterUser.onePager.bizModel        || "",
+              primaryTech:     masterUser.onePager.primaryTech     || "",
+              industrySector:  masterUser.onePager.industrySector  || "",
+              yearFounded:     masterUser.onePager.yearFounded     || "",
+              investmentStage: masterUser.onePager.investmentStage || "",
+              monthlyRevenue:  masterUser.onePager.monthlyRevenue  || "",
+              pitchDeckUrl:    masterUser.onePager.pitchDeckUrl    || "",
+            },
+          });
+        } else {
+          // 마스터 최초 가입 시 — 회원가입 입력값으로 OnePager 초기화
+          await tx.onePager.create({
+            data: {
+              userId:         newUser.id,
+              companyNameKr:  companyName,
+              companyNameEn:  finalCompanyNameEn,
+              ceoName:        finalCeoNameKo,
+              ceoNameEn:      finalCeoNameEn,
+              picName:        name,
+              picNameEn:      nameEn,
+              picTitle:       jobTitle,
+              picTitleEn:     jobTitleEn,   // ✅ 추가
+              contactEmail:   email,
+              industrySector,
+              primaryTech,
+              investmentStage,
+              yearFounded,
+              linkedinUrl,
+            },
+          });
+        }
+      }
+
+      return newUser;
+    });
 
     // --- [추가] 가입 완료 및 승인 대기 안내 메일 전송 ---
     // (비동기로 진행하여 응답 속도에 영향을 주지 않도록 함 - 하지만 서버 액션 안정성을 위해 await 권장)
@@ -212,64 +274,13 @@ export async function registerUserAction(formData: FormData) {
       );
     }
 
-    // SELLER OnePager 자동 생성
-    if (role === "SELLER") {
-      if (masterUser?.onePager) {
-        // 기존 마스터의 OnePager 데이터를 복사해서 신규 멤버 OnePager 생성
-        await db.onePager.create({
-          data: {
-            userId:          newUser.id,
-            companyNameKr:   masterUser.onePager.companyNameKr   || "",
-            companyNameEn:   masterUser.onePager.companyNameEn   || finalCompanyNameEn,
-            ceoName:         masterUser.onePager.ceoName         || finalCeoNameKo,
-            ceoNameEn:       masterUser.onePager.ceoNameEn       || finalCeoNameEn,
-            picName:         name,
-            picNameEn:       nameEn,
-            picTitle:        jobTitle,
-            picTitleEn:      jobTitleEn,   // ✅ 추가
-            contactEmail:    email,
-            productType:     masterUser.onePager.productType     || "",
-            solutionSummary: masterUser.onePager.solutionSummary || "",
-            problem:         masterUser.onePager.problem         || "",
-            solution:        masterUser.onePager.solution        || "",
-            traction:        masterUser.onePager.traction        || "",
-            bizModel:        masterUser.onePager.bizModel        || "",
-            primaryTech:     masterUser.onePager.primaryTech     || "",
-            industrySector:  masterUser.onePager.industrySector  || "",
-            yearFounded:     masterUser.onePager.yearFounded     || "",
-            investmentStage: masterUser.onePager.investmentStage || "",
-            monthlyRevenue:  masterUser.onePager.monthlyRevenue  || "",
-            pitchDeckUrl:    masterUser.onePager.pitchDeckUrl    || "",
-          },
-        });
-      } else {
-        // 마스터 최초 가입 시 — 회원가입 입력값으로 OnePager 초기화
-        await db.onePager.create({
-          data: {
-            userId:         newUser.id,
-            companyNameKr:  companyName,
-            companyNameEn:  finalCompanyNameEn,
-            ceoName:        finalCeoNameKo,
-            ceoNameEn:      finalCeoNameEn,
-            picName:        name,
-            picNameEn:      nameEn,
-            picTitle:       jobTitle,
-            picTitleEn:     jobTitleEn,   // ✅ 추가
-            contactEmail:   email,
-            industrySector,
-            primaryTech,
-            investmentStage,
-            yearFounded,
-            linkedinUrl,
-          },
-        });
-      }
-    }
-
+    if (social) await clearSocial();
+    if (approvalStatus === "PENDING") notify("registration","admins");
     return { success: true, role: newUser.role, approvalStatus: newUser.approvalStatus };
 
   } catch (e: any) {
     console.error("DB 저장 에러:", e);
+    if (e.message==="SocialAccount") return {error: locale==="ko"?"가입한 소셜 계정으로 로그인하세요.":"Use your social account to sign in."};
     if (e.code === 'P2002') return { error: "이미 가입된 이메일입니다." };
     return { error: "데이터 저장 중 오류가 발생했습니다." };
   }

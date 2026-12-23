@@ -44,3 +44,7 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+/tests/node_modules/
+client_secret*.json
+*.credentials.json

@@ -1,3 +1,5 @@
+import { isCurrentAdmin } from "@/lib/adminAccess";
+import InvitedMeetings from "@/components/InvitedMeetings";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -7,8 +9,8 @@ import AdminClient from "./AdminClient";
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
 
-  if (!session || (session.user as any)?.role !== "ADMIN") {
-    redirect("/");
+  if (!session || !await isCurrentAdmin()) {
+    redirect("/login");
   }
 
   // 매칭 상태 카운트 구하기
@@ -41,23 +43,16 @@ export default async function AdminPage() {
   });
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#f4f7fa] font-pretendard text-[#121926]">
+    <div className="workspace min-h-screen relative overflow-clip bg-[#f4f7fa] font-pretendard text-[#121926]">
       {/* Background Animated Blobs */}
       <div className="absolute top-[-10%] left-[-5%] w-[150%] md:w-[45%] h-[40%] bg-indigo-300/20 rounded-full blur-[120px] pointer-events-none"></div>
       <div className="absolute bottom-[-10%] right-[-5%] w-[100%] md:w-[40%] h-[50%] bg-blue-300/10 rounded-full blur-[100px] pointer-events-none"></div>
 
       <div className="relative z-10 p-4 md:p-8 lg:p-12 max-w-7xl mx-auto">
-        <header className="mb-8 md:mb-12 text-center md:text-left">
-          <div className="inline-block bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-[10px] md:text-xs font-black tracking-widest uppercase mb-3 shadow-sm border border-indigo-200">
-            System Administrator
-          </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter text-slate-900 uppercase">
-            Admin Console
-          </h1>
-          <p className="text-slate-500 mt-2 text-sm md:text-base font-bold">비즈커넥트 마스터 통합 관리 시스템</p>
-        </header>
+        <header className="account-banner mb-6"><span>BizConnect Admin</span><h1>운영 대시보드</h1><p>회원 승인, 매칭 일정과 멘토링 일지를 관리하세요.</p></header>
 
-        <AdminClient 
+        <InvitedMeetings userId={Number((session.user as {id?:string}).id)}/>
+        <AdminClient
           stats={{ userCount, slotCount, activeMatches, pendingMatches }}
           users={users} 
           timeSlots={timeSlots} 

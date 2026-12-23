@@ -1,4 +1,9 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import MeetingLink from "@/components/MeetingLink";
+import { minutesBetween } from "@/lib/meetingTime";
+import DurationSelect from "@/components/DurationSelect";
+import DashboardNav from "@/components/DashboardNav";
 import AiSearchResultCard from "@/components/AiSearchResultCard";
 import { useI18n, industryOptions, regionOptions } from "@/lib/i18n";
 import { isCompanyMatch } from "@/lib/matchUtils";
@@ -600,7 +605,7 @@ function GroupedSlotCard({
                         {formatDateWithDay(slot.startTime)}
                       </p>
                       <p className="text-[11px] font-bold text-slate-400 mt-0.5">
-                        {formatTime24And12(slot.startTime)}
+                        {formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
                         <MapPin size={10} className="text-rose-400 shrink-0" />
@@ -661,7 +666,8 @@ export default function SellerClient({
   const [isPending, setIsPending] = useState(false);
   const [processingMemberId, setProcessingMemberId] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [expandedSection, setExpandedSection] = useState<string | null>('available');
+  const tab = useSearchParams().get("tab");
+  const [expandedSection, setExpandedSection] = useState<string | null>(tab && ["confirmed","received-requests","my-slots","profile"].includes(tab) ? tab : "available");
   const [confirmedSort, setConfirmedSort] = useState("asc");
   const [applyingSlot, setApplyingSlot] = useState<any>(null);
   const [applyingSlots, setApplyingSlots] = useState<any[]>([]);
@@ -691,13 +697,13 @@ export default function SellerClient({
       // ✅ AI 검색 결과인 경우만 다이렉트 제안(ID: -1)을 추가함
       const finalSlots = isAiSearch ? [...matchedSlots, directRequestSlot] : matchedSlots;
       setApplyingSlots(finalSlots);
-      
-      // ✅ 만약 일반 탐색인데 선택한 슬롯이 -1(다이렉트)이라면 (비정상 케이스), 
+
+      // ✅ 만약 일반 탐색인데 선택한 슬롯이 -1(다이렉트)이라면 (비정상 케이스),
       // 첫 번째 실제 슬롯으로 강제 변경하거나 모달을 닫아야 함.
       // 하지만 여기서는 전달받은 slot이 이미 실제 슬롯이므로 그대로 사용.
       setApplyingSlot(slot);
       setSelectedSlotId(slot.id);
-      
+
       if (slot.id !== -1) {
         setSelectedPicId(slot.buyerId);
         setIsPicLocked(true);
@@ -748,6 +754,7 @@ export default function SellerClient({
   const [newSlotAcceptDate, setNewSlotAcceptDate] = useState("");
   const [newSlotAcceptHour, setNewSlotAcceptHour] = useState("09");
   const [newSlotAcceptMinute, setNewSlotAcceptMinute] = useState("00");
+  const [directDuration, setDirectDuration] = useState(30);
   const [newSlotAcceptLocation, setNewSlotAcceptLocation] = useState("");
   // 바이어 탐색 state
 
@@ -785,7 +792,7 @@ export default function SellerClient({
   // ── 뷰 모드 States (Global Tech 스타일 적용) ──
   const [availableViewMode, setAvailableViewMode] = useState<'table' | 'card'>('card');
   const [pendingViewMode, setPendingViewMode] = useState<'table' | 'card'>('table');
-  const [confirmedViewMode, setConfirmedViewMode] = useState<'table' | 'card'>('table');
+  const [confirmedViewMode, setConfirmedViewMode] = useState<'table' | 'card'>('card');
   const [rejectedViewMode, setRejectedViewMode] = useState<'table' | 'card'>('table');
 
   // ─── 뷰 토글 컴포넌트 (Stripe/Linear Refined) ───
@@ -827,8 +834,8 @@ export default function SellerClient({
 
   const totalUpcomingConfirmedCount = useMemo(() => {
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return confirmedMeetings.filter((m: any) => new Date(m.timeSlot.startTime) >= today).length;
+
+    return confirmedMeetings.filter((m: any) => m.timeSlot && !m.videoRoom?.endedAt && new Date(m.timeSlot.endTime) > today).length;
   }, [confirmedMeetings]);
 
   // ─── 핵심 알림 로직: API 응답 + localStorage lastRead 비교 ───────────────
@@ -1032,16 +1039,16 @@ export default function SellerClient({
 
   const displayConfirmed = useMemo(() => {
     if (!confirmedMeetings) return [];
-    let list = [...confirmedMeetings];
+    let list = confirmedMeetings.filter((m: any) => m.timeSlot);
 
     // 필터 적용
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
+
 
     if (confirmedFilter === 'UPCOMING') {
-      list = list.filter((m: any) => new Date(m.timeSlot.startTime) >= today);
+      list = list.filter((m: any) => !m.videoRoom?.endedAt && new Date(m.timeSlot.endTime) > today);
     } else if (confirmedFilter === 'PAST') {
-      list = list.filter((m: any) => new Date(m.timeSlot.startTime) < today);
+      list = list.filter((m: any) => m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= today);
     }
 
     list.sort((a: any, b: any) => {
@@ -1094,10 +1101,10 @@ export default function SellerClient({
     if (!editingSellerSlot) return;
     const loc = editingSellerSlot.location || "";
     const isTba = loc === TBA_VALUE;
-    const isOnline = isTba || /^https?:\/\//i.test(loc) || loc.includes("zoom") || loc.includes("meet.") || loc.includes("teams");
+    const isOnline = loc === "BizConnect Video" || isTba || /^https?:\/\//i.test(loc) || loc.includes("zoom") || loc.includes("meet.") || loc.includes("teams");
     setEditSellerMeetingType(isOnline ? 'online' : 'offline');
     setEditSellerLinkTba(isTba);
-    setEditSellerLocationValue(isTba ? "" : loc);
+    setEditSellerLocationValue(isTba || loc === "BizConnect Video" ? "" : loc);
     setEditSellerNote(editingSellerSlot.note || "");
   }, [editingSellerSlot]);
 
@@ -1195,7 +1202,7 @@ export default function SellerClient({
         formData.set("picId", selectedPicId);
       }
       const result = await applyMeetingAction(formData, sellerId);
-      
+
       if (result?.error) {
         alert(result.error);
       } else {
@@ -1255,7 +1262,7 @@ export default function SellerClient({
     const date = formData.get("date") as string;
     const hour = formData.get("hour") as string;
     const minute = formData.get("minute") as string;
-    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00`);
+    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
       alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 과거 시간으로는 슬롯을 생성할 수 없습니다.");
       return;
@@ -1265,7 +1272,7 @@ export default function SellerClient({
         formData.set("location", TBA_VALUE);
       } else {
         const rawLocation = formData.get("location") as string;
-        formData.set("location", normalizeUrl(rawLocation));
+        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
     if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간에 새로운 상담 슬롯을 생성하시겠습니까?")) return;
@@ -1293,7 +1300,7 @@ export default function SellerClient({
     const date = formData.get("date") as string;
     const hour = formData.get("hour") as string;
     const minute = formData.get("minute") as string;
-    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00`);
+    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
       alert(isEn ? "🚨 Cannot update to past time." : "🚨 과거 시간으로 수정할 수 없습니다.");
       return;
@@ -1303,7 +1310,7 @@ export default function SellerClient({
         formData.set("location", TBA_VALUE);
       } else {
         const rawLocation = formData.get("location") as string;
-        formData.set("location", normalizeUrl(rawLocation));
+        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
     if (!confirm(isEn ? "Update this slot?" : "해당 슬롯을 수정하시겠습니까?")) return;
@@ -1362,7 +1369,7 @@ export default function SellerClient({
   // 셀러가 받은 다이렉트 제안 수락 (슬롯 매핑)
   const handleConfirmSellerDirectMapping = async () => {
     if (!acceptingSellerDirect) return;
-    
+
     // 신규 생성 모드가 아닌데 슬롯 선택도 안 된 경우
     if (!isCreatingNewSlotForAccept && !acceptSellerMappingSlotId) {
       alert(isEn ? "Please select a time slot." : "수락할 미팅 슬롯을 선택해주세요.");
@@ -1374,20 +1381,20 @@ export default function SellerClient({
       let res;
       if (isCreatingNewSlotForAccept) {
         // 즉석 슬롯 생성 및 매핑
-        if (!newSlotAcceptDate || !newSlotAcceptLocation) {
-          alert(isEn ? "Please fill in all fields." : "날짜와 장소를 모두 입력해주세요.");
+        if (!newSlotAcceptDate) {
+          alert(isEn ? "Choose a date." : "날짜를 선택해주세요.");
           setIsPending(false);
           return;
         }
-        const startTime = new Date(`${newSlotAcceptDate}T${newSlotAcceptHour}:${newSlotAcceptMinute}:00`);
-        const endTime = new Date(startTime.getTime() + 30 * 60000); // 기본 30분
-        
+        const startTime = new Date(`${newSlotAcceptDate}T${newSlotAcceptHour}:${newSlotAcceptMinute}:00Z`);
+        const endTime = new Date(startTime.getTime() + directDuration * 60000);
+
         res = await acceptDirectMeetingWithNewSlotAction(
           acceptingSellerDirect.id,
           {
             startTime,
             endTime,
-            location: newSlotAcceptLocation,
+            location: newSlotAcceptLocation.trim() || "BizConnect Video",
           },
           locale
         );
@@ -1406,11 +1413,11 @@ export default function SellerClient({
         setIsCreatingNewSlotForAccept(false);
         router.refresh();
       }
-    } catch (e) { 
+    } catch (e) {
       console.error(e);
-      alert("Error."); 
-    } finally { 
-      setIsPending(false); 
+      alert("Error.");
+    } finally {
+      setIsPending(false);
     }
   };
 
@@ -1491,7 +1498,7 @@ export default function SellerClient({
 
   // ─── 렌더 ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#f4f7fa] font-sans text-slate-900 pb-20 text-left">
+    <div className="min-h-screen relative overflow-x-clip bg-[#f4f7fa] font-sans text-slate-900 pb-20 text-left">
       <style jsx global>{`
         @keyframes pulse-red {
           0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
@@ -1503,7 +1510,12 @@ export default function SellerClient({
 
       <div className="absolute top-[-10%] left-[-5%] w-[150%] md:w-[45%] h-[40%] bg-emerald-200/20 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className={`relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10 space-y-6 md:space-y-10 ${isPending ? 'opacity-70 pointer-events-none' : ''}`}>
+      <div className={`workspace relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-5 space-y-6 md:space-y-6 ${isPending ? 'opacity-70 pointer-events-none' : ''}`}>
+        <header className="account-banner">
+          <span>{isEn ? "Startup" : "스타트업"}</span>
+          <h1>{isEn ? user.companyNameEn || user.companyName : user.companyName}</h1>
+          <p>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length} · {isEn ? "Pending applications" : "신청 대기"} {pendingMeetings.length}</p>
+        </header>
 
         {/* ─ 팀 승인 대기 배너 ─ */}
         {user.isMaster && pendingMembers.length > 0 && expandedSection !== 'team' && (
@@ -1579,78 +1591,13 @@ export default function SellerClient({
         )}
 
         {/* ─ 네비게이션 헤더 (Image 2 - Original Compact Style) ─ */}
-        <header className="bg-white/90 backdrop-blur-md p-4 md:p-8 rounded-[32px] md:rounded-[48px] shadow-2xl shadow-slate-200 border border-white/50 sticky top-4 z-40 mx-1 md:mx-0 mb-10 md:mb-16">
-          <div className="flex flex-row items-start justify-around gap-2 md:gap-4 overflow-x-auto snap-x hide-scrollbar">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setExpandedSection(item.id)}
-                className={`relative flex flex-col items-center gap-2 md:gap-3 p-2 md:p-4 transition-all duration-300 snap-center min-w-[85px] md:min-w-[110px] group`}
-              >
-                {/* ── 아이콘 박스 ── */}
-                <div className={`relative w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl flex items-center justify-center transition-all duration-500 ${expandedSection === item.id
-                  ? 'bg-slate-900 text-white scale-110'
-                  : 'bg-white text-slate-400 border border-slate-100 group-hover:bg-slate-50'
-                  }`}>
-                  {item.id === 'rejected' && (item.alertCount || item.count > 0) ? (
-                    <div className="relative">
-                      <Ban size={24} className={expandedSection === item.id ? 'text-rose-300' : 'text-rose-400'} />
-                      <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500 border border-white"></span>
-                      </span>
-                    </div>
-                  ) : (
-                    React.cloneElement(item.icon as React.ReactElement<any>, { size: 24 })
-                  )}
-
-                  {/* ── 숫자 알림 뱃지 ── */}
-                  {item.alertCount && (
-                    <span className={`absolute -top-2 -right-2 flex items-center justify-center rounded-full bg-rose-500 text-white border-2 border-white font-black leading-none ${item.alertCount.length > 1 ? 'h-5 min-w-[20px] px-1 text-[9px]' : 'h-5 w-5 text-[11px]'
-                      }`}>
-                      {item.alertCount}
-                    </span>
-                  )}
-                </div>
-
-                {/* ── 텍스트 영역 ── */}
-                <div className="text-center space-y-0.5">
-                  <span className={`text-[11px] md:text-[14px] font-black block leading-none tracking-tight ${expandedSection === item.id ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-600'}`}>
-                    {item.label}
-                    {item.count !== null && (
-                      <span className={`ml-1 text-[9px] md:text-sm font-bold opacity-60`}>({item.count})</span>
-                    )}
-                  </span>
-                </div>
-              </button>
-            ))}
-
-            {/* ─ 원페이퍼 관리 (Image 2 style) ─ */}
-            <Link
-              href="/seller/one-pager"
-              className="relative flex flex-col items-center gap-2 md:gap-3 p-2 md:p-4 transition-all duration-300 snap-center min-w-[85px] md:min-w-[110px] group"
-            >
-              <div className={`relative w-12 h-12 md:w-16 md:h-16 rounded-2xl md:rounded-3xl flex items-center justify-center transition-all duration-500 ${!isOnePagerCompleted
-                ? 'bg-rose-50 text-rose-500 border border-rose-100 animate-pulse-red'
-                : 'bg-indigo-50 text-indigo-600 border border-indigo-100 group-hover:bg-indigo-600 group-hover:text-white'
-                }`}>
-                <FileText size={24} />
-                {!isOnePagerCompleted && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-4 w-4 bg-rose-500 border-2 border-white"></span>
-                  </span>
-                )}
-              </div>
-              <div className="text-center space-y-0.5">
-                <span className={`text-[11px] md:text-[14px] font-black block leading-none tracking-tight ${!isOnePagerCompleted ? 'text-rose-600' : 'text-slate-400 group-hover:text-indigo-600'}`}>
-                  {t.seller.nav.onePager}
-                </span>
-                <span className="text-[8px] md:text-[10px] font-black opacity-40 uppercase tracking-widest block">One-Pager</span>
-              </div>
-            </Link>
-          </div>
-        </header>
+        <DashboardNav items={navItems} active={expandedSection} onSelect={setExpandedSection}>
+          <Link href="/seller/one-pager"
+            className={`flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold ${isOnePagerCompleted ? "bg-indigo-50 text-indigo-700" : "bg-rose-50 text-rose-700"}`}>
+            <FileText size={20} />
+            {t.seller.nav.onePager}{!isOnePagerCompleted && (isEn ? " · Required" : " · 필수")}
+          </Link>
+        </DashboardNav>
 
         {/* ─ 메인 콘텐츠 영역 ─ */}
         <main className="min-h-[500px]">
@@ -2175,8 +2122,8 @@ export default function SellerClient({
                       setAvailableViewMode(m);
                       setGroupedView(m === 'card');
                     }}
-                    tableLabel={isEn ? "All Meetings" : "전체미팅"}
-                    cardLabel={isEn ? "By Company" : "회사 별"}
+                    tableLabel={isEn ? "All Meetings" : "전체 미팅"}
+                    cardLabel={isEn ? "By Company" : "회사별"}
                   />
                 )}
               </div>
@@ -2361,7 +2308,7 @@ export default function SellerClient({
                                     <Calendar size={13} className="text-indigo-400" />
                                     {formatDateWithDay(slot.startTime)}
                                   </p>
-                                  <p className="text-[11px] font-bold text-slate-400 pl-5">{formatTime24And12(slot.startTime)}</p>
+                                  <p className="text-[11px] font-bold text-slate-400 pl-5">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                 </div>
                               </td>
                               <td className="px-6 py-6 font-bold text-xs text-slate-600">
@@ -2669,10 +2616,10 @@ export default function SellerClient({
                             {displayConfirmed.map((m: any, idx: number) => {
                               const isNewConfirmed = idx >= displayConfirmed.length - frozenNewConfirmedCount;
                               const today = new Date();
-                              today.setHours(0, 0, 0, 0);
-                              const isPast = m.timeSlot?.startTime && new Date(m.timeSlot.startTime) < today;
+
+                              const isPast = m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= today;
                               return (
-                                <tr key={m.id} className={`hover:bg-emerald-50/30 transition-colors group ${isNewConfirmed ? 'bg-rose-50/20' : ''} ${isPast ? 'grayscale opacity-70' : ''}`}>
+                                <tr key={m.id} className={`hover:bg-emerald-50/30 transition-colors group ${isNewConfirmed ? 'bg-rose-50/20' : ''} ${isPast ? 'bg-slate-50' : ''}`}>
                                   <td className="px-6 py-5">
                                     <div className="flex items-center gap-3">
                                       <div className={`w-10 h-10 bg-white rounded-xl shadow-sm border flex items-center justify-center shrink-0 ${isNewConfirmed ? 'border-rose-200 text-rose-500' : 'border-emerald-100 text-emerald-600'}`}>
@@ -2701,7 +2648,7 @@ export default function SellerClient({
                                     ) : (
                                       <>
                                         <p className="text-xs font-black text-slate-700">{formatDateWithDay(m.timeSlot.startTime)}</p>
-                                        <p className="text-[11px] font-bold text-slate-500 mt-1">{formatTime24And12(m.timeSlot.startTime)}</p>
+                                        <p className="text-[11px] font-bold text-slate-500 mt-1">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
                                       </>
                                     )}
                                   </td>
@@ -2716,6 +2663,7 @@ export default function SellerClient({
                                       <span className="px-2.5 py-1 bg-emerald-100 text-emerald-600 rounded-lg text-[9px] font-black uppercase tracking-widest shadow-sm">
                                         {t.seller.confirmed.matchConfirmed}
                                       </span>
+                                      <MeetingLink meeting={m} user={user} ended={isPast} />
                                       <button
                                         onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
                                         className={`relative px-3 h-9 rounded-2xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white shadow-rose-200 animate-[pulse_2s_infinite]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900'}`}
@@ -2743,10 +2691,10 @@ export default function SellerClient({
                       {displayConfirmed.map((m: any, idx: number) => {
                         const isNewConfirmed = idx >= displayConfirmed.length - frozenNewConfirmedCount;
                         const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        const isPast = m.timeSlot?.startTime && new Date(m.timeSlot.startTime) < today;
+
+                        const isPast = m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= today;
                         return (
-                          <div key={m.id} className={`bg-white rounded-[24px] border-2 shadow-sm overflow-hidden flex flex-col transition-all group ${isNewConfirmed ? "border-rose-400 ring-2 ring-rose-50 shadow-rose-100" : "border-slate-100 hover:border-emerald-200 hover:shadow-xl hover:-translate-y-1"} ${isPast ? 'grayscale opacity-70' : ''}`}>
+                          <div key={m.id} className={`bg-white rounded-[24px] border-2 shadow-sm overflow-hidden flex flex-col transition-all group ${isNewConfirmed ? "border-rose-400 ring-2 ring-rose-50 shadow-rose-100" : "border-slate-100 hover:border-emerald-200 hover:shadow-xl hover:-translate-y-1"} ${isPast ? 'bg-slate-50' : ''}`}>
                             <div className={`p-6 border-b flex justify-between items-start transition-colors ${isNewConfirmed ? 'bg-rose-50/30' : 'bg-emerald-50/10 group-hover:bg-emerald-50/30'}`}>
                               <div className="flex items-start gap-3 min-w-0">
                                 <div className={`w-12 h-12 bg-white rounded-xl shadow-sm border flex items-center justify-center shrink-0 ${isNewConfirmed ? 'border-rose-200 text-rose-500' : 'border-emerald-100 text-emerald-600'}`}>
@@ -2798,7 +2746,7 @@ export default function SellerClient({
                                     </div>
                                     <div className="flex items-center gap-3 text-slate-700">
                                       <Clock size={18} className="text-emerald-500" />
-                                      <span className="text-sm font-black tracking-tight">{formatTime24And12(m.timeSlot.startTime)}</span>
+                                      <span className="text-sm font-black tracking-tight">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</span>
                                     </div>
                                   </>
                                 )}
@@ -2806,6 +2754,7 @@ export default function SellerClient({
                                   <MapPin size={18} className="text-rose-400" />
                                   <span className="text-sm font-black tracking-tight">{m.location || (isEn ? "In-Person (TBD)" : "행사장 내 안내")}</span>
                                 </div>
+                                <MeetingLink meeting={m} user={user} ended={isPast} />
                               </div>
                             </div>
                           </div>
@@ -3273,7 +3222,7 @@ export default function SellerClient({
                               {isPast && slot.status !== 'CLOSED' && <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">{isEn ? "EXPIRED" : "만료됨"}</span>}
                               {pendingCount > 0 && <span className="text-[10px] font-black text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">{isEn ? `${pendingCount} Pending` : `${pendingCount}건 대기중`}</span>}
                             </div>
-                            <p className="text-sm text-slate-400 font-bold mt-0.5">{formatTime24And12(slot.startTime)}</p>
+                            <p className="text-sm text-slate-400 font-bold mt-0.5">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                             <div className="flex items-center gap-1 mt-1">
                               <MapPin size={11} className="text-rose-400 shrink-0" />
                               <span className="text-[11px] font-bold text-slate-400 truncate">{slot.location || (isEn ? "TBD" : "장소 미정")}</span>
@@ -3362,7 +3311,7 @@ export default function SellerClient({
                   <input type="date" name="date" required min={new Date().toISOString().split('T')[0]} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.hourLabel}</label>
+                  <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.hourLabel} UTC</label>
                   <select name="hour" className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all">
                     {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
                   </select>
@@ -3375,6 +3324,7 @@ export default function SellerClient({
                 </div>
               </div>
 
+              <DurationSelect en={isEn}/>
               {/* 온라인/오프라인 토글 */}
               <div className="space-y-3">
                 <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">미팅 방식</label>
@@ -3398,7 +3348,7 @@ export default function SellerClient({
                       <span className="text-sm font-bold text-slate-600">{isEn ? "Link TBD (announce later)" : "링크 추후 공지 (TBA)"}</span>
                     </label>
                     {!createSellerLinkTba && (
-                      <input type="url" name="location" value={createSellerLocationValue} onChange={e => setCreateSellerLocationValue(e.target.value)} placeholder="https://zoom.us/j/..." className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
+                      <input type="url" name="location" value={createSellerLocationValue} onChange={e => setCreateSellerLocationValue(e.target.value)} placeholder={isEn ? "Leave blank to use BizConnect Video" : "비워 두면 BizConnect 화상 미팅을 사용합니다"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
                     )}
                   </div>
                 ) : (
@@ -3568,7 +3518,7 @@ export default function SellerClient({
                         <input type="date" name="date" required readOnly={hasMatch} defaultValue={new Date(editingSellerSlot.startTime).toISOString().split('T')[0]} className={`w-full p-4 rounded-2xl border border-transparent outline-none font-bold text-sm transition-all ${hasMatch ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 focus:bg-white focus:border-emerald-500'}`} />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Hour" : "시간"}</label>
+                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Hour" : "시간"} UTC</label>
                         <select name="hour" disabled={hasMatch} defaultValue={String(new Date(editingSellerSlot.startTime).getUTCHours()).padStart(2, '0')} className={`w-full p-4 rounded-2xl border border-transparent outline-none font-bold text-sm transition-all ${hasMatch ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 focus:bg-white focus:border-emerald-500'}`}>
                           {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
                         </select>
@@ -3585,6 +3535,7 @@ export default function SellerClient({
                   </>
                 );
               })()}
+              <DurationSelect en={isEn} slot={editingSellerSlot} locked={editingSellerSlot.meetings?.some((m: {status:string}) => ["ACCEPTED","CONFIRMED"].includes(m.status))}/>
               <div className="space-y-2">
                 <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Location" : "장소"}</label>
                 <input type="text" name="location" defaultValue={editingSellerSlot.location || ""} placeholder={isEn ? "Location or meeting link" : "장소 또는 온라인 링크"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
@@ -3622,14 +3573,14 @@ export default function SellerClient({
               </div>
               <div className="space-y-4">
                 <div className="flex bg-slate-100 p-1 rounded-xl">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setIsCreatingNewSlotForAccept(false)}
                     className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${!isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                   >
                     {isEn ? "Select Existing" : "기존 슬롯 선택"}
                   </button>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setIsCreatingNewSlotForAccept(true)}
                     className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
@@ -3646,9 +3597,9 @@ export default function SellerClient({
                         <p className="text-xs font-bold text-amber-700">{t.seller.receivedRequests.noSlotAvailable}</p>
                       </div>
                     ) : (
-                      <select 
-                        value={acceptSellerMappingSlotId} 
-                        onChange={e => setAcceptSellerMappingSlotId(e.target.value)} 
+                      <select
+                        value={acceptSellerMappingSlotId}
+                        onChange={e => setAcceptSellerMappingSlotId(e.target.value)}
                         className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                       >
                         <option value="">{isEn ? "-- Select a slot --" : "-- 슬롯 선택 --"}</option>
@@ -3662,19 +3613,19 @@ export default function SellerClient({
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
                     <div className="space-y-2">
                       <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Date" : "날짜"}</label>
-                      <input 
-                        type="date" 
-                        value={newSlotAcceptDate} 
-                        onChange={e => setNewSlotAcceptDate(e.target.value)} 
-                        className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" 
+                      <input
+                        type="date"
+                        value={newSlotAcceptDate}
+                        onChange={e => setNewSlotAcceptDate(e.target.value)}
+                        className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Hour" : "시간"}</label>
-                        <select 
-                          value={newSlotAcceptHour} 
-                          onChange={e => setNewSlotAcceptHour(e.target.value)} 
+                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Hour" : "시간"} UTC</label>
+                        <select
+                          value={newSlotAcceptHour}
+                          onChange={e => setNewSlotAcceptHour(e.target.value)}
                           className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                         >
                           {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
@@ -3682,23 +3633,24 @@ export default function SellerClient({
                       </div>
                       <div className="space-y-2">
                         <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Minute" : "분"}</label>
-                        <select 
-                          value={newSlotAcceptMinute} 
-                          onChange={e => setNewSlotAcceptMinute(e.target.value)} 
+                        <select
+                          value={newSlotAcceptMinute}
+                          onChange={e => setNewSlotAcceptMinute(e.target.value)}
                           className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                         >
                           {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}분</option>)}
                         </select>
                       </div>
                     </div>
+                    <DurationSelect en={isEn} selected={directDuration} onChange={setDirectDuration}/>
                     <div className="space-y-2">
                       <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Location" : "장소"}</label>
-                      <input 
-                        type="text" 
-                        value={newSlotAcceptLocation} 
-                        onChange={e => setNewSlotAcceptLocation(e.target.value)} 
-                        placeholder={isEn ? "Meeting place or link" : "미팅 장소 또는 온라인 링크"}
-                        className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" 
+                      <input
+                        type="text"
+                        value={newSlotAcceptLocation}
+                        onChange={e => setNewSlotAcceptLocation(e.target.value)}
+                        placeholder={isEn ? "Blank for BizConnect Video" : "비워 두면 BizConnect 화상 미팅"}
+                        className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                       />
                     </div>
                   </div>

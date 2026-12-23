@@ -56,8 +56,8 @@ export default async function OnePagerPage() {
   };
 
   return (
-    <div className="p-8 bg-gray-50 min-h-screen text-left">
-      <h1 className="max-w-7xl mx-auto text-2xl font-black mb-6"></h1>
+    <div className="workspace bg-[#f5f8fd] px-4 py-6 min-h-screen text-left">
+
       <OnePagerForm initialData={existingData} />
     </div>
   );

@@ -35,14 +35,14 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center bg-[#f4f7fa] px-4">
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center auth-surface px-4">
       <div className="relative z-10 w-full max-w-md">
-        <div className="bg-white/80 backdrop-blur-2xl p-8 md:p-10 rounded-[40px] shadow-2xl border border-white">
-          <div className="text-center mb-8">
+        <div className="auth-panel bg-white p-6 sm:p-8 rounded-3xl overflow-hidden">
+          <div className="account-banner -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-7"><span>BizConnect</span>
             <h1 className="text-2xl font-black mb-2">
               {locale === "ko" ? "비밀번호 찾기" : "Forgot Password"}
             </h1>
-            <p className="text-slate-500 text-sm font-bold">
+            <p className="text-sm font-medium max-w-[75%]">
               {locale === "ko" ? "가입하신 이메일 주소를 입력해 주세요." : "Enter the email associated with your account."}
             </p>
           </div>

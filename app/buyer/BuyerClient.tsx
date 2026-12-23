@@ -1,4 +1,8 @@
 "use client";
+import MeetingLink from "@/components/MeetingLink";
+import { minutesBetween } from "@/lib/meetingTime";
+import DurationSelect from "@/components/DurationSelect";
+import DashboardNav from "@/components/DashboardNav";
 import AiSearchResultCard from "@/components/AiSearchResultCard";
 import { useI18n, industryOptions, regionOptions } from "@/lib/i18n";
 import { isCompanyMatch } from "@/lib/matchUtils";
@@ -78,11 +82,11 @@ export default function BuyerClient({
   const [selectedOnePager, setSelectedOnePager] = useState<any>(null);
 
   const [reservationFilter, setReservationFilter] = useState<'PENDING' | 'MATCHED' | 'EXPIRED' | 'ALL'>('PENDING');
-  const [confirmedFilter, setConfirmedFilter] = useState<'ALL' | 'UPCOMING' | 'PAST'>('UPCOMING');
+  const [confirmedFilter, setConfirmedFilter] = useState<'ALL' | 'UPCOMING' | 'PAST'>(searchParams.get('filter') === 'past' ? 'PAST' : 'UPCOMING');
   const [reviewingMeeting, setReviewingMeeting] = useState<{ slot: any, meeting: any } | null>(null);
   const [editingSlot, setEditingSlot] = useState<any>(null);
 
-  const [confirmedViewMode, setConfirmedViewMode] = useState<'table' | 'card'>('table');
+  const [confirmedViewMode, setConfirmedViewMode] = useState<'table' | 'card'>('card');
   const [reservationViewMode, setReservationViewMode] = useState<'table' | 'card'>('table');
   const [directoryViewMode, setDirectoryViewMode] = useState<'table' | 'card'>('card'); // 기본 카드뷰
   const [rejectedViewMode, setRejectedViewMode] = useState<'table' | 'card'>('table'); // 기본 테이블뷰
@@ -212,9 +216,7 @@ export default function BuyerClient({
   }, [mySlots]);
 
   const todayString = useMemo(() => {
-    const offset = new Date().getTimezoneOffset() * 60000;
-    const dateOffset = new Date(Date.now() - offset);
-    return dateOffset.toISOString().split("T")[0];
+    return new Date().toISOString().split("T")[0];
   }, []);
 
   const formatDateWithDay = (dateString: string) => {
@@ -252,10 +254,7 @@ export default function BuyerClient({
   useEffect(() => {
     setMounted(true);
     const upcomingConfirmed = confirmedMeetings?.filter((m: any) => {
-      const start = new Date(m.timeSlot.startTime);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return start >= today;
+      return m.timeSlot && !m.videoRoom?.endedAt && new Date(m.timeSlot.endTime) > new Date();
     }).length || 0;
 
     setCounts({
@@ -314,10 +313,10 @@ export default function BuyerClient({
     if (!editingSlot) return;
     const loc = editingSlot.location || "";
     const isTba = loc === TBA_VALUE;
-    const isOnline = isTba || /^https?:\/\//i.test(loc) || /^www\./i.test(loc) || loc.includes("zoom") || loc.includes("meet.") || loc.includes("teams");
+    const isOnline = loc === "BizConnect Video" || isTba || /^https?:\/\//i.test(loc) || /^www\./i.test(loc) || loc.includes("zoom") || loc.includes("meet.") || loc.includes("teams");
     setEditMeetingType(isOnline ? 'online' : 'offline');
     setEditLinkTba(isTba);
-    setEditLocationValue(isTba ? "" : loc);
+    setEditLocationValue(isTba || loc === "BizConnect Video" ? "" : loc);
     setEditNote(editingSlot.note || "");
   }, [editingSlot]);
 
@@ -404,10 +403,11 @@ export default function BuyerClient({
     if (!confirmedMeetings) return [];
     const now = new Date();
     const processed = confirmedMeetings
-      .filter((m: any) => m.status === 'CONFIRMED' || m.status === 'ACCEPTED') // 확정/승인만 포함
+      .filter((m: any) => m.timeSlot && (m.status === 'CONFIRMED' || m.status === 'ACCEPTED')) // 확정/승인만 포함
       .map((m: any) => ({
         ...m,
-        isPast: new Date(m.timeSlot.startTime) < now
+        isPast: !!m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= now,
+        started: new Date(m.timeSlot.startTime) <= now
       })).filter((m: any) => {
         if (confirmedFilter === 'UPCOMING') return !m.isPast;
         if (confirmedFilter === 'PAST') return m.isPast;
@@ -524,7 +524,7 @@ export default function BuyerClient({
     const date = formData.get("date") as string;
     const hour = formData.get("hour") as string;
     const minute = formData.get("minute") as string;
-    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00`);
+    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
       alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 과거 시간으로는 슬롯을 생성할 수 없습니다. 현재 시간 이후를 선택해주세요.");
       return;
@@ -535,7 +535,7 @@ export default function BuyerClient({
         formData.set("location", TBA_VALUE);
       } else {
         const rawLocation = formData.get("location") as string;
-        formData.set("location", normalizeUrl(rawLocation));
+        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
     if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간에 새로운 상담 슬롯을 생성하시겠습니까?")) return;
@@ -562,7 +562,7 @@ export default function BuyerClient({
     const date = formData.get("date") as string;
     const hour = formData.get("hour") as string;
     const minute = formData.get("minute") as string;
-    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00`);
+    const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
       alert(isEn ? "🚨 Cannot update to past time." : "🚨 과거 시간으로 수정할 수 없습니다.");
       return;
@@ -573,7 +573,7 @@ export default function BuyerClient({
         formData.set("location", TBA_VALUE);
       } else {
         const rawLocation = formData.get("location") as string;
-        formData.set("location", normalizeUrl(rawLocation));
+        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
     if (!confirm(isEn ? "Update this reservation?" : "해당 예약을 수정하시겠습니까?")) return;
@@ -844,7 +844,7 @@ export default function BuyerClient({
       alertCount: toAlertCount(buyerUnreadCounts.rejected),
       count: rejectedMeetings.length > 0 ? rejectedMeetings.length : null
     },
-    { id: 'available-seller-slots', label: isEn ? "Seller Slots" : "셀러 오픈 슬롯", sub: 'SLOTS', icon: <Calendar size={22} />, alertCount: null, count: availableSellerSlots.length > 0 ? availableSellerSlots.length : null },
+    { id: 'available-seller-slots', label: isEn ? "Seller Slots" : "스타트업 일정", sub: 'SLOTS', icon: <Calendar size={22} />, alertCount: null, count: availableSellerSlots.length > 0 ? availableSellerSlots.length : null },
     { id: 'direct', label: isEn ? "Proposals" : "받은 제안", sub: 'DIRECT', icon: <Sparkles size={22} />, alertCount: toAlertCount(buyerUnreadCounts.direct), count: directRequests?.length > 0 ? directRequests.length : null },
     { id: 'generator', label: t.buyer.nav.generator, sub: 'CREATE', icon: <Plus size={22} />, alertCount: null, count: null },
     { id: 'analytics', label: t.buyer.nav.analytics, sub: 'INSIGHT', icon: <BarChart3 size={22} />, alertCount: null, count: null },
@@ -868,7 +868,12 @@ export default function BuyerClient({
     : 0;
 
   return (
-    <div className={`w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-8 space-y-3 md:space-y-8 pb-6 md:pb-20 font-pretendard text-[#121926] text-left relative ${isPending ? 'opacity-50 pointer-events-none transition-opacity' : ''}`}>
+    <div className={`workspace pt-5 w-full max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-8 space-y-3 md:space-y-6 pb-6 md:pb-20 font-pretendard text-[#121926] text-left relative ${isPending ? 'opacity-50 pointer-events-none transition-opacity' : ''}`}>
+        <header className="account-banner">
+          <span>{isEn ? "Investor · Buyer" : "투자자 · 바이어"}</span>
+          <h1>{isEn ? user.companyNameEn || user.companyName : user.companyName}</h1>
+          <p>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length} · {isEn ? "Pending requests" : "검토할 요청"} {totalPendingRequests}</p>
+        </header>
 
       {/* ── 대기 중 알림 배너 ── */}
       {totalPendingRequests > 0 && expandedSection !== 'pending' && (
@@ -926,44 +931,7 @@ export default function BuyerClient({
       )}
 
       {/* ── 네비게이션 헤더 (상단 고정) ── */}
-      <header className="bg-white/95 backdrop-blur-2xl border-b border-slate-100 shadow-sm sticky top-0 z-40 w-full overflow-hidden">
-        <div className="flex flex-row overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:justify-center md:gap-8 md:py-3 md:px-6 w-full px-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleTabClick(item.id)}
-              className={`relative flex flex-col items-center gap-1.5 shrink-0 w-[25%] sm:w-[20%] md:flex-1 md:w-auto py-3 px-1 md:px-1 md:py-3 transition-all duration-200`}
-            >
-              <div className={`relative w-12 h-12 md:w-16 md:h-16 rounded-[14px] md:rounded-[20px] flex items-center justify-center transition-all duration-200 ${expandedSection === item.id
-                ? 'bg-slate-900 text-white shadow-md shadow-slate-200 scale-105'
-                : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
-                }`}>
-                {item.alertCount && (
-                  <span className={`absolute -top-1.5 -right-1.5 flex items-center justify-center rounded-full bg-rose-500 text-white border-2 border-white z-10 shadow font-black leading-none ${(item.alertCount as string).length > 1 ? 'h-5 min-w-[20px] px-1.5 text-[9px] md:h-6 md:min-w-[24px] md:text-[10px]' : 'h-5 w-5 text-[10px] md:h-6 md:w-6 md:text-[12px]'
-                    }`}>
-                    {item.alertCount}
-                  </span>
-                )}
-                <span className="[&>svg]:w-[20px] [&>svg]:h-[20px] md:[&>svg]:w-[28px] md:[&>svg]:h-[28px]">
-                  {item.icon}
-                </span>
-              </div>
-              <div className="text-center mt-1">
-                <span className={`text-[11px] md:text-[14px] font-black block leading-tight ${expandedSection === item.id ? 'text-slate-900' : 'text-slate-400'
-                  }`}>
-                  {item.label}
-                </span>
-                {item.count !== null && (
-                  <span className={`text-[10px] md:text-[11px] font-black block mt-0.5 ${expandedSection === item.id ? 'text-indigo-500' : 'text-slate-300'
-                    }`}>
-                    {item.count}
-                  </span>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      </header>
+      <DashboardNav items={navItems} active={expandedSection} onSelect={handleTabClick} />
 
       {/* ── 메인 콘텐츠 ── */}
       <main className="min-h-[600px]">
@@ -1150,7 +1118,7 @@ export default function BuyerClient({
                           <div className="p-6 flex-1 space-y-5">
                             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 min-h-[80px] flex items-center group-hover:bg-white transition-colors">
                               <p className="text-xs text-slate-600 font-bold leading-relaxed line-clamp-3 italic">
-                                {d.summary ? `"${d.summary}"` : t.buyer.directory.noResults}
+                                {d.summary ? `"${d.summary}"` : (isEn ? "No company overview yet." : "등록된 기업 소개가 없습니다.")}
                               </p>
                             </div>
 
@@ -1225,7 +1193,7 @@ export default function BuyerClient({
                                 <td className="px-6 py-6 max-w-[320px]">
                                   <div className="bg-slate-50/50 p-3 rounded-xl border border-slate-100 group-hover:bg-white transition-colors">
                                     <p className="text-[11px] text-slate-500 font-bold leading-relaxed line-clamp-2 italic">
-                                      {d.summary ? `"${d.summary}"` : t.buyer.directory.noResults}
+                                      {d.summary ? `"${d.summary}"` : (isEn ? "No company overview yet." : "등록된 기업 소개가 없습니다.")}
                                     </p>
                                   </div>
                                 </td>
@@ -1329,15 +1297,15 @@ export default function BuyerClient({
                         const d = getSellerDisplay(m.seller);
                         const isMine = m.timeSlot.buyerId === buyerId;
                         return (
-                          <tr key={m.id} className={`transition-all duration-200 ${m.isPast ? 'opacity-50 grayscale-[0.5]' : 'hover:bg-indigo-50/30'}`}>
+                          <tr key={m.id} className={`transition-all duration-200 ${m.isPast ? 'bg-slate-50' : 'hover:bg-indigo-50/30'}`}>
                             <td className="px-6 py-6">
                               <span className={`inline-flex px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border shadow-sm ${m.isPast ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-emerald-600 text-white border-emerald-700'}`}>
-                                {m.isPast ? (isEn ? "Completed" : "종료") : (isEn ? "Upcoming" : "예정")}
+                                {m.isPast ? (isEn ? "Completed" : "종료") : m.started ? (isEn ? "Live" : "진행 중") : (isEn ? "Upcoming" : "예정")}
                               </span>
                             </td>
                             <td className="px-6 py-6 font-black text-slate-800">
                               <div>{formatDateWithDay(m.timeSlot.startTime)}</div>
-                              <div className="text-indigo-600 mt-0.5">{formatTime24And12(m.timeSlot.startTime)}</div>
+                              <div className="text-indigo-600 mt-0.5">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</div>
                             </td>
                             <td className="px-6 py-6">
                               <div className="flex items-center gap-1.5 text-xs font-black text-slate-600">
@@ -1364,6 +1332,7 @@ export default function BuyerClient({
                               </div>
                             </td>
                             <td className="px-6 py-6 text-right">
+                              <MeetingLink meeting={m} user={user} ended={m.isPast} />
                               {(isMine || user.isMaster) && (
                                 <button
                                   onClick={() => setSelectedChatMeeting(m)}
@@ -1387,14 +1356,14 @@ export default function BuyerClient({
                     const hasNew = unreadMeetings.includes(m.id);
                     const isMine = m.timeSlot.buyerId === buyerId;
                     return (
-                      <div key={m.id} className={`bg-white rounded-[32px] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all overflow-hidden group flex flex-col ${m.isPast ? 'opacity-60 grayscale-[0.3]' : ''}`}>
+                      <div key={m.id} className={`bg-white rounded-[32px] border border-slate-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all overflow-hidden group flex flex-col ${m.isPast ? 'bg-slate-50' : ''}`}>
                         <div className="p-6 bg-slate-50/50 border-b border-slate-100 flex justify-between items-start">
                           <div className="space-y-1">
                             <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border shadow-sm ${m.isPast ? 'bg-slate-200 text-slate-500 border-slate-300' : 'bg-emerald-500 text-white border-emerald-600'}`}>
-                              {m.isPast ? "PAST" : "UPCOMING"}
+                              {m.isPast ? "PAST" : m.started ? "LIVE" : "UPCOMING"}
                             </span>
                             <p className="text-lg font-black text-slate-800 mt-2">{formatDateWithDay(m.timeSlot.startTime)}</p>
-                            <p className="text-sm font-black text-indigo-600">{formatTime24And12(m.timeSlot.startTime)}</p>
+                            <p className="text-sm font-black text-indigo-600">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
                           </div>
                           {isMine && (
                             <button onClick={() => setSelectedChatMeeting(m)} className={`relative p-3 rounded-xl transition-all ${hasNew ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-200' : 'bg-white border border-slate-100 text-slate-400 hover:text-indigo-600'}`}>
@@ -1404,6 +1373,7 @@ export default function BuyerClient({
                           )}
                         </div>
                         <div className="p-7 space-y-5 flex-1">
+                          <MeetingLink meeting={m} user={user} ended={m.isPast} />
                           <div className="flex flex-col gap-4">
                             <div className="flex items-center gap-4">
                               <div className="w-12 h-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:bg-indigo-600 transition-colors"><Building2 size={24} /></div>
@@ -1611,7 +1581,7 @@ export default function BuyerClient({
                       <div className="space-y-2 mb-4 bg-white p-3 rounded-xl border border-slate-100">
                         <div className="flex items-center gap-2 text-sm font-black text-slate-700">
                           <Calendar size={14} className="text-slate-400" />
-                          <span>{formatDateWithDay(slot.startTime)} {formatTime24And12(slot.startTime)}</span>
+                          <span>{formatDateWithDay(slot.startTime)} {formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
                         </div>
                         {slot.location && (
                           <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -1714,7 +1684,7 @@ export default function BuyerClient({
                               <td className="px-6 py-6 font-sans">
                                 <div className="space-y-1">
                                   <p className="text-sm font-black text-slate-800 break-keep leading-tight">{formatDateWithDay(slot.startTime)}</p>
-                                  <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)}</p>
+                                  <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                 </div>
                               </td>
                               <td className="px-6 py-6 font-sans">
@@ -1727,7 +1697,7 @@ export default function BuyerClient({
                               <td className="px-6 py-6 font-sans">
                                 {slot.location === TBA_VALUE ? (
                                   <span className="text-xs font-bold text-amber-600 flex items-center gap-1.5 whitespace-nowrap"><Clock size={13} /> {isEn ? "Link TBA" : "링크 추후 공지"}</span>
-                                ) : /^https?:\/\//i.test(slot.location || '') ? (
+                                ) : slot.location === "BizConnect Video" || /^https?:\/\//i.test(slot.location || '') ? (
                                   <span className="text-xs font-bold text-emerald-600 flex items-center gap-1.5"><Video size={13} /> {isEn ? "Online" : "온라인"}</span>
                                 ) : (
                                   <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5"><MapPin size={13} className="text-rose-400" /> {slot.location || t.buyer.confirmed.location}</span>
@@ -1767,7 +1737,7 @@ export default function BuyerClient({
                                   <td className="px-6 py-6 font-sans" rowSpan={activeRequests.length}>
                                     <div className="space-y-1">
                                       <p className="text-sm font-black text-slate-800 break-keep leading-tight">{formatDateWithDay(slot.startTime)}</p>
-                                      <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)}</p>
+                                      <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                     </div>
                                   </td>
                                   <td className="px-6 py-6 font-sans" rowSpan={activeRequests.length}>
@@ -1780,7 +1750,7 @@ export default function BuyerClient({
                                   <td className="px-6 py-6 font-sans" rowSpan={activeRequests.length}>
                                     {slot.location === TBA_VALUE ? (
                                       <span className="text-xs font-bold text-amber-600 flex items-center gap-1.5 whitespace-nowrap"><Clock size={13} /> {isEn ? "Link TBA" : "링크 추후 공지"}</span>
-                                    ) : /^https?:\/\//i.test(slot.location || '') ? (
+                                    ) : slot.location === "BizConnect Video" || /^https?:\/\//i.test(slot.location || '') ? (
                                       <span className="text-xs font-bold text-emerald-600 flex items-center gap-1.5"><Video size={13} /> {isEn ? "Online" : "온라인"}</span>
                                     ) : (
                                       <span className="text-xs font-bold text-slate-500 flex items-center gap-1.5"><MapPin size={13} className="text-rose-400" /> {slot.location || t.buyer.confirmed.location}</span>
@@ -1873,7 +1843,7 @@ export default function BuyerClient({
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-3">
                             <div className="flex items-center gap-1.5 text-indigo-600 font-black text-sm sm:text-base leading-none">
                               <Clock size={16} className="text-indigo-400 shrink-0" />
-                              <span className="whitespace-nowrap">{formatTime24And12(slot.startTime)}</span>
+                              <span className="whitespace-nowrap">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
                             </div>
                             <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[11px] sm:text-xs sm:border-l sm:border-slate-200 sm:pl-4 leading-none text-sans">
                               <MapPin size={14} className="text-rose-400 shrink-0" />
@@ -2010,7 +1980,7 @@ export default function BuyerClient({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                      {t.buyer.generator.hourLabel}
+                      {t.buyer.generator.hourLabel} UTC
                       <RequiredDot />
                     </label>
                     <select name="hour" className="w-full p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-[20px] text-sm font-bold outline-none appearance-none transition-all cursor-pointer">
@@ -2028,6 +1998,7 @@ export default function BuyerClient({
                   </div>
                 </div>
 
+                <DurationSelect en={isEn}/>
                 {/* ── 미팅 방식 (필수) ── */}
                 <div className="space-y-3">
                   <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
@@ -2048,10 +2019,10 @@ export default function BuyerClient({
                 <div className="space-y-2">
                   <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
                     {createMeetingType === 'online'
-                      ? <><Video size={12} className="mr-1" /> {isEn ? "Meeting Link (Zoom, Meet, etc.)" : "화상회의 링크 (Zoom, Meet 등)"}</>
+                      ? <><Video size={12} className="mr-1" /> {isEn ? "External link (optional)" : "외부 링크 (선택)"}</>
                       : <><MapPinned size={12} className="mr-1" /> {t.buyer.generator.locationLabel}</>
                     }
-                    <RequiredDot />
+                    {createMeetingType !== "online" && <RequiredDot />}
                   </label>
 
                   {createMeetingType === 'online' && (
@@ -2081,12 +2052,12 @@ export default function BuyerClient({
                     <div className="relative">
                       <input
                         name="location"
-                        required
+                        required={createMeetingType !== "online"}
                         value={createLocationValue}
                         onChange={e => setCreateLocationValue(e.target.value)}
                         placeholder={
                           createMeetingType === 'online'
-                            ? (isEn ? "zoom.us/j/... or meet.google.com/..." : "zoom.us/j/... 또는 meet.google.com/...")
+                            ? (isEn ? "Leave blank to use BizConnect Video" : "비워 두면 BizConnect 화상 미팅을 사용합니다")
                             : t.buyer.generator.locationPlaceholder
                         }
                         className={`w-full pl-5 pr-5 p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:ring-2 rounded-[20px] text-sm font-bold outline-none transition-all ${createMeetingType === 'online'
@@ -2792,7 +2763,7 @@ export default function BuyerClient({
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
                           <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center">
-                            {t.buyer.generator.hourLabel}
+                            {t.buyer.generator.hourLabel} UTC
                             {!hasRequests && <RequiredDot />}
                           </label>
                           <select name="hour" defaultValue={defaultHour} disabled={hasRequests} className={`w-full p-4 rounded-[16px] text-sm font-bold outline-none appearance-none transition-all ${hasRequests ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 cursor-pointer'}`}>
@@ -2812,6 +2783,7 @@ export default function BuyerClient({
                         </div>
                       </div>
 
+                      <DurationSelect en={isEn} slot={editingSlot} locked={hasRequests}/>
                       {/* ── 온라인/오프라인 선택 (수정 모달) ── */}
                       <div className="space-y-2 pt-1">
                         <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
@@ -2832,10 +2804,10 @@ export default function BuyerClient({
                       <div className="space-y-1.5 pt-1">
                         <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
                           {editMeetingType === 'online'
-                            ? <><Video size={12} className="mr-1" /> {isEn ? "Meeting Link (Zoom, Meet, etc.)" : "화상회의 링크 (Zoom, Meet 등)"}</>
+                            ? <><Video size={12} className="mr-1" /> {isEn ? "External link (optional)" : "외부 링크 (선택)"}</>
                             : <><MapPinned size={12} className="mr-1" /> {t.buyer.generator.locationLabel}</>
                           }
-                          <RequiredDot />
+                          {editMeetingType !== "online" && <RequiredDot />}
                         </label>
 
                         {editMeetingType === 'online' && (
@@ -2865,12 +2837,12 @@ export default function BuyerClient({
                           <div className="relative">
                             <input
                               name="location"
-                              required
+                              required={editMeetingType !== "online"}
                               value={editLocationValue}
                               onChange={e => setEditLocationValue(e.target.value)}
                               placeholder={
                                 editMeetingType === 'online'
-                                  ? (isEn ? "zoom.us/j/... or meet.google.com/..." : "zoom.us/j/... 또는 meet.google.com/...")
+                                  ? (isEn ? "Leave blank to use BizConnect Video" : "비워 두면 BizConnect 화상 미팅을 사용합니다")
                                   : (isEn ? "Location or Online" : "장소 혹은 온라인 여부")
                               }
                               className={`w-full pl-4 pr-4 p-4 rounded-[16px] text-sm font-bold outline-none transition-all ${editMeetingType === 'online'
@@ -2968,7 +2940,7 @@ export default function BuyerClient({
                     </span>
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 bg-slate-200 text-slate-600 rounded-md inline-block">{localizeIndustry(reviewingMeeting.meeting.seller.onePager?.industrySector, isEn) || "-"}</span>
-                  <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed italic">"{reviewingMeeting.meeting.seller.onePager?.solutionSummary || t.buyer.directory.noResults}"</p>
+                  <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed italic">"{reviewingMeeting.meeting.seller.onePager?.solutionSummary || (isEn ? "No company overview yet." : "등록된 기업 소개가 없습니다.")}"</p>
                 </div>
               </div>
 

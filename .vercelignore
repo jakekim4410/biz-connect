@@ -1,0 +1,11 @@
+scratch/
+tests/
+*.db
+*.db-journal
+/*.pptx
+/*.pdf
+/*.jpg
+.env*
+*.log
+client_secret*.json
+*.credentials.json

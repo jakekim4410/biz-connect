@@ -1,3 +1,4 @@
+import InvitedMeetings from "@/components/InvitedMeetings";
 import { db } from "../../lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../lib/auth";
@@ -69,6 +70,8 @@ export default async function BuyerPage() {
       },
       include: {
         seller: { include: { onePager: true } },
+        videoRoom: { select: { endedAt: true } },
+        journal: { select: { submittedAt: true, authorId: true } },
         timeSlot: true,
         pic: true
       },
@@ -79,6 +82,7 @@ export default async function BuyerPage() {
       where: {
         buyerId: masterId,
         meetingType: "DIRECT_REQUEST",
+        AND: [{ OR: [{requestedByRole:null},{requestedByRole:"SELLER"}] }],
         status: "PENDING",
         ...(user.isMaster ? {} : { picId: buyerId })
       },
@@ -144,18 +148,21 @@ export default async function BuyerPage() {
   });
 
   return (
-    <BuyerClient
-      user={user}
-      mySlots={mySlots}
-      confirmedMeetings={confirmedMeetings}
-      directRequests={directRequests}
-      rejectedMeetings={rejectedMeetings}
-      allSellers={allSellers}
-      buyerId={buyerId}
-      pendingMembers={pendingMembers}
-      approvedMembers={approvedMembers}
-      rejectedTeamMembers={rejectedTeamMembers}
-      availableSellerSlots={availableSellerSlots}
-    />
+    <>
+      <InvitedMeetings userId={buyerId}/>
+      <BuyerClient
+        user={user}
+        mySlots={mySlots}
+        confirmedMeetings={confirmedMeetings}
+        directRequests={directRequests}
+        rejectedMeetings={rejectedMeetings}
+        allSellers={allSellers}
+        buyerId={buyerId}
+        pendingMembers={pendingMembers}
+        approvedMembers={approvedMembers}
+        rejectedTeamMembers={rejectedTeamMembers}
+        availableSellerSlots={availableSellerSlots}
+      />
+    </>
   );
 }

@@ -80,10 +80,7 @@ export default function SelectRoleClient({ name }: Props) {
             {sr?.greeting ?? "어드민으로 로그인되었습니다"}
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-slate-900 mb-3">
-            <span className="text-[#111827]">Biz</span>
-            <span className="text-[#2563eb]">Connect</span>
-          </h1>
+          <h1 className="brand-lockup mb-3">BizConnect</h1>
           <p className="text-slate-500 text-sm md:text-base font-semibold">
             {sr?.subtitle ?? "접근할 대시보드 유형을 선택해주세요."}
           </p>

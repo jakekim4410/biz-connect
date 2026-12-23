@@ -1,8 +1,12 @@
+import { notify } from "@/lib/notify";
+import { isCurrentAdmin } from "@/lib/adminAccess";
+import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { MapPin } from "lucide-react";
 
 export default async function MeetingsPage() {
+  if (!await isCurrentAdmin()) redirect("/");
   const meetings = await db.meeting.findMany({
     include: { buyer: true, seller: true, timeSlot: true },
     orderBy: { createdAt: "desc" },
@@ -10,11 +14,13 @@ export default async function MeetingsPage() {
 
   async function updateStatus(formData: FormData) {
     "use server";
+    if (!await isCurrentAdmin()) return;
     const meetingId = Number(formData.get("meetingId"));
     const status = formData.get("status") as string;
 
+    if (!["ACCEPTED", "REJECTED"].includes(status)) return;
     await db.meeting.update({
-      where: { id: meetingId },
+      where: { id: meetingId, status: "PENDING" },
       data: { 
         status: status,
         // 수락 시 슬롯 상태도 변경하는 로직을 추가하면 좋습니다.
@@ -24,6 +30,7 @@ export default async function MeetingsPage() {
     if (status === "ACCEPTED") {
       const m = await db.meeting.findUnique({ where: { id: meetingId } });
       if (m && m.timeSlotId) {
+        notify("confirmed",[m.buyerId,m.sellerId,m.picId],m.id);
         await db.timeSlot.update({
           where: { id: m.timeSlotId },
           data: { status: "MATCHED" }
@@ -35,9 +42,9 @@ export default async function MeetingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-8 text-slate-900 font-sans">
+    <div className="workspace min-h-screen bg-[#f5f8fd] p-4 md:p-8 text-slate-900 font-sans">
       <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl font-black mb-8 text-slate-800 tracking-tight">BizConnect 미팅 현황</h1>
+        <div className="account-banner mb-6"><span>BizConnect</span><h1>미팅 현황</h1></div>
 
         <div className="grid gap-4">
           {meetings.map((meeting: any) => (

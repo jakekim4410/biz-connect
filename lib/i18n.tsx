@@ -126,7 +126,7 @@ export const translations = {
     // 바이어 대시보드
     buyer: {
       nav: {
-        directory: "셀러 탐색",
+        directory: "기업 탐색",
         pending: "예약 관리",
         confirmed: "확정 일정",
         generator: "슬롯 생성",
@@ -134,7 +134,7 @@ export const translations = {
         profile: "정보 수정",
       },
       directory: {
-        title: "셀러 탐색 디렉토리",
+        title: "스타트업 찾기",
         downloadBtn: "비즈니스 DB 다운로드",
         keywordSearch: "🔍 키워드 검색",
         aiSearch: "AI 스마트 검색",
@@ -715,6 +715,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     }
     setIsInitialized(true);
   }, []);
+
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
   const setLocale = (newLocale: Locale) => {
     setLocaleState(newLocale);

@@ -1,11 +1,24 @@
-/* 1. 외부 폰트 임포트를 반드시 "최상단"으로 옮깁니다 */
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
-
-/* 2. 그 다음에 테일윈드를 임포트합니다 */
 @import "tailwindcss";
 
+@font-face {
+  font-family: Pretendard;
+  src: url("/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+button:enabled,
+summary {
+  cursor: pointer;
+}
+:where(a, button, summary, input, textarea, select):focus-visible {
+  outline: 3px solid #3897ff;
+  outline-offset: 3px;
+}
 @theme inline {
-  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  --font-sans:
+    "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 }
@@ -20,4 +33,333 @@ body {
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --ink: #081739;
+  --brand: #184cee;
+  --line: #dfe7f4;
+  --background: #f5f8fd;
+  --foreground: #132442;
+}
+html {
+  scroll-padding-top: 76px;
+}
+body {
+  letter-spacing: -0.013em;
+}
+body > nav {
+  background: #fff;
+}
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: -0.057em;
+  font-weight: 800;
+  color: #0b193a;
+}
+.brand-lockup:before {
+  content: "";
+  width: 34px;
+  height: 34px;
+  background: url(/brand.png) center/contain no-repeat;
+}
+.account-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg, #07112c 14%, #112f73 99%);
+  color: white;
+  padding: 26px clamp(22px, 4vw, 40px);
+}
+.account-banner:before {
+  content: "";
+  position: absolute;
+  inset: 0 -2% 0 42%;
+  background: url(/flow.webp) center right / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 50%);
+  z-index: -2;
+}
+.account-banner:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #06143500 33%, #07153977 54%, transparent);
+  z-index: -1;
+}
+.account-banner > span {
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.035em;
+  color: #7eeaf4;
+}
+.account-banner h1 {
+  font-size: clamp(23px, 3vw, 31px);
+  font-weight: 745;
+  letter-spacing: -0.042em;
+  line-height: 1.3;
+  margin-top: 5px;
+  text-wrap: balance;
+}
+.account-banner p {
+  color: #dbeafe;
+}
+.auth-surface {
+  background:
+    radial-gradient(ellipse at top left, #e0eaff, transparent 57%),
+    radial-gradient(ellipse at bottom right, #dff9fa, transparent 60%), #f6f9ff;
+}
+.auth-panel,
+.registration,
+.room-page > section,
+.room-page > form {
+  box-shadow: 0 14px 50px -24px #17366a42;
+  border: 1px solid var(--line);
+}
+.auth-panel .account-banner:before {
+  background-size: 115%;
+  background-position: left center;
+}
+.auth-panel form input {
+  padding-block: 13px;
+  border-color: #d3ddec;
+}
+.auth-panel form button[type="submit"],
+.registration button[type="submit"]:enabled {
+  background: #184cee;
+  box-shadow: 0 4px 10px #174def21;
+}
+.auth-panel form button[type="submit"]:hover,
+.registration button[type="submit"]:enabled:hover {
+  background: #123cc0;
+}
+.registration label {
+  font-size: 14px;
+  color: #334465;
+  font-weight: 650;
+}
+.registration
+  :is(input:not([type="radio"], [type="checkbox"]), textarea, select) {
+  font-size: 16px;
+  border-radius: 11px;
+  background-color: #fff;
+  padding-block: 13px;
+}
+.registration
+  :is(
+    input:disabled,
+    input:read-only:not([type="radio"], [type="checkbox"]),
+    select:disabled
+  ) {
+  background-color: #f0f3f9;
+}
+.registration .form-section {
+  border: 1px solid var(--line);
+  background: #f8faff;
+  border-radius: 17px;
+  scroll-margin-top: 75px;
+}
+.form-index {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+.form-index a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+  background: #eef4ff;
+  color: #1740b9;
+  font-size: 14px;
+  padding: 11px 3px;
+  font-weight: 650;
+  border-radius: 10px;
+}
+.form-index a:hover {
+  background: #deebff;
+}
+.form-section:target {
+  border-color: #6c98ff;
+}
+:where(.auth-panel, .registration, .room-page, .workspace)
+  :is(input, textarea, select):focus-visible {
+  outline: 3px solid #2358ff25;
+  outline-offset: 1px;
+  border-color: #2761ee;
+}
+.workspace {
+  --color-indigo-600: #1c4de1;
+  --color-indigo-700: #183cb5;
+  --color-indigo-50: #eef4ff;
+  --color-indigo-100: #deebff;
+  --color-slate-900: #0c1c3d;
+  --font-weight-black: 725;
+  --font-weight-bold: 645;
+}
+.workspace .account-banner {
+  border-radius: 20px;
+  padding: 23px 30px;
+}
+.workspace .account-banner:before {
+  inset: 0 -1% 0 54%;
+  background-position: 65% 49%;
+}
+.workspace .account-banner h1 {
+  max-width: 60%;
+  overflow-wrap: anywhere;
+  font-size: clamp(21px, 2.15vw, 29px);
+}
+.workspace .account-banner p {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.workspace .dash-strip {
+  box-shadow: 0 5px 16px -10px #27477940;
+  border-color: var(--line);
+}
+.dash-strip button[aria-pressed="true"] {
+  background: linear-gradient(120deg, #123da9, #1758f1);
+  color: white;
+}
+.dash-strip button[aria-pressed="true"] svg {
+  color: #a0f3ff;
+}
+.workspace
+  :is(
+    .rounded-\[40px\],
+    .rounded-\[32px\],
+    .rounded-\[36px\],
+    .rounded-\[30px\],
+    .rounded-\[28px\]
+  ) {
+  border-radius: 20px;
+}
+.workspace :is(.shadow-xl, .shadow-2xl):not(.fixed *) {
+  box-shadow: 0 9px 30px -17px #112d601f;
+}
+.workspace .text-\[10px\],
+.workspace .text-\[11px\] {
+  font-size: 12px;
+}
+.workspace .tracking-widest {
+  letter-spacing: 0.055em;
+}
+.workspace .text-slate-400:not(svg) {
+  color: #60708b;
+}
+.workspace table th {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.workspace :is(h1, h2, h3) {
+  letter-spacing: -0.032em;
+}
+.room-page .account-banner:before {
+  opacity: 0.64;
+}
+.room-page .account-banner h1 {
+  max-width: 70%;
+}
+.room-page textarea {
+  padding: 16px;
+  line-height: 1.65;
+  border-color: #d1dced;
+  background: #fbfcff;
+}
+.room-page label {
+  color: #132849;
+}
+.room-page form > p:first-of-type {
+  padding: 13px 16px;
+  background: #eff5ff;
+  border-radius: 12px;
+  color: #254c8d;
+  line-height: 1.55;
+}
+@media (max-width: 700px) {
+  .brand-lockup {
+    font-size: 19px;
+    gap: 5px;
+  }
+  .brand-lockup:before {
+    width: 25px;
+    height: 25px;
+  }
+  .account-banner:before {
+    inset-inline-start: 55%;
+    opacity: 0.7;
+  }
+  .account-banner p {
+    font-size: 13px;
+  }
+  .workspace .account-banner {
+    padding: 18px 20px;
+    border-radius: 16px;
+  }
+  .workspace .account-banner h1 {
+    max-width: 76%;
+  }
+  .workspace .account-banner p {
+    max-width: 70%;
+    font-size: 13px;
+  }
+  .room-page .account-banner:before {
+    opacity: 0.32;
+  }
+  .room-page .account-banner h1 {
+    max-width: 100%;
+  }
+  .form-index a {
+    font-size: 12px;
+  }
+  .workspace :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .brand-lockup {
+    font-size: 16px;
+    gap: 3px;
+  }
+  .brand-lockup:before {
+    width: 21px;
+    height: 21px;
+  }
+  body > nav > div {
+    width: 96%;
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.workspace .profile-banner h1 {
+  max-width: none;
+  color: white;
+  margin: 0;
+}
+.workspace .profile-banner p {
+  color: #ade8ff;
+}
+@media (max-width: 767px) {
+  .dash-strip > [data-expanded="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 55dvh;
+    overflow-y: auto;
+    scroll-snap-type: none;
+  }
+  .dash-strip > [data-expanded="true"] button {
+    white-space: normal;
+    padding-inline: 3px;
+  }
 }

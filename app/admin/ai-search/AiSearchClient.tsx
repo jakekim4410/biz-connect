@@ -285,7 +285,7 @@ export default function AiSearchClient({
       <div className="min-h-screen bg-[#f4f7fa] font-pretendard text-left" style={{ WebkitFontSmoothing: "antialiased" }}>
 
         {/* ── 헤더 ────────────────────────────────────────────── */}
-        <header className="bg-white/95 backdrop-blur-xl sticky top-0 z-30 border-b border-slate-100 shadow-sm">
+        <header className="bg-white/95 backdrop-blur-xl sticky top-16 z-30 border-b border-slate-100 shadow-sm">
           <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-2">
 
             {/* 왼쪽 — min-w-0 으로 flex 자식 넘침 방지 */}

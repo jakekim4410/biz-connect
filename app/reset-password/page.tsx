@@ -71,11 +71,11 @@ function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="text-center mb-8">
+      <div className="account-banner -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-7"><span>BizConnect</span>
         <h1 className="text-2xl font-black mb-2">
           {locale === "ko" ? "새 비밀번호 설정" : "Reset Password"}
         </h1>
-        <p className="text-slate-500 text-sm font-bold">
+        <p className="text-sm font-medium max-w-[75%]">
           {locale === "ko" ? "새로 사용할 비밀번호를 입력해 주세요." : "Enter your new password below."}
         </p>
       </div>
@@ -130,9 +130,9 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center bg-[#f4f7fa] px-4">
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center auth-surface px-4">
       <div className="relative z-10 w-full max-w-md">
-        <div className="bg-white/80 backdrop-blur-2xl p-8 md:p-10 rounded-[40px] shadow-2xl border border-white">
+        <div className="auth-panel bg-white p-6 sm:p-8 rounded-3xl overflow-hidden">
           <Suspense fallback={<div className="text-center font-bold text-slate-400">Loading...</div>}>
             <ResetPasswordForm />
           </Suspense>

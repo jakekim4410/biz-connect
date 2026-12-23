@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import SocialButtons from "@/components/SocialButtons";
+import Link from "next/link";
+import { Award } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, useEffect } from "react";
 import { registerUserAction, checkExistingCompanyAction, checkExistingBusinessNumberAction, checkExistingEmailAction } from "./action";
 import { useI18n, regionOptions, industryOptions } from "@/lib/i18n";
 
@@ -60,88 +64,8 @@ const USER_TYPES = {
   en: ["VC", "AC", "Buyer", "Startup", "Other"],
 };
 
-// ─── KSGC 2026 참가사 목록 ───
-const KSGC_COMPANIES = [
-  "Alpha AI Technology Limited",
-  "Virtuosis",
-  "LegitApp Authentication",
-  "PurCity",
-  "UpperClass (By Better Tech Pte Ltd)",
-  "Yawavi Corp (주식회사 야와비)",
-  "Vyorius Drones Private Limited",
-  "PT RUANG HALAL INDONESIA",
-  "Flash Fluency",
-  "Badeum",
-  "Blitz Laser Limited (Dynalas)",
-  "Universum VR",
-  "PerformID",
-  "THESEN KOREA Inc.",
-  "Zence Object Tech",
-  "Denovo LLC",
-  "Hiro Robotics",
-  "Katriyam",
-  "Sponix Tech LLC",
-  "Yindii (WATAWASTE PTE LTD)",
-  "Lumen",
-  "Linque GmbH",
-  "Vizzle",
-  "Infiheal Healthtech Private Limited",
-  "Aleph Digital Technologies Pte Ltd",
-  "Electica Energy",
-  "Calque, Inc",
-  "Dots",
-  "Slise.Inc (The New Era of Shopping)",
-  "AIAWA SAS",
-  "EduShorts",
-  "Tiami Networks",
-  "Kolaro",
-  "GamiphyAI",
-  "Karyosoft Inc.",
-  "CMY Cubes",
-  "Climat8 SARL",
-  "Ailytics",
-  "Acie",
-  "Wave Photonics",
-  "ELKXA",
-  "Fotoshi",
-  "Thérapies Cognicorp+ Inc (Cogni4health)",
-];
-
 // ─── 개인정보 처리방침 콘텐츠 (ko/en) ───
-const PRIVACY_CONTENT = {
-  ko: {
-    title: "개인정보 처리방침",
-    subtitle: "Privacy Policy",
-    effectiveDate: "본 방침은 2025년 1월 1일부터 시행됩니다.",
-    agreeBtn: "동의하고 닫기",
-    closeBtn: "닫기",
-    sections: [
-      { title: "1. 수집하는 개인정보 항목", body: "BizConnect는 회원가입 및 서비스 제공을 위해 아래의 개인정보를 수집합니다.", items: ["필수항목: 이메일, 비밀번호, 성명(한/영문), 회사명(한/영문), 대표자명, 직함, 전화번호", "선택항목: 관심 산업군, 선호 파트너, LinkedIn URL", "자동수집: 접속 IP, 서비스 이용 기록"] },
-      { title: "2. 개인정보의 수집 및 이용 목적", items: ["회원 식별 및 서비스 제공", "비즈니스 매칭 및 미팅 주선", "서비스 관련 공지 및 안내 발송", "부정 이용 방지 및 서비스 품질 개선"] },
-      { title: "3. 개인정보의 보유 및 이용 기간", body: "회원 탈퇴 시까지 보유하며, 탈퇴 후 즉시 파기합니다.", items: ["계약 또는 청약철회 기록: 5년 (전자상거래법)", "접속 로그 기록: 3개월 (통신비밀보호법)"] },
-      { title: "4. 개인정보의 제3자 제공", body: "수집된 개인정보는 원칙적으로 제3자에게 제공하지 않습니다.", items: ["이용자가 사전에 동의한 경우", "법령의 규정에 의거하거나 수사 목적으로 법령에 정해진 절차와 방법에 따라 수사기관의 요구가 있는 경우"] },
-      { title: "5. 개인정보 처리의 위탁", items: ["Supabase Inc. — 데이터베이스 및 스토리지 운영", "Resend Inc. — 이메일 발송 서비스", "Amazon Web Services — 클라우드 인프라"] },
-      { title: "6. 정보주체의 권리", body: "이용자는 언제든지 아래 권리를 행사할 수 있습니다.", items: ["개인정보 열람 요청", "개인정보 정정·삭제 요청", "개인정보 처리 정지 요청", "동의 철회 (회원 탈퇴)"] },
-      { title: "7. 개인정보 보호책임자", items: ["서비스명: 비즈커넥트 (BizConnect)", "문의처: 서비스 내 관리자 이메일"] },
-    ],
-  },
-  en: {
-    title: "Privacy Policy",
-    subtitle: "개인정보 처리방침",
-    effectiveDate: "This policy is effective from January 1, 2025.",
-    agreeBtn: "Agree & Close",
-    closeBtn: "Close",
-    sections: [
-      { title: "1. Personal Information Collected", body: "BizConnect collects the following personal information for membership registration and service provision.", items: ["Required: Email, password, name (Korean/English), company name (Korean/English), CEO name, job title, phone number", "Optional: Industries of interest, preferred partners, LinkedIn URL", "Auto-collected: IP address, service usage logs"] },
-      { title: "2. Purpose of Collection and Use", items: ["Member identification and service provision", "Business matching and meeting arrangement", "Service notices and announcements", "Fraud prevention and service improvement"] },
-      { title: "3. Retention Period", body: "Data is retained until membership termination and immediately destroyed thereafter.", items: ["Contract or withdrawal records: 5 years (E-Commerce Act)", "Access logs: 3 months (Communications Privacy Act)"] },
-      { title: "4. Disclosure to Third Parties", body: "Personal information is not provided to third parties in principle, except in the following cases.", items: ["When the user has given prior consent", "When required by law or by investigative authorities following legal procedures"] },
-      { title: "5. Data Processing Consignment", items: ["Supabase Inc. — Database and storage operations", "Resend Inc. — Email delivery service", "Amazon Web Services — Cloud infrastructure"] },
-      { title: "6. Rights of Data Subjects", body: "Users may exercise the following rights at any time.", items: ["Request access to personal information", "Request correction or deletion", "Request suspension of processing", "Withdraw consent (account deletion)"] },
-      { title: "7. Privacy Officer", items: ["Service: BizConnect", "Contact: Admin email within the service"] },
-    ],
-  },
-};
+import { PRIVACY_CONTENT } from "@/lib/privacy";
 
 // ─── 국가별 전화번호 유효성 규칙 ───
 // hintKo: 한국(+82) 선택 시 표시, hintEn: 해외 국가 선택 시 표시
@@ -203,29 +127,61 @@ function CountryFlag({ iso }: { iso: string }) {
 function SectionHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle?: string }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-base shrink-0">
+      <div className="w-8 h-8 rounded-xl text-white font-bold bg-[#184cee] flex items-center justify-center text-base shrink-0">
         {icon}
       </div>
       <div>
-        <p className="text-sm font-black text-slate-700">{title}</p>
-        {subtitle && <p className="text-[10px] text-slate-400 mt-0.5">{subtitle}</p>}
+        <p className="text-lg font-bold text-slate-900">{title}</p>
+        {subtitle && <p className="text-sm text-slate-600 mt-0.5">{subtitle}</p>}
       </div>
     </div>
   );
 }
 
 export default function RegisterPage() {
+  return <Suspense fallback={<div className="p-10 text-center" role="status">BizConnect…</div>}><RegistrationEntry /></Suspense>;
+}
+
+function RegistrationEntry(){
+ const params=useSearchParams();
+ const ko=useI18n().locale==="ko";
+ const role=params.get("role");
+ if(params.get("social")==="1"||params.get("method")==="email")return <RegisterForm/>;
+ return <div className="auth-surface min-h-[calc(100dvh-4rem)] grid place-items-center px-4 py-8">
+ <section className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-md text-slate-900">
+ <div className="account-banner"><span>{role==="SELLER"?(ko?"스타트업":"Startup"):role==="BUYER"?(ko?"투자자 · 바이어":"Investor · Buyer"):"BizConnect"}</span><h1>{ko?"간편하게 시작하세요":"Get started"}</h1></div>
+ <div className="p-6 sm:p-8">
+ <p className="mb-6 leading-6 text-sm text-slate-600">{ko?"소셜 계정으로 먼저 가입하세요. 회사 정보와 연락처는 매칭을 시작할 때 입력하면 됩니다.":"Sign up with a social account. Add company and contact details when you’re ready to match."}</p>
+ <SocialButtons role={role}/>
+ <Link href={"/register?method=email"+(role==="BUYER"||role==="SELLER"?"&role="+role:"")} className="block py-3 border border-slate-300 rounded-xl font-semibold text-center text-sm">{ko?"이메일로 가입하기":"Sign up with email"}</Link>
+ <p className="mt-6 text-sm text-center text-slate-600">{ko?"이미 계정이 있으신가요?":"Already a member?"} <Link href="/login" className="font-bold text-blue-700">{ko?"로그인":"Sign in"}</Link></p>
+ </div></section></div>
+}
+
+function RegisterForm() {
+  const params = useSearchParams();
   const { t, locale } = useI18n();
   const r = t.register;
   const privacy = PRIVACY_CONTENT[locale] ?? PRIVACY_CONTENT.ko;
 
   const userTypes = USER_TYPES[locale] ?? USER_TYPES.ko;
 
-  const [role, setRole] = useState("BUYER");
+  const [role, setRole] = useState(params.get("role") === "SELLER" ? "SELLER" : "BUYER");
   const [isRoleLocked, setIsRoleLocked] = useState(false);
 
   // 이메일
   const [email, setEmail] = useState("");
+  const social = params.get("social") === "1";
+  const [provider, setProvider] = useState("");
+  useEffect(() => {
+    if (!social) return;
+    void fetch("/api/social").then(r => r.json()).then(data => {
+      if (!data || data.purpose!=="member") { window.location.replace("/login?error=SocialExpired"); return; }
+      setPrivacyConsent(true);
+      setEmail(data.email);
+      setProvider(data.provider === "google" ? "Google" : "NAVER");
+    }).catch(() => window.location.replace("/login?error=SocialExpired"));
+  }, [social]);
   const [emailStatus, setEmailStatus] = useState<"idle" | "loading" | "available" | "duplicate" | "invalid">("idle");
 
   // 전화번호
@@ -252,11 +208,6 @@ export default function RegisterPage() {
   const [ceoNameKo, setCeoNameKo] = useState("");
   const [ceoNameEn, setCeoNameEn] = useState("");
   const [businessNumber, setBusinessNumber] = useState("");
-
-  // ─── KSGC 참가사 선택 ───
-  const [isKsgcParticipant, setIsKsgcParticipant] = useState(false);
-  const [ksgcCompany, setKsgcCompany] = useState("");
-  const [ksgcSearch, setKsgcSearch] = useState("");
 
   // ─── [추가] 원페이저 연동 비즈니스 필드 상태 ───
   const [industrySector, setIndustrySector] = useState("");
@@ -393,20 +344,20 @@ export default function RegisterPage() {
   const isPasswordMatch = password === confirmPassword && password !== "";
   const isPasswordValid = password.length >= 8;
   const fullPhone = `${countryCode}-${phoneLocal}`;
-  const bizNumRequired = role === "SELLER" && selectedCountry.hasBizNum && !isKsgcParticipant;
+  const bizNumRequired = role === "SELLER" && selectedCountry.hasBizNum;
 
-  const canSubmit =
-    isPasswordMatch &&
-    isPasswordValid &&
-    !isPending &&
-    emailStatus === "available" &&
-    phoneStatus === "valid" &&
-    privacyConsent &&
-    (!isKsgcParticipant || ksgcCompany.length > 0) &&
-    (!bizNumRequired || businessNumber.length >= 1);
+  const ko = locale === "ko";
+  const missing = [
+    emailStatus !== "available" && (ko ? "이메일 확인" : "Email availability"),
+    phoneStatus !== "valid" && (ko ? "전화번호" : "Phone number"),
+    !social && (!isPasswordMatch || !isPasswordValid) && (ko ? "비밀번호 및 확인" : "Password and confirmation"),
+    bizNumRequired && !businessNumber && (ko ? "사업자등록번호" : "Business registration number"),
+    !privacyConsent && (ko ? "개인정보 동의" : "Privacy consent"),
+  ].filter(Boolean);
+  const canSubmit = !isPending && missing.length === 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 text-slate-900 font-sans">
+    <div className="min-h-screen auth-surface flex items-center justify-center p-4 sm:p-6 text-slate-900 font-sans">
 
       {/* ─── 국가코드 선택 드롭다운 모달 ─── */}
       {showCountrySearch && (
@@ -423,14 +374,6 @@ export default function RegisterPage() {
               <p className="text-xs font-black text-slate-500 text-center mb-2">
                 {locale === "ko" ? "전화번호 국가코드 선택" : "Select Phone Country Code"}
               </p>
-              <div className="mb-3 p-2.5 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-800 flex items-start gap-2">
-                <span className="text-sm shrink-0">🏆</span>
-                <span>
-                  {locale === "ko"
-                    ? "KSGC 2026 참가사는 국가와 무관하게 가입 가능하며, 폼 상단에서 기업명을 직접 선택하실 수 있습니다."
-                    : "KSGC 2026 participants can register regardless of country by selecting their company name in the form."}
-                </span>
-              </div>
               <input
                 type="text"
                 placeholder={locale === "ko" ? "국가명 또는 코드 검색..." : "Search country or code..."}
@@ -542,6 +485,7 @@ export default function RegisterPage() {
           const formData = new FormData(e.currentTarget);
           formData.set("phone", fullPhone);
           formData.set("nameEn", nameEn);
+          formData.set("bizNumRequired",String(bizNumRequired));
           formData.set("privacyConsent", String(privacyConsent));
           formData.set("isMasterFlow", String(isMasterFlow));
           formData.set("jobTitleEn", jobTitleEn);
@@ -566,13 +510,6 @@ export default function RegisterPage() {
           }
           formData.set("ceoNameEn", ceoNameEn);
 
-          // ─── KSGC 참가사 선택 시: 회사명 + businessNumber 오버라이드 ───
-          if (role === "SELLER" && isKsgcParticipant && ksgcCompany) {
-            formData.set("companyName", ksgcCompany);
-            formData.set("companyNameEn", ksgcCompany);
-            formData.set("businessNumber", `KSGC-${ksgcCompany}`);
-          }
-
           if (isMasterFlow) {
             formData.set("companyNameEn", companyNameEn);
           }
@@ -581,170 +518,65 @@ export default function RegisterPage() {
             formData.set("businessNumber", businessNumber);
           }
 
+          if (social) formData.set("social","yes");
           const result = await registerUserAction(formData);
           if (result?.error) {
             setError(result.error); setIsPending(false);
           } else if (result?.success) {
-            alert(result.role === "BUYER" && result.approvalStatus === "PENDING" ? r.successBuyer : r.successGeneral);
+            alert(social?(result.approvalStatus==="PENDING"?(ko?"프로필이 제출되었습니다. 승인 후 매칭할 수 있습니다.":"Profile submitted for approval."):(ko?"프로필 등록 완료! 소셜 계정으로 로그인해 주세요.":"Profile ready. Sign in with your social account.")):result.role === "BUYER" && result.approvalStatus === "PENDING" ? r.successBuyer : r.successGeneral);
             window.location.href = "/login";
           }
         }}
-        className="bg-white p-4 sm:p-10 md:p-12 rounded-[30px] sm:rounded-[40px] shadow-2xl w-full max-w-2xl space-y-0 border border-slate-100"
+        className="registration bg-white p-4 sm:p-9 rounded-3xl shadow-sm w-full max-w-3xl border border-slate-200"
       >
         {/* ─── 헤더 ─── */}
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-black text-blue-600 tracking-tighter">{r.title}</h1>
-          <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-[0.2em]">{r.subtitle}</p>
+        <div className="account-banner -mx-4 -mt-4 sm:-mx-9 sm:-mt-9 rounded-t-3xl mb-5">
+          <span>BizConnect</span>
+          <h1>{social?(ko?"매칭 프로필 작성":"Matching profile"):t.common.register}</h1>
         </div>
 
-        {error && (
-          <div className="bg-rose-50 text-rose-600 p-4 rounded-2xl text-sm font-bold border border-rose-100 flex items-center gap-2 mb-5">
-            <span>⚠️</span> {error}
-          </div>
-        )}
 
+
+        <div className="form-index">{(ko?["계정 정보","회사 정보","담당자","비즈니스"]:["Account","Company","Contact","Business"]).map((title,i)=><a key={title} href={"#part-"+(i+1)}>{title}</a>)}</div>
+        {social && <p className="bg-blue-50 rounded-xl p-4 text-sm mb-4">
+          {provider} · {locale === "ko" ? "계정 가입 완료 · 프로필 제출 후 참여 유형에 따라 승인이 필요할 수 있습니다." : "Account created. Matching may require approval after profile submission."}
+        </p>}
         <div className="flex justify-end mb-4">
           <p className="text-[10px] font-bold text-slate-400">
-            <span className="text-rose-500">*</span> {r.requiredNote}
+            {r.requiredNote}
           </p>
         </div>
 
         {/* ══════════════════════════════════════════
             SECTION 1 — 계정 & 인증 정보
         ══════════════════════════════════════════ */}
-        <div className="bg-slate-50 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 mb-4 sm:mb-5">
+        <div id="part-1" className="form-section p-4 sm:p-6 mb-4 sm:mb-5">
           <SectionHeader
-            icon="🔐"
+            icon="1"
             title={locale === "ko" ? "계정 정보" : "Account Info"}
-            subtitle={locale === "ko" ? "로그인에 사용되는 이메일과 비밀번호" : "Email and password for login"}
+            subtitle={social ? (ko ? "소셜 로그인 이메일과 연락처" : "Social sign-in email and phone") : locale === "ko" ? "로그인에 사용되는 이메일과 비밀번호" : "Email and password for login"}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
 
             {/* 계정 유형 */}
             <div className="col-span-1 sm:col-span-2">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
-                {r.roleLabel} <span className="text-rose-500">*</span>
-              </label>
-              <select
-                name="role" value={role}
-                onChange={(e) => setRole(e.target.value)}
-                disabled={isRoleLocked}
-                className={`w-full px-4 py-3 sm:p-4 rounded-2xl border font-bold outline-none transition-all text-sm sm:text-base ${isRoleLocked ? 'bg-white text-slate-500 cursor-not-allowed border-slate-200' : 'bg-white border-slate-200 focus:border-blue-500'}`}
-              >
-                <option value="BUYER">{r.roleBuyer}</option>
-                <option value="SELLER">{r.roleSeller}</option>
-              </select>
+              <fieldset disabled={isRoleLocked}>
+                <legend className="mb-2 text-sm font-bold">{r.roleLabel} <span className="text-rose-500">*</span></legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {["BUYER", "SELLER"].map(value => (
+                    <label key={value} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 bg-white has-checked:border-blue-600 has-checked:bg-blue-50 cursor-pointer">
+                      <input type="radio" name="role" value={value} checked={role === value}
+                        onChange={() => {
+                          setRole(value);
+                          setError("");
+                        }} />
+                      {value === "BUYER" ? r.roleBuyer : r.roleSeller}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {isRoleLocked && <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">{r.roleLocked}</p>}
             </div>
-
-            {/* ─── KSGC 2026 참가사 선택 섹션 (스타트업 선택 시 상단에 바로 노출) ─── */}
-            {role === "SELLER" && (
-              <div className="col-span-1 sm:col-span-2 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-orange-50/70 border-2 border-amber-300/80 shadow-sm space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start sm:items-center gap-2.5">
-                    <span className="text-2xl shrink-0">🏆</span>
-                    <div>
-                      <p className="text-sm font-black text-amber-900">
-                        {locale === "ko" ? "KSGC 2026 참가기업이신가요?" : "Are you a KSGC 2026 Participant Company?"}
-                      </p>
-                      <p className="text-xs text-amber-700/80 mt-0.5">
-                        {locale === "ko"
-                          ? "참가기업은 회사명을 선택하시면 사업자등록번호 입력 없이 간편하게 가입됩니다."
-                          : "Select your company name to register without needing a business registration number."}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsKsgcParticipant(true);
-                      }}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all ${
-                        isKsgcParticipant
-                          ? "bg-amber-500 text-white shadow-md shadow-amber-300/50 scale-[1.02]"
-                          : "bg-white text-amber-800 border border-amber-300 hover:bg-amber-100"
-                      }`}
-                    >
-                      {locale === "ko" ? "예 (참가사 선택)" : "Yes (Select Company)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsKsgcParticipant(false);
-                        setKsgcCompany("");
-                        setKsgcSearch("");
-                        setBusinessNumber("");
-                      }}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                        !isKsgcParticipant
-                          ? "bg-slate-700 text-white"
-                          : "bg-white text-slate-500 border border-slate-200 hover:bg-slate-100"
-                      }`}
-                    >
-                      {locale === "ko" ? "아니오 (일반)" : "No (General)"}
-                    </button>
-                  </div>
-                </div>
-
-                {isKsgcParticipant && (
-                  <div className="pt-3 border-t border-amber-200 space-y-2">
-                    <label className="text-xs font-black text-amber-800 block">
-                      {locale === "ko" ? "🏢 참가기업 선택 (44개사 목록)" : "🏢 Select KSGC Company (44 Companies)"}
-                      <span className="text-rose-500 ml-1">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder={locale === "ko" ? "회사명 검색 (영문/한글)..." : "Search company name..."}
-                      value={ksgcSearch}
-                      onChange={(e) => setKsgcSearch(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-amber-300 bg-white text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
-                    />
-                    <div className="max-h-48 overflow-y-auto rounded-xl border border-amber-200 bg-white shadow-inner divide-y divide-amber-50">
-                      {KSGC_COMPANIES
-                        .filter(c => c.toLowerCase().includes(ksgcSearch.toLowerCase()))
-                        .map(company => (
-                          <button
-                            key={company}
-                            type="button"
-                            onClick={() => {
-                              setKsgcCompany(company);
-                              setCompanyName(company);
-                              setCompanyNameEn(company);
-                              setBusinessNumber(`KSGC-${company}`);
-                              setKsgcSearch("");
-                            }}
-                            className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition-colors flex items-center justify-between ${
-                              ksgcCompany === company
-                                ? "bg-amber-100 font-black text-amber-900"
-                                : "hover:bg-amber-50 text-slate-700"
-                            }`}
-                          >
-                            <span>{company}</span>
-                            {ksgcCompany === company && <span className="text-amber-600 font-black">✓ 선택됨</span>}
-                          </button>
-                        ))
-                      }
-                      {KSGC_COMPANIES.filter(c => c.toLowerCase().includes(ksgcSearch.toLowerCase())).length === 0 && (
-                        <p className="px-4 py-3 text-xs text-slate-400">
-                          {locale === "ko" ? "검색 결과가 없습니다." : "No matching company found."}
-                        </p>
-                      )}
-                    </div>
-                    {ksgcCompany ? (
-                      <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 rounded-xl text-xs font-black text-emerald-800">
-                        <span>✅</span>
-                        <span>{locale === "ko" ? `선택된 참가사: ${ksgcCompany}` : `Selected Company: ${ksgcCompany}`}</span>
-                      </div>
-                    ) : (
-                      <p className="text-[11px] text-amber-700 font-bold ml-1">
-                        {locale === "ko" ? "👆 위 목록에서 참가사를 클릭하여 선택해주세요." : "👆 Please click to select your company from the list above."}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
 
             {/* 이메일 */}
             <div className="col-span-1">
@@ -752,7 +584,7 @@ export default function RegisterPage() {
                 {r.emailLabel} <span className="text-rose-500">*</span>
               </label>
               <input
-                name="email" type="email" required value={email}
+                name="email" type="email" readOnly={social} required value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="example@email.com"
                 className={`w-full px-4 py-3 sm:p-4 bg-white rounded-2xl border focus:bg-white transition-colors focus:outline-none text-sm sm:text-base ${
@@ -802,7 +634,7 @@ export default function RegisterPage() {
               {phoneStatus === "valid"   && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">✓ {isKorean ? "유효한 전화번호입니다" : "Valid phone number"}</p>}
             </div>
 
-            {/* 비밀번호 */}
+            {!social && <>
             <div className="col-span-1">
               <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
                 {r.passwordLabel} <span className="text-rose-500">*</span>
@@ -836,15 +668,16 @@ export default function RegisterPage() {
               {confirmPassword.length > 0 && isPasswordMatch  && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMatch}</p>}
               {confirmPassword.length > 0 && !isPasswordMatch && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMismatch}</p>}
             </div>
+            </>}
           </div>
         </div>
 
         {/* ══════════════════════════════════════════
             SECTION 2 — 회사 정보
         ══════════════════════════════════════════ */}
-        <div className="bg-blue-50/60 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 mb-4 sm:mb-5 border border-blue-100/80">
+        <div id="part-2" className="form-section p-4 sm:p-6 mb-4 sm:mb-5">
           <SectionHeader
-            icon="🏢"
+            icon="2"
             title={locale === "ko" ? "회사 정보" : "Company Info"}
             subtitle={locale === "ko" ? "소속 회사 정보를 입력해주세요" : "Enter your company details"}
           />
@@ -1092,30 +925,7 @@ export default function RegisterPage() {
               </>
             )}
 
-            {/* 사업자등록번호 / KSGC 참가사 안내 */}
             <div className="col-span-1 sm:col-span-2">
-              {isKsgcParticipant && ksgcCompany ? (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-xl">🏆</span>
-                    <div>
-                      <p className="text-xs sm:text-sm font-black">
-                        {locale === "ko" ? "KSGC 2026 공식 참가기업 확인됨" : "KSGC 2026 Participant Verified"}
-                      </p>
-                      <p className="text-[11px] text-amber-700">
-                        {locale === "ko"
-                          ? `[${ksgcCompany}] 참가기업은 사업자등록번호 입력이 면제됩니다.`
-                          : `[${ksgcCompany}] is exempted from business registration number.`}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg text-xs font-black shrink-0">
-                    {locale === "ko" ? "✓ 면제됨" : "✓ Exempted"}
-                  </span>
-                  <input type="hidden" name="businessNumber" value={businessNumber} />
-                </div>
-              ) : (
-                /* ── 기존 사업자등록번호 입력 필드 ── */
                 <div>
                   <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
                     {selectedCountry.hasBizNum ? (selectedCountry.bizLabel || r.bizNumberLabel) : r.bizNumberLabel}
@@ -1151,7 +961,6 @@ export default function RegisterPage() {
                     <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">{r.bizNumberHint}</p>
                   )}
                 </div>
-              )}
             </div>
 
             {/* 마스터 전용 필드 안내 */}
@@ -1173,9 +982,9 @@ export default function RegisterPage() {
         {/* ══════════════════════════════════════════
             SECTION 3 — 개인 정보
         ══════════════════════════════════════════ */}
-        <div className="bg-slate-50 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 mb-4 sm:mb-5">
+        <div id="part-3" className="form-section p-4 sm:p-6 mb-4 sm:mb-5">
           <SectionHeader
-            icon="👤"
+            icon="3"
             title={locale === "ko" ? "개인 정보" : "Personal Info"}
             subtitle={locale === "ko" ? "담당자 본인 정보를 입력해주세요" : "Enter your personal details"}
           />
@@ -1316,9 +1125,9 @@ export default function RegisterPage() {
         {/* ══════════════════════════════════════════
             SECTION 4 — 비즈니스 및 추가 정보 (원페이저 연동)
         ══════════════════════════════════════════ */}
-        <div className="bg-slate-50 rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 mb-4 sm:mb-5">
+        <div id="part-4" className="form-section p-4 sm:p-6 mb-4 sm:mb-5">
           <SectionHeader
-            icon="✨"
+            icon="4"
             title={locale === "ko" ? "비즈니스 및 추가 정보" : "Business & Additional Info"}
             subtitle={
               role === "SELLER"
@@ -1521,24 +1330,15 @@ export default function RegisterPage() {
         </div>
 
         {/* ─── 개인정보 동의 ─── */}
-        <div className="pt-2 sm:pt-4 pb-2 px-1">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <div
-              onClick={() => setPrivacyConsent(!privacyConsent)}
-              className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
-                privacyConsent ? 'bg-blue-600 border-blue-600' : 'border-slate-300 group-hover:border-blue-400'
-              }`}
-            >
-              {privacyConsent && (
-                <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              )}
-            </div>
+        {social ? <p className="text-sm text-slate-600">{ko?"프로필은 매칭과 미팅 제안에 사용됩니다. ":"Your profile is used for matching and meeting requests. "}<Link href="/privacy" target="_blank" className="underline">{ko?"개인정보 처리방침":"Privacy policy"}</Link></p> : <div className="pt-2 sm:pt-4 pb-2 px-1">
+          <div className="flex items-start gap-3">
+            <input id="privacyConsent" type="checkbox" required checked={privacyConsent}
+              onChange={e=>setPrivacyConsent(e.target.checked)}
+              className="mt-0.5 w-5 h-5 shrink-0 accent-blue-600 cursor-pointer" />
             <div>
-              <p className="text-sm font-black text-slate-700">
+              <label htmlFor="privacyConsent" className="text-sm font-black text-slate-700 cursor-pointer">
                 {r.privacyConsentLabel} <span className="text-rose-500">*</span>
-              </p>
+              </label>
               <p className="text-[10px] text-slate-400 mt-0.5">
                 {r.privacyConsentDesc}{" "}
                 <button
@@ -1550,16 +1350,22 @@ export default function RegisterPage() {
                 </button>
               </p>
             </div>
-          </label>
-        </div>
+          </div>
+        </div>}
 
+        {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-700">{error}</p>}
+        {missing.length > 0 && (
+          <p className="mt-4 text-sm text-slate-600">
+            <strong>{ko ? "확인이 필요한 항목" : "Please check"}</strong> · {missing.join(", ")}
+          </p>
+        )}
         {/* ─── 제출 버튼 ─── */}
         <input type="hidden" name="locale" value={locale} />
         <button
           type="submit" disabled={!canSubmit}
-          className={`w-full py-4 sm:py-5 rounded-[24px] sm:rounded-[30px] font-black text-lg sm:text-xl shadow-2xl transition-all mt-4 ${canSubmit ? 'bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.98]' : 'bg-slate-100 text-slate-300 cursor-not-allowed'}`}
+          className={`w-full py-4 sm:py-5 rounded-xl font-bold text-lg transition-all mt-4 ${canSubmit ? 'bg-blue-600 text-white hover:bg-blue-700 active:scale-[0.98]' : 'bg-slate-100 text-slate-500 cursor-not-allowed'}`}
         >
-          {isPending ? t.common.loading : r.submitButton}
+          {isPending ? t.common.loading : social?(ko?"프로필 제출":"Submit profile"):r.submitButton}
         </button>
       </form>
     </div>

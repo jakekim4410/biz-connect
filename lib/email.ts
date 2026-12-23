@@ -7,7 +7,10 @@ import JoinRejectedEmail from "@/emails/JoinRejectedEmail";
 import DirectRequestEmail from "@/emails/DirectRequestEmail";
 import ForgotPasswordEmail from "@/emails/ForgotPasswordEmail";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+let client: Resend | undefined;
+function mailer() {
+  return client ??= new Resend(process.env.RESEND_API_KEY);
+}
 
 const FROM_EMAIL = "BizConnect <info@labelk.co.kr>";
 
@@ -15,7 +18,7 @@ const FROM_EMAIL = "BizConnect <info@labelk.co.kr>";
 export async function sendForgotPasswordEmail(email: string, name: string, resetLink: string, locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: email,
       subject: isEn ? "[BizConnect] Password Reset Request" : "[BizConnect] 비밀번호 재설정 안내",
@@ -48,7 +51,7 @@ export async function sendMeetingConfirmationEmails(params: SendMeetingEmailPara
     const sellerIsEn = params.sellerLocale === "en";
 
     await Promise.all([
-      resend.emails.send({
+      mailer().emails.send({
         from: FROM_EMAIL,
         to: params.buyerEmail, 
         subject: buyerIsEn
@@ -65,7 +68,7 @@ export async function sendMeetingConfirmationEmails(params: SendMeetingEmailPara
           locale: params.buyerLocale || "ko",
         }),
       }),
-      resend.emails.send({
+      mailer().emails.send({
         from: FROM_EMAIL,
         to: params.sellerEmail, 
         subject: sellerIsEn
@@ -94,7 +97,7 @@ export async function sendMeetingConfirmationEmails(params: SendMeetingEmailPara
 export async function sendRegistrationReceivedEmail(email: string, name: string, role: "BUYER" | "SELLER", locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: email,
       subject: isEn ? "[BizConnect] Registration Received" : "[BizConnect] 회원가입 신청이 접수되었습니다.",
@@ -111,7 +114,7 @@ export async function sendRegistrationReceivedEmail(email: string, name: string,
 export async function sendApprovalCompletedEmail(email: string, name: string, locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: email,
       subject: isEn ? "[BizConnect] Account Approved" : "[BizConnect] 서비스 이용 승인 안내",
@@ -128,7 +131,7 @@ export async function sendApprovalCompletedEmail(email: string, name: string, lo
 export async function sendJoinRequestEmail(masterEmail: string, masterName: string, memberName: string, memberEmail: string, locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: masterEmail,
       subject: isEn ? "[BizConnect] New Team Member Join Request" : "[BizConnect] 새로운 팀원 가입 승인 요청",
@@ -145,7 +148,7 @@ export async function sendJoinRequestEmail(masterEmail: string, masterName: stri
 export async function sendJoinRejectedEmail(memberEmail: string, memberName: string, masterName: string, organizationName: string, rejectionReason?: string, locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: memberEmail,
       subject: isEn ? "[BizConnect] Team Join Request Update" : "[BizConnect] 팀 가입 신청 결과 안내",
@@ -162,7 +165,7 @@ export async function sendJoinRejectedEmail(memberEmail: string, memberName: str
 export async function sendDirectRequestEmail(buyerEmail: string, buyerName: string, sellerName: string, proposalSnippet: string, locale: string = "ko") {
   try {
     const isEn = locale === "en";
-    await resend.emails.send({
+    await mailer().emails.send({
       from: FROM_EMAIL,
       to: buyerEmail,
       subject: isEn ? "[BizConnect] New Direct Meeting Proposal" : "[BizConnect] 새로운 다이렉트 미팅 제안 도착",
