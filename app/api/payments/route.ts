@@ -1,3 +1,4 @@
+import { isAppOrigin } from "@/lib/appOrigin";
 import {practiceRole} from "@/lib/practice";
 import { db } from "@/lib/db";
 import { currentId } from "@/lib/currentId";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   if(await practiceRole())return new Response(null,{status:403});
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-    req.headers.get("origin") !== new URL(process.env.NEXTAUTH_URL || req.url).origin
+    !isAppOrigin(req)
   )
     return error(403);
   const id = await currentId();

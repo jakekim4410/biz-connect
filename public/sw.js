@@ -11,6 +11,8 @@ self.addEventListener("push", (event) => {
         await self.registration.showNotification("BizConnect", {
           body,
           tag,
+          // Alert again when an urgent update replaces an unread notification.
+          renotify: /^(message|instant|invitation|test)-/.test(tag || ""),
           icon: "/connect-192.png",
           data: { url },
         });

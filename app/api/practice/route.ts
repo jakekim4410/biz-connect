@@ -1,3 +1,4 @@
+import { isAppOrigin } from "@/lib/appOrigin";
 import { cookies } from "next/headers";
 import {
   actors,
@@ -93,8 +94,7 @@ const fail = (status: number) => Response.json({ error: status }, { status });
 export async function POST(req: Request) {
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
-    req.headers.get("origin") !==
-      new URL(process.env.NEXTAUTH_URL || req.url).origin
+    !isAppOrigin(req)
   )
     return fail(403);
   const { action, role, path } = (await req.json().catch(() => null)) ?? {};
