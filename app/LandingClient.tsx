@@ -170,12 +170,48 @@ export default function LandingClient({
             unoptimized
           />
           <svg viewBox="0 0 600 400" className={styles.light}>
-            {[0, 1, 2, 3].map((i) => (
+            <defs>
+              <radialGradient id="junctionGlow">
+                <stop stopColor="white" />
+                <stop offset=".13" stopColor="#94faff" stopOpacity=".85" />
+                <stop offset=".46" stopColor="#23caff" stopOpacity=".29" />
+                <stop offset="1" stopColor="#145dff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {[
+              styles.stream,
+              styles.spark,
+              styles.returnFlow,
+              styles.outer,
+              styles.innerArc,
+            ].map((className) => (
               <path
-                key={i}
+                key={className}
+                className={className}
                 pathLength="1000"
                 d="M300 200 C351 157 397 120 448 120 C508 120 552 155 552 200 C552 245 508 280 448 280 C392 280 351 243 300 200 C249 157 208 120 146 120 C90 120 47 155 47 200 C47 245 90 280 146 280 C208 280 249 243 300 200Z"
               />
+            ))}
+            <g className={styles.junction} fill="url(#junctionGlow)">
+              <circle cx="300" cy="200" r="52" />
+              <ellipse cx="300" cy="200" rx="99" ry="4" />
+            </g>
+            {[
+              [137, 126],
+              [511, 249],
+              [84, 263],
+              [438, 124],
+              [197, 269],
+              [547, 185],
+            ].map(([cx, cy], i) => (
+              <g
+                key={cx}
+                className={styles.glint}
+                style={{ animationDelay: -i * 1.47 + "s" }}
+              >
+                <circle cx={cx} cy={cy} r="14" fill="url(#junctionGlow)" />
+                <circle cx={cx} cy={cy} r="1.8" fill="white" />
+              </g>
             ))}
           </svg>
         </div>

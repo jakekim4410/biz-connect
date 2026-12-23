@@ -333,33 +333,111 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  fill: none;
-  stroke: #ecffff;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 3px #63eeff) drop-shadow(0 0 7px #348bff);
+  mix-blend-mode: screen;
 }
 .light path {
-  stroke-width: 1.6;
-  stroke-dasharray: 54 946;
-  opacity: 0.55;
+  fill: none;
+  stroke: #e5ffff;
+  stroke-linecap: round;
+  transform-origin: 300px 200px;
   animation: trace 7s linear infinite;
 }
-.light path:nth-child(even) {
-  stroke-width: 4;
-  stroke-dasharray: 3 997;
-  opacity: 1;
+.stream {
+  stroke-width: 2;
+  stroke-dasharray: 1 5 4 4 9 3 23 951;
+  opacity: 0.85;
 }
-.light path:nth-child(2) {
-  animation-delay: -0.357s;
+.light .spark {
+  stroke-width: 5;
+  stroke-dasharray: 2 998;
+  animation-delay: -0.329s;
 }
-.light path:nth-child(3) {
-  animation-delay: -3.5s;
+.light .returnFlow {
+  transform: scale(0.98, 0.91);
+  stroke-width: 1.4;
+  stroke-dasharray: 32 3 9 6 2 948;
+  animation: trace 4.8s -1s linear infinite reverse;
 }
-.light path:nth-child(4) {
-  animation-delay: -3.857s;
+.light .outer {
+  transform: scale(1.098, 1.52);
+  stroke: #68bcff;
+  stroke-width: 0.55;
+  stroke-dasharray: 82 417 57 444;
+  animation: trace 13s -2s linear infinite;
+  opacity: 0.66;
+}
+.light .innerArc {
+  transform: scale(1.067, 1.4);
+  stroke: #8afffc;
+  stroke-width: 1.8;
+  stroke-dasharray: 1 29 1 469;
+  animation: trace 9s -4s linear infinite reverse;
+}
+.glint,
+.junction {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glimmer 6.8s ease-in-out infinite;
+}
+.junction {
+  animation: converge 3.5s ease-in-out infinite;
+}
+.orbit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 25% 33% at 29% 48%, #1463ff55, transparent),
+    radial-gradient(ellipse 25% 33% at 71% 52%, #02dfff44, transparent);
+  mix-blend-mode: screen;
+  animation: tide 6s ease-in-out infinite alternate;
+}
+@keyframes tide {
+  from {
+    opacity: 0.25;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+@keyframes glimmer {
+  0%,
+  19%,
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+@keyframes converge {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  24%,
+  87% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
 }
 @keyframes trace {
-  to {
+  25% {
+    stroke-dashoffset: -224;
+  }
+  50% {
+    stroke-dashoffset: -500;
+  }
+  75% {
+    stroke-dashoffset: -724;
+  }
+  100% {
     stroke-dashoffset: -1000;
   }
 }
@@ -368,7 +446,8 @@
 }
 .window:hover .track,
 .home[data-paused="true"] .track,
-.home[data-paused="true"] .light path {
+.home[data-paused="true"] .light *,
+.home[data-paused="true"] .orbit::after {
   animation-play-state: paused;
 }
 .references span {
@@ -600,6 +679,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .motion,
+  .orbit::after,
   .light,
   .track ul[aria-hidden="true"] {
     display: none;
