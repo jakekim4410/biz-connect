@@ -37,6 +37,7 @@ export async function request<T>(meetingId: number, action: string, data: object
 
 type Signal = { peer?: string; sdp?: string; ended?: boolean };
 type Entry = { key: string; iceServers: RTCIceServer[]; ended?: boolean };
+export type JoinMode = "video" | "audio" | "listen";
 export type Stage = "ready" | "starting" | "waiting" | "connecting" | "live" | "failed" | "denied";
 
 // Send one complete SDP per side, including gathered ICE candidates.
@@ -58,7 +59,7 @@ async function describe(pc: RTCPeerConnection, mentor: boolean) {
 
 export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoElement,
   remote: HTMLVideoElement, stage: (stage: Stage) => void, ended: () => void, devices: Devices,
-  shared: (enabled: boolean) => void) {
+  shared: (enabled: boolean) => void, mode: JoinMode, media: (audio:boolean,video:boolean)=>void) {
   let stream: MediaStream | undefined;
   let screen: MediaStreamTrack | undefined;
   let picking = false;
@@ -69,12 +70,12 @@ export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoEl
     shared(false);
   }
   async function toggleScreen() {
-    const sender = pc?.getSenders().find(s => s.track?.kind === "video");
+    const sender = pc?.getTransceivers().find(t => t.receiver.track.kind === "video")?.sender;
     const camera = stream?.getVideoTracks()[0];
-    if (stopped || !sender || !camera || picking) return;
+    if (stopped || !sender || picking) return;
     if (screen) {
       releaseScreen();
-      await sender.replaceTrack(camera);
+      await sender.replaceTrack(camera??null);
       return;
     }
     picking = true;
@@ -134,7 +135,12 @@ export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoEl
       const connection = new RTCPeerConnection({ iceServers });
       pc = connection;
       deadline = setTimeout(fail, 45000);
-      connection.ontrack = event => { remote.srcObject = event.streams[0]; };
+      const incoming=new MediaStream();
+      connection.ontrack = event => {
+        if(stopped||pc!==connection)return;
+        incoming.addTrack(event.track);
+        remote.srcObject = incoming;
+      };
       connection.onconnectionstatechange = () => {
         if (stopped || pc !== connection) return;
         if (connection.connectionState === "connected") {
@@ -147,8 +153,14 @@ export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoEl
           deadline = setTimeout(fail, 15000);
         }
       };
-      for (const track of stream.getTracks()) connection.addTrack(track, stream);
       if (!mentor) await connection.setRemoteDescription({ type: "offer", sdp: state.sdp });
+      // Keep both media channels negotiated even when neither device is present.
+      for(const kind of ["audio","video"] as const){
+        const t=connection.getTransceivers().find(t=>t.receiver.track.kind===kind) ?? connection.addTransceiver(kind,{direction:"sendrecv"});
+        t.direction="sendrecv";
+        const track=stream.getTracks().find(t=>t.kind===kind);
+        if(track)await t.sender.replaceTrack(track);
+      }
       const sdp = await describe(connection, mentor);
       if (stopped) return;
       await request(meetingId, "signal", { key, peer, sdp });
@@ -158,22 +170,38 @@ export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoEl
     if (!stopped) timer = setTimeout(() => poll(iceServers).catch(fail), pc?.connectionState === "connected" ? 4000 : 1100);
   }
 
+  async function acquire(kind:"audio"|"video", preferred=false){
+    const input=await navigator.mediaDevices.getUserMedia(kind==="video"?{video:true}:{audio: preferred && devices.mic ? {deviceId:{exact:devices.mic}}:true});
+    const track=input.getTracks()[0];
+    if(stopped){track?.stop();return}
+    if(!track || !stream)return;
+    stream.addTrack(track);
+    try{
+      const sender=pc?.getTransceivers().find(t=>t.receiver.track.kind===kind)?.sender;
+      if(sender && !(screen && kind==="video")) await sender.replaceTrack(track);
+    }catch(e){stream.removeTrack(track);track.stop();throw e}
+  }
+  function report(){
+    if(stream&&!stopped)media(stream.getAudioTracks().some(t=>t.enabled&&t.readyState==="live"),stream.getVideoTracks().some(t=>t.enabled&&t.readyState==="live"));
+  }
+  async function toggle(kind:"audio"|"video"){
+    if(!stream || stopped)return;
+    const track=stream.getTracks().find(t=>t.kind===kind&&t.readyState==="live");
+    if(track)track.enabled=!track.enabled;
+    else await acquire(kind);
+    report();
+  }
   async function join() {
     stage("starting");
-    try {
-      if (typeof remote.setSinkId === "function" && remote.sinkId !== devices.speaker) {
-        await remote.setSinkId(devices.speaker);
-      }
-      if (stopped) return;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: true, audio: devices.mic ? { deviceId: { exact: devices.mic } } : true,
-      });
-    } catch {
-      if (!stopped) { stop(); stage("denied"); }
-      return;
+    stream=new MediaStream();
+    if (typeof remote.setSinkId === "function" && remote.sinkId !== devices.speaker) {
+      await remote.setSinkId(devices.speaker).catch(()=>{});
     }
-    if (stopped) { stream.getTracks().forEach(track => track.stop()); return; }
-    local.srcObject = stream;
+    if(stopped)return;
+    await Promise.allSettled([mode!=="listen"&&acquire("audio",true),mode==="video"&&acquire("video")]);
+    if(stopped)return;
+    local.srcObject=stream;
+    report();
     const entry = await request<Entry>(meetingId, "join");
     if (stopped) {
       if (entry.key) void request(meetingId, "leave", { key: entry.key }).catch(() => {});
@@ -185,5 +213,5 @@ export function startCall(meetingId: number, mentor: boolean, local: HTMLVideoEl
     await poll(entry.iceServers);
   }
   void join().catch(fail);
-  return { stop, toggleScreen };
+  return { stop, toggleScreen, toggle };
 }

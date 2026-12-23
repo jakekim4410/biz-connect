@@ -62,7 +62,7 @@ let browser;
             role,
             companyName: [
               "투자사",
-              "테스트 스타트업",
+              "테스트 스타트업" + trial,
               "운영팀",
               "통역",
               "참여사",
@@ -81,7 +81,25 @@ let browser;
   );
   const [buyer, seller] = people;
   await db.onePager.create({
-    data: { userId: seller.id, companyNameKr: seller.companyName },
+    data: {
+      userId: seller.id,
+      companyNameEn: "Lumen Works",
+      companyNameKr: "루멘워크스",
+      ceoName: "김서준",
+      investmentStage: "Pre-Seed",
+      yearFounded: "2025",
+      industrySector: "산업 자동화",
+      productType: "제조 현장 품질 분석 플랫폼",
+      solutionSummary:
+        "생산 라인에서 불량 원인을 추적하고 작업자가 조치할 항목을 안내합니다.",
+      problem: "공장마다 검사 기록 양식이 달라 원인 분석에 시간이 걸립니다.",
+      solution:
+        "검사 데이터를 표준화하고 설비별 품질 변화를 한 화면에 보여 줍니다.",
+      bizModel: "제조사 대상 구독형 소프트웨어",
+      traction: "국내 부품 제조사와 현장 실증 진행",
+      contactEmail: "contact@example.com",
+      pitchDeckUrl: "https://example.com/deck.pdf",
+    },
   });
   const make = (from, to, status = "CONFIRMED") =>
     db.meeting.create({
@@ -112,6 +130,7 @@ let browser;
       "--autoplay-policy=no-user-gesture-required",
     ],
   });
+  const pageErrors = [];
   const pages = await Promise.all(
     people.map(async (person, i) => {
       const p = await browser.newPage({
@@ -123,7 +142,10 @@ let browser;
         p.on("console", (e) => {
           if (e.type() === "error") console.log(e.text().slice(0, 150));
         });
-      p.on("pageerror", (err) => console.log("page error", err.message));
+      p.on("pageerror", (err) => {
+        pageErrors.push(err.message);
+        console.log("page error", err.message);
+      });
       p.on("dialog", (d) => {
         if (i === 0) console.log(d.message());
         d.accept();
@@ -146,11 +168,52 @@ let browser;
   await a.getByRole("searchbox", { name: "회원 검색" }).fill(seller.email);
   await a.getByText(seller.email, { exact: false }).first().waitFor();
   await a.screenshot({ path: "scratch/directory.png" });
+  const brief = async (label) => {
+    await a
+      .locator("article:visible")
+      .filter({ hasText: seller.email })
+      .getByText("기업 소개", { exact: true })
+      .click();
+    const dialog = a.getByRole("dialog", { name: "루멘워크스" });
+    await dialog.waitFor();
+    assert(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    await dialog.screenshot({ path: "scratch/brief-" + label + ".png" });
+    await a.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  };
+  await brief("desktop");
   await a.setViewportSize({ width: 375, height: 850 });
   assert(
     await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
   await a.screenshot({ path: "scratch/directory-mobile.png" });
+  await brief("mobile");
+  await s.goto("/seller/one-pager");
+  await s.getByRole("heading", { name: "기업 소개 원페이저 관리" }).waitFor();
+  assert(
+    await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await s.screenshot({ path: "scratch/brief-edit.png" });
+  await s.goto("/seller");
+  await b.goto("/buyer?tab=directory");
+  await b
+    .getByPlaceholder("회사명, 제품, 산업 키워드 검색...")
+    .filter({ visible: true })
+    .fill(seller.companyName);
+  await b
+    .locator("h4:visible")
+    .filter({ hasText: seller.companyName })
+    .first()
+    .click();
+  await b.getByRole("dialog", { name: "루멘워크스" }).waitFor();
+  await b.getByText("다이렉트 미팅 제안", { exact: true }).last().click();
+  await b
+    .getByRole("dialog", { name: "루멘워크스" })
+    .waitFor({ state: "hidden" });
+  await b.goto("/buyer");
+  console.log(
+    "PASS mobile editor, buyer profile and admin desktop/mobile one-pager",
+  );
   await b.request.post(baseURL + "/api/notifications", {
     data: { sync: true },
   });
@@ -160,8 +223,11 @@ let browser;
   assert.equal((await (await quick(s, "create")).json()).id, instant);
   assert.equal((await quick(x, "entry", instant)).status(), 403);
   await s.getByPlaceholder("이름 또는 회사 검색").fill(buyer.name);
-  await s.getByText(buyer.name + " · " + buyer.companyName, { exact: true })
-    .locator("..").getByRole("button", { name: "바로 초대" }).click();
+  await s
+    .getByText(buyer.name + " · " + buyer.companyName, { exact: true })
+    .locator("..")
+    .getByRole("button", { name: "바로 초대" })
+    .click();
   await s.getByText("초대 취소", { exact: true }).waitFor();
   await s.screenshot({ path: "scratch/instant.png" });
   assert.equal((await quick(b, "end", instant)).status(), 403);
@@ -173,8 +239,28 @@ let browser;
   const invitation = b.locator('a[href="/instant/' + instant + '"]').first();
   await invitation.waitFor({ timeout: 18000 });
   await invitation.click();
+  await s.evaluate(() => {
+    const gum = navigator.mediaDevices.getUserMedia.bind(
+      navigator.mediaDevices,
+    );
+    navigator.mediaDevices.getUserMedia = (opts) =>
+      opts.video
+        ? Promise.reject(new DOMException("Camera missing", "NotFoundError"))
+        : gum(opts);
+  });
+  await b.evaluate(() => {
+    window.attempts = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      window.attempts++;
+      throw new DOMException("Denied", "NotAllowedError");
+    };
+  });
   await Promise.all(
-    [s, b].map((p) => p.getByText("화상 미팅 입장", { exact: true }).click()),
+    [s, b].map((p) =>
+      p
+        .getByText(p === b ? "듣기만 하기" : "화상 미팅 입장", { exact: true })
+        .click(),
+    ),
   );
   await Promise.all(
     [s, b].map((p) =>
@@ -183,6 +269,29 @@ let browser;
         .waitFor({ timeout: 30000 }),
     ),
   );
+  await s.getByText(/카메라를 사용할 수 없어 음성/).waitFor();
+  await b.waitForFunction(() =>
+    [...document.querySelectorAll("audio")].some(
+      (el) => el.srcObject?.getAudioTracks().length,
+    ),
+  );
+  assert.equal(await b.evaluate(() => window.attempts), 0);
+  await s.getByText("화면 공유", { exact: true }).click();
+  await b.waitForFunction(
+    () => document.querySelector("video[controls]")?.videoWidth > 0,
+  );
+  await s.getByText("공유 중지", { exact: true }).click();
+  await b.locator("video[controls]").waitFor({ state: "detached" });
+  await b.getByText("나가기", { exact: true }).click();
+  await b.getByText("화상 미팅 입장", { exact: true }).click();
+  await b.getByText(/마이크를 사용할 수 없어 듣기 모드/).waitFor();
+  await b.waitForFunction(() =>
+    [...document.querySelectorAll("audio")].some(
+      (el) => el.srcObject?.getAudioTracks().length,
+    ),
+  );
+  assert.deepEqual(pageErrors, []);
+  console.log("PASS no camera, listen only, denied both and screen share");
   await s.getByText("모두 종료하고 일지 작성").click();
   await b.getByText(/미팅이 종료되었습니다/).waitFor();
   await s.fill("[name=topic]", "즉석 테스트 " + trial);

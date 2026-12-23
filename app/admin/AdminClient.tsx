@@ -1,4 +1,5 @@
 "use client";
+import CompanyBrief from "@/components/CompanyBrief";
 import directory from "./directory.module.css";
 import { minutesBetween } from "@/lib/meetingTime";
 import DurationSelect from "@/components/DurationSelect";
@@ -13,36 +14,7 @@ import {
   updateMeetingDateTime,
   approveUserQuickly,
 } from "./actions";
-import {
-  Trash2,
-  MapPin,
-  Save,
-  X,
-  Edit2,
-  Search,
-  RotateCcw,
-  ShieldCheck,
-  Users,
-  Calendar,
-  Clock,
-  CheckCircle2,
-  Ban,
-  Check,
-  Download,
-  Building2,
-  Target,
-  FileSearch,
-  Award,
-  Globe,
-  Sparkles,
-  TrendingUp,
-  Lightbulb,
-  Briefcase,
-  FileText,
-  Mail,
-  Phone,
-  User as UserIcon,
-} from "lucide-react";
+import { Download } from "lucide-react";
 
 export default function AdminClient({
   activeTab,
@@ -723,154 +695,7 @@ export default function AdminClient({
         )}
       </section>
 
-      {/* --- 원페이저 상세 모달 (Admin 뷰어) --- */}
-      {selectedOnePager && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 md:p-4 bg-slate-900/80 backdrop-blur-xl animate-in fade-in zoom-in-95 text-left">
-          <div className="bg-white w-full max-w-5xl max-h-[98vh] md:max-h-[94vh] overflow-y-auto rounded-[30px] md:rounded-[50px] shadow-2xl relative scrollbar-hide border border-white/20">
-            <div className="sticky top-0 bg-white/90 backdrop-blur-md px-5 py-4 md:px-8 md:py-6 border-b border-slate-100 flex justify-between items-center z-20">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="p-2 md:p-3 bg-indigo-600 text-white rounded-[14px] md:rounded-2xl shadow-lg shadow-indigo-100">
-                  <Award size={24} className="md:w-7 md:h-7" />
-                </div>
-                <div className="text-left">
-                  <h3 className="text-lg md:text-2xl font-black text-slate-900 leading-none">
-                    Business One-Pager (Admin View)
-                  </h3>
-                  <p className="text-[9px] md:text-xs font-black text-indigo-500 uppercase mt-1 md:mt-1.5 tracking-widest">
-                    Detail Information View
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedOnePager(null)}
-                className="p-2 md:p-3 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 rounded-full transition-all group"
-              >
-                <X size={20} className="md:w-6 md:h-6 group-active:scale-90" />
-              </button>
-            </div>
-
-            <div className="p-6 md:p-12 space-y-10 md:space-y-12 text-left bg-slate-50/50">
-              <div className="flex flex-col md:flex-row gap-6 md:gap-10 border-b border-slate-200/60 pb-10 md:pb-12">
-                <div className="w-24 h-24 md:w-32 md:h-32 bg-slate-900 rounded-[24px] md:rounded-[40px] flex items-center justify-center text-white shrink-0 shadow-2xl">
-                  <Building2 size={48} className="md:w-16 md:h-16" />
-                </div>
-                <div className="space-y-4 md:space-y-5 flex-1">
-                  <div className="space-y-1">
-                    <h2 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                      {selectedOnePager.companyNameKr ||
-                        selectedOnePager.user?.companyName}
-                    </h2>
-                    <p className="text-sm md:text-lg font-black text-slate-400 uppercase tracking-tighter">
-                      {selectedOnePager.companyNameEn || "N/A"}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="px-4 md:px-5 py-1.5 md:py-2 bg-indigo-600 text-white rounded-full text-[11px] md:text-xs font-black shadow-lg shadow-indigo-200">
-                      {selectedOnePager.industrySector}
-                    </span>
-                    <span className="px-4 md:px-5 py-1.5 md:py-2 bg-slate-900 text-white rounded-full text-[11px] md:text-xs font-black shadow-lg shadow-slate-200">
-                      {selectedOnePager.investmentStage}
-                    </span>
-                    <span className="px-4 md:px-5 py-1.5 md:py-2 bg-emerald-50 text-emerald-600 rounded-full text-[11px] md:text-xs font-black">
-                      설립연도: {selectedOnePager.yearFounded || "-"}년
-                    </span>
-                    {selectedOnePager.ceoName && (
-                      <span className="px-4 md:px-5 py-1.5 md:py-2 bg-amber-50 text-amber-600 rounded-full text-[11px] md:text-xs font-black">
-                        대표: {selectedOnePager.ceoName}
-                      </span>
-                    )}
-                  </div>
-                  {selectedOnePager.websiteUrl && (
-                    <a
-                      href={selectedOnePager.websiteUrl}
-                      target="_blank"
-                      className="inline-flex items-center gap-1.5 text-indigo-500 font-bold hover:text-indigo-700 hover:underline text-xs md:text-sm bg-indigo-50 px-3 py-1.5 rounded-lg w-fit transition-colors"
-                    >
-                      <Globe size={14} /> {selectedOnePager.websiteUrl}
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-                <div className="space-y-10">
-                  <section className="bg-white p-6 md:p-8 rounded-[30px] shadow-sm border border-slate-100 space-y-4">
-                    <h5 className="flex items-center gap-2 text-indigo-600 font-black text-xs md:text-sm uppercase tracking-widest border-b border-indigo-50 pb-3">
-                      <Sparkles size={18} /> 주요 제품 및 서비스
-                    </h5>
-                    <p className="text-xl md:text-2xl font-black text-slate-800 leading-tight">
-                      {selectedOnePager.productType}
-                    </p>
-                    <div className="bg-indigo-50/50 p-5 md:p-6 rounded-[20px] text-slate-600 text-sm leading-relaxed font-bold">
-                      {selectedOnePager.solutionSummary}
-                    </div>
-                  </section>
-
-                  <section className="bg-white p-6 md:p-8 rounded-[30px] shadow-sm border border-slate-100 space-y-4">
-                    <h5 className="flex items-center gap-2 text-rose-500 font-black text-xs md:text-sm uppercase tracking-widest border-b border-rose-50 pb-3">
-                      <Target size={18} /> 마켓 문제점 (Problem)
-                    </h5>
-                    <p className="text-[14px] md:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line font-medium">
-                      {selectedOnePager.problem ||
-                        "등록된 상세 정보가 없습니다."}
-                    </p>
-                  </section>
-                </div>
-
-                <div className="space-y-10">
-                  <section className="bg-white p-6 md:p-8 rounded-[30px] shadow-sm border border-slate-100 space-y-4">
-                    <h5 className="flex items-center gap-2 text-emerald-500 font-black text-xs md:text-sm uppercase tracking-widest border-b border-emerald-50 pb-3">
-                      <TrendingUp size={18} /> 성과 및 지표 (Traction)
-                    </h5>
-                    <p className="text-[14px] md:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line font-medium">
-                      {selectedOnePager.traction ||
-                        "등록된 상세 정보가 없습니다."}
-                    </p>
-                  </section>
-
-                  <section className="bg-white p-6 md:p-8 rounded-[30px] shadow-sm border border-slate-100 space-y-4">
-                    <h5 className="flex items-center gap-2 text-amber-500 font-black text-xs md:text-sm uppercase tracking-widest border-b border-amber-50 pb-3">
-                      <Lightbulb size={18} /> 해결 방안 (Solution)
-                    </h5>
-                    <p className="text-[14px] md:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line font-medium">
-                      {selectedOnePager.solution ||
-                        "등록된 상세 정보가 없습니다."}
-                    </p>
-                  </section>
-
-                  <section className="bg-white p-6 md:p-8 rounded-[30px] shadow-sm border border-slate-100 space-y-4">
-                    <h5 className="flex items-center gap-2 text-blue-500 font-black text-xs md:text-sm uppercase tracking-widest border-b border-blue-50 pb-3">
-                      <Briefcase size={18} /> 비즈니스 모델 (Biz Model)
-                    </h5>
-                    <p className="text-[14px] md:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line font-medium">
-                      {selectedOnePager.bizModel ||
-                        "등록된 상세 정보가 없습니다."}
-                    </p>
-                  </section>
-                </div>
-              </div>
-
-              <div className="pt-8 md:pt-12 flex flex-col sm:flex-row gap-3 md:gap-4">
-                {selectedOnePager.pitchDeckUrl && (
-                  <a
-                    href={selectedOnePager.pitchDeckUrl}
-                    target="_blank"
-                    className="flex-[2] flex items-center justify-center gap-2 bg-slate-900 text-white py-4 md:py-5 rounded-[20px] md:rounded-[24px] font-black text-sm md:text-base shadow-xl hover:bg-indigo-600 transition-all active:scale-[0.98]"
-                  >
-                    <FileText size={20} /> Pitch Deck (PDF) 다운로드
-                  </a>
-                )}
-                <button
-                  onClick={() => setSelectedOnePager(null)}
-                  className="flex-1 py-4 md:py-5 bg-white border-2 border-slate-200 text-slate-600 rounded-[20px] md:rounded-[24px] font-black text-sm md:text-base hover:bg-slate-50 transition-all shadow-sm"
-                >
-                  닫기
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedOnePager && <CompanyBrief profile={selectedOnePager} close={()=>setSelectedOnePager(null)} />}
 
       {/* 스크롤바 CSS */}
       <style

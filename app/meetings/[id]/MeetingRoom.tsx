@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, CameraOff, Mic, MicOff, PhoneOff, Video, ClipboardCheck } from "lucide-react";
+import { Headphones, Camera, CameraOff, Mic, MicOff, PhoneOff, Video, ClipboardCheck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Invitations, MeetingClock } from "./MeetingTools";
 import Link from "next/link";
 import SoundCheck, { type Devices } from "./SoundCheck";
 import { useI18n } from "@/lib/i18n";
-import { request, startCall, type Journal, type Room, type Stage } from "./call";
+import { request, startCall, type Journal, type Room, type Stage, type JoinMode } from "./call";
 
 const GroupCall = dynamic(() => import("./GroupCall"), { ssr: false });
 const button = "inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-sm disabled:opacity-50";
@@ -73,6 +73,10 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
   const { locale } = useI18n();
   const ko = locale === "ko";
   const [room, setRoom] = useState<Room>();
+  const [mode,setMode]=useState<JoinMode>("video");
+  const [deviceError,setDeviceError]=useState(false);
+  const [changing,setChanging]=useState(false);
+  const switchTrack=useRef<(kind:"video"|"audio")=>Promise<void>>(async()=>{});
   const [joined, setJoined] = useState(false);
   const [sharing, setSharing] = useState(false);
   const share = useRef<() => Promise<void>>(async () => {});
@@ -127,15 +131,23 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
     try { await request(meetingId, "end"); finish(); }
     catch { alert(ko ? "종료 상태를 확인하지 못했습니다. 새로고침해 주세요." : "Could not confirm the end. Please refresh."); }
   }
-  function toggle(kind: "audio" | "video") {
-    const track = (local.current?.srcObject as MediaStream | null)?.getTracks().find(t => t.kind === kind);
-    if (track) {
-      track.enabled = !track.enabled;
-      if (kind === "audio") setAudio(track.enabled); else setVideo(track.enabled);
-    }
+  function join(choice:JoinMode){
+    setMode(choice);
+    setDeviceError(false);
+    if(room?.group){setJoined(true);return}
+    if(!room)return;
+    setVideo(false);setAudio(false);
+    const call=startCall(meetingId,room.mentor,local.current!,remote.current!,setStage,finish,devices,setSharing,choice,(audio,video)=>{setAudio(audio);setVideo(video)});
+    stop.current=call.stop;
+    share.current=call.toggleScreen;
+    switchTrack.current=call.toggle;
+  }
+  async function toggle(kind:"audio"|"video"){
+    setChanging(true);setDeviceError(false);
+    try{await switchTrack.current(kind)}catch{setDeviceError(true)}finally{setChanging(false)}
   }
   const messages = {
-    ready: ko ? "입장 시 카메라와 마이크를 허용하세요. 영상과 음성은 녹화되지 않습니다." : "Allow camera and microphone access. Calls are not recorded.",
+    ready: ko ? "카메라가 없으면 음성으로 참여할 수 있습니다. 듣기 모드에서는 카메라와 마이크를 사용하지 않습니다." : "Join with audio if you have no camera. Listen only keeps both the camera and microphone off.",
     starting: ko ? "장치 연결 중…" : "Starting devices…",
     waiting: ko ? "상대방의 입장을 기다리고 있습니다." : "Waiting for the other participant…",
     connecting: ko ? "연결 중…" : "Connecting…",
@@ -158,22 +170,20 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
         <p className="rounded-xl bg-white p-6">{ko ? "미팅이 종료되었습니다. 참여해 주셔서 감사합니다." : "The meeting has ended. Thank you for joining."}</p>
         : <section className="space-y-5 rounded-2xl bg-white p-4 sm:p-6">
           <MeetingClock room={room} id={meetingId} ko={ko} update={update}/>
-          {room.group && joined ? <GroupCall id={meetingId} ko={ko} devices={devices} onLeave={() => setJoined(false)}/> : <>
+          {room.group && joined ? <GroupCall mode={mode} id={meetingId} ko={ko} devices={devices} onLeave={() => setJoined(false)}/> : <>
           <div hidden={!active} className="relative overflow-hidden rounded-xl bg-slate-950 aspect-video">
             <video autoPlay playsInline ref={remote} controls className="h-full w-full object-contain"/>
             <video muted autoPlay playsInline ref={local} className="absolute right-3 top-3 w-1/4 rounded-lg -scale-x-100"/>
           </div>
           <p role="status" className="text-center text-slate-600">{room.open ? messages[stage] : ko ? "시작 10분 전부터 입장할 수 있습니다." : "You can join 10 minutes before the scheduled start."}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {!active ? <button disabled={!room.open} className={primary} onClick={() => {
-              if (room.group) { setJoined(true); return; }
-              setVideo(true); setAudio(true);
-              const call = startCall(meetingId, room.mentor, local.current!, remote.current!, setStage, finish, devices, setSharing);
-              stop.current = call.stop;
-              share.current = call.toggleScreen;
-            }}><Video size={18}/>{ko ? "화상 미팅 입장" : "Join video meeting"}</button> : <>
-              <button className={button+" bg-slate-100"} disabled={stage==="starting"} aria-pressed={audio} onClick={() => toggle("audio")}>{audio ? <Mic/> : <MicOff/>}{ko ? "마이크" : "Mic"}</button>
-              <button className={button+" bg-slate-100"} disabled={stage==="starting"} aria-pressed={video} onClick={() => toggle("video")}>{video ? <Camera/> : <CameraOff/>}{ko ? "카메라" : "Camera"}</button>
+            {!active ? <>
+              <button disabled={!room.open} className={primary} onClick={()=>join("video")}><Video size={18}/>{ko?"화상 미팅 입장":"Join video meeting"}</button>
+              <button disabled={!room.open} className={button+" bg-blue-50 text-blue-800"} onClick={()=>join("audio")}><Mic size={18}/>{ko?"음성으로 입장":"Join with audio"}</button>
+              <button disabled={!room.open} className={button+" bg-slate-100 text-slate-800"} onClick={()=>join("listen")}><Headphones size={18}/>{ko?"듣기만 하기":"Listen only"}</button>
+            </> : <>
+              <button className={button+" bg-slate-100"} disabled={changing||stage==="starting"} aria-pressed={audio} onClick={() => toggle("audio")}>{audio ? <Mic/> : <MicOff/>}{ko ? "마이크" : "Mic"}</button>
+              <button className={button+" bg-slate-100"} disabled={changing||stage==="starting"} aria-pressed={video} onClick={() => toggle("video")}>{video ? <Camera/> : <CameraOff/>}{ko ? "카메라" : "Camera"}</button>
               {stage === "live" && typeof navigator.mediaDevices?.getDisplayMedia === "function" &&
                 <button className={button+" bg-blue-50 text-blue-800"} aria-pressed={sharing}
                   onClick={() => share.current().catch(() => alert(ko ? "화면 공유를 시작하지 못했습니다." : "Unable to share screen."))}>
@@ -182,6 +192,7 @@ export default function MeetingRoom({ meetingId }: { meetingId: number }) {
               <button className={button+" bg-rose-600 text-white"} onClick={() => { stop.current(); setStage("ready"); }}><PhoneOff size={18}/>{ko ? "나가기" : "Leave"}</button>
             </>}
           </div>
+          {active && stage!=="starting" && <p className="text-center text-sm text-slate-600" role="status">{deviceError?(ko?"장치를 켤 수 없습니다. 연결과 권한을 확인하세요.":"Check device access."):!video&&!audio?(ko?"듣기 모드 · 카메라와 마이크 꺼짐":"Listening · Camera and microphone off"):!video?(ko?"음성으로 참여 중":"Audio only"):!audio?(ko?"마이크 꺼짐":"Microphone off"):""}</p>}
           {!active && meetingId>0 && <SoundCheck ko={ko} devices={devices} choose={choose}/>}
           </>}
           {room.mentor && room.group && <Invitations room={room} id={meetingId} ko={ko} update={update}/>}

@@ -13,7 +13,7 @@ process.env.LIVEKIT_API_KEY = "";
 const db = new PrismaClient();
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
-const baseURL = "http://127.0.0.1:3431";
+const baseURL = "http://127.0.0.1:3443";
 const trial = Date.now(),
   vapid = require("web-push").generateVAPIDKeys();
 const server = spawn(
@@ -26,7 +26,7 @@ const server = spawn(
     "-H",
     "127.0.0.1",
     "-p",
-    "3431",
+    "3443",
   ],
   {
     env: {
@@ -389,6 +389,29 @@ let browser;
   await s.getByText("화상 미팅 입장", { exact: true }).click();
   await s.getByText("통화 중", { exact: true }).waitFor({ timeout: 35000 });
   console.log("rejoin passed");
+  await s.getByText("나가기", {exact:true}).click();
+  await s.evaluate(()=>{
+    window.camCalls=0;
+    const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia=opts=>{
+      if(opts.video){window.camCalls++;return Promise.reject(new DOMException("No camera","NotFoundError"))}
+      return gum(opts)
+    };
+  });
+  await s.getByText("음성으로 입장",{exact:true}).click();
+  await s.getByText("통화 중",{exact:true}).waitFor({timeout:35000});
+  assert.equal(await s.evaluate(()=>window.camCalls),0);
+  await s.waitForFunction(()=>document.querySelector("video").videoWidth>0);
+  await s.getByText("화면 공유",{exact:true}).click();
+  await b.waitForFunction(()=>document.querySelector("video").videoWidth>640);
+  await s.getByText("공유 중지",{exact:true}).click();
+  await s.getByText("나가기",{exact:true}).click();
+  await s.getByText("듣기만 하기",{exact:true}).click();
+  await s.getByText("통화 중",{exact:true}).waitFor({timeout:35000});
+  await s.waitForFunction(()=>document.querySelector("video").videoWidth>0);
+  assert.equal(await s.evaluate(()=>document.querySelectorAll("video")[1].srcObject.getTracks().length),0);
+  console.log("PASS 1:1 audio-only, sharing and listen-only");
+
   await b.getByText("모두 종료하고 일지 작성").click();
   await s.getByText(/미팅이 종료되었습니다/).waitFor();
   await b.fill("[name=topic]", "신규 시장 진출 " + trial);

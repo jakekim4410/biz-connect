@@ -1,0 +1,258 @@
+.modal {
+  margin: auto;
+  width: min(920px, 94vw);
+  max-width: none;
+  background: white;
+  color: #091d41;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  box-shadow: 0 22px 80px #02123142;
+  text-align: left;
+}
+.modal::backdrop {
+  background: #05162fc4;
+  backdrop-filter: blur(5px);
+}
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cover,
+.editor {
+  background:
+    url("/prism.svg") no-repeat right 7% center / auto 117%,
+    linear-gradient(115deg, #05122f, #0c2a57);
+  color: white;
+  padding: 32px 34% 32px 4.5%;
+}
+.cover p,
+.editor > p {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  color: #65f9d7;
+}
+.cover h2,
+.editor h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.045em;
+  line-height: 1.24;
+  font-weight: 750;
+  color: white;
+  margin: 10px 0 4px;
+}
+.cover span {
+  display: block;
+  color: #c0d6fc;
+}
+.modal a,
+.modal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.cover a {
+  margin-top: 14px;
+  color: white;
+  font-size: 13px;
+}
+.body {
+  padding: 0 4.5% 28px;
+}
+.facts,
+.people > div {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.facts {
+  padding: 22px 0;
+  border-bottom: 1px solid #dfe6f0;
+}
+.facts div {
+  flex: 1 1 130px;
+}
+.facts dt,
+.people small {
+  display: block;
+  font-size: 12px;
+  color: #536889;
+  font-weight: 500;
+}
+.facts dd {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+.body h3 {
+  font-size: 15px;
+  color: #174bc5;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+}
+.product,
+.people {
+  margin-top: 24px;
+}
+.product strong {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.body section p {
+  word-break: keep-all;
+  white-space: pre-line;
+  color: #314460;
+  margin-top: 5px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 30px;
+  margin-top: 24px;
+}
+.grid section {
+  border-top: 1px solid #dfe6f0;
+  padding-top: 18px;
+}
+.grid section:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.people {
+  background: #f3f7fe;
+  padding: 18px 22px;
+  border-radius: 12px;
+}
+.people > div {
+  align-items: center;
+  gap: 8px 24px;
+  font-size: 13px;
+}
+.people > div + div {
+  border-top: 1px solid #dfe6f0;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.people > div > div {
+  margin-right: auto;
+}
+.people b {
+  font-size: 15px;
+}
+.people a {
+  color: #1543a5;
+}
+.modal a:hover {
+  text-decoration: underline;
+}
+.modal .x {
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  border-radius: 50%;
+  background: #0d2448ef;
+  color: white;
+  border: 1px solid #ffffff40;
+  width: 38px;
+  height: 38px;
+}
+.modal footer {
+  border-top: 1px solid #dfe6f0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 4.5%;
+  flex-wrap: wrap;
+}
+.modal footer a {
+  margin-right: auto;
+  color: #1847bc;
+}
+.modal footer button,
+.editor nav > * {
+  border-radius: 10px;
+  padding: 10px 20px;
+  background: #edf3fb;
+  color: #173360;
+}
+.modal footer .primary,
+.editor nav button {
+  background: #174ee8;
+  color: white;
+}
+.modal button:hover,
+.editor nav > *:hover {
+  filter: brightness(0.92);
+}
+.editor {
+  border-radius: 18px;
+}
+.editor nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.editor nav > * {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .cover,
+  .editor {
+    padding: 24px 64px 24px 20px;
+    background-repeat: no-repeat;
+    background-image:
+      linear-gradient(100deg, #061631e0, #0a21549e), url("/prism.svg"),
+      linear-gradient(115deg, #05122f, #0c2a57);
+    background-size:
+      cover,
+      auto 88%,
+      cover;
+    background-position:
+      center,
+      right -16px center,
+      center;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .modal footer {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .modal footer button,
+  .editor nav > * {
+    padding: 10px 12px;
+  }
+  .people > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .facts div {
+    flex-basis: 42%;
+  }
+  .editor {
+    padding-right: 18px;
+  }
+  .editor nav {
+    flex-wrap: wrap;
+  }
+}

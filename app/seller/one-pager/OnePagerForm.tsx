@@ -1,5 +1,6 @@
 "use client"
 
+import brief from "@/components/brief.module.css";
 import { saveOnePager, getPitchDeckUploadUrl } from "./actions";
 import { useState, useRef, useEffect } from "react";
 import { 
@@ -52,60 +53,60 @@ const OP_TEXT = {
     save: "저장 및 게시",
     saveSub: "(Publish)",
     companyInfoTitle: "기업 및 담당자 정보",
-    companyInfoSub: "(Company & PIC)",
+    companyInfoSub: "",
     
     // 회사명
-    companyNameKr: "회사명 (국문) | Company Name",
+    companyNameKr: "회사명 (국문)",
     companyNameKrPlaceholder: "예: 주식회사 비즈커넥트",
-    companyNameEn: "회사명 (영문) | English Name",
+    companyNameEn: "회사명 (영문)",
     companyNameEnPlaceholder: "e.g., BizConnect Inc.",
     
     // 대표자
-    ceoName: "대표자 성함 (국문) | CEO Name",
+    ceoName: "대표자 성함 (국문)",
     ceoNamePlaceholder: "예: 홍길동",
-    ceoNameEn: "대표자 성함 (영문) | CEO Name (English)",
+    ceoNameEn: "대표자 성함 (영문)",
     ceoNameEnPlaceholder: "e.g. Gildong Hong",
     
     // 담당자
-    picName: "담당자 이름 (국문) | PIC Name",
+    picName: "담당자 이름 (국문)",
     picNamePlaceholder: "예: 김철수",
-    picNameEn: "담당자 이름 (영문) | PIC Name (English)",
+    picNameEn: "담당자 이름 (영문)",
     picNameEnPlaceholder: "e.g. Chulsoo Kim",
-    picTitle: "담당자 직함 | Title",
+    picTitle: "담당자 직함",
     picTitlePlaceholder: "예: 팀장 (Manager)",
-    picTitleEn: "담당자 직함 (영문) | Title (English)",
+    picTitleEn: "담당자 직함 (영문)",
     picTitleEnPlaceholder: "e.g. Team Lead, Director",
 
-    productType: "제품 및 서비스 유형 | Product Type",
+    productType: "제품 및 서비스 유형",
     productTypePlaceholder: "예: K-뷰티 수출 전문 솔루션 (K-Beauty Export Solution)",
-    solutionSummary: "솔루션 요약 | Solution Summary",
+    solutionSummary: "솔루션 요약",
     solutionSummaryPlaceholder: "회사의 가치를 한 문장으로 정의해 주세요. 바이어가 5초 내에 핵심 가치를 이해할 수 있어야 합니다.\nDefine your value in a single sentence.",
-    problem: "마켓 문제점 | Market Problem",
+    problem: "시장 문제",
     problemGuide: "시장의 어떤 비효율성이나 페인포인트를 해결하려 하나요? 수치나 사례를 곁들이세요.",
-    solution: "해결 방안 | Our Solution",
+    solution: "해결 방법",
     solutionGuide: "우리만의 독보적인 해결 방식과 기술적 혁신 요소를 기술하세요.",
-    traction: "성과 및 지표 | Traction",
+    traction: "주요 성과",
     tractionGuide: "현재까지의 매출액, 주요 고객사 등 성과를 정량적으로 보여주세요.",
-    bizModel: "비즈니스 모델 | Biz Model",
+    bizModel: "비즈니스 모델",
     bizModelGuide: "수익 창출 방식과 향후 시장 확장 계획을 설명하세요.",
-    quickInfo: "핵심 지표 요약 | Quick Info",
-    primaryTech: "주요 기술 | Primary Tech",
+    quickInfo: "핵심 지표 요약",
+    primaryTech: "주요 기술",
     primaryTechPlaceholder: "e.g. AI, Robotics",
-    industrySector: "산업 분야 | Industry Sector",
+    industrySector: "산업 분야",
     industryPlaceholder: "카테고리를 선택해주세요",
     industryCustomPlaceholder: "직접 입력 (e.g. Space Tech)",
-    yearFounded: "설립 연도 | Year",
+    yearFounded: "설립 연도",
     yearFoundedPlaceholder: "e.g. 2024",
-    investmentStage: "투자 단계 | Stage",
+    investmentStage: "투자 단계",
     investmentStagePlaceholder: "e.g. Seed",
-    monthlyRevenue: "월 매출 규모 | Monthly Rev.",
+    monthlyRevenue: "월 매출 규모",
     monthlyRevenuePlaceholder: "$ 10,000",
     monthlyRevenueNote: "* US달러($) 기준 (USD Only)",
-    pitchDeck: "피치덱 자료 | Company Deck",
+    pitchDeck: "피치덱 자료",
     pitchDeckUpload: "PDF Upload",
     pitchDeckNote: "50MB 이하 PDF 파일만 가능\n(Max 50MB)",
     pitchDeckView: "저장된 파일 보기 (View Current)",
-    contactEmail: "연락처 이메일 | Contact Email",
+    contactEmail: "연락처 이메일",
     contactEmailPlaceholder: "official@company.com",
     notice: "작성하신 내용은 바이어 매칭 시 기업을 소개하는 첫인상이 됩니다. 신중하고 성실하게 작성해 주세요.",
     noticeSub: "(Your info is the first impression for buyer matching.)",
@@ -220,10 +221,10 @@ function FloatingInput({
       <label
         onClick={() => inputRef.current?.focus()}
         className={`
-          absolute left-4 font-black uppercase tracking-widest pointer-events-none
+          absolute left-4 font-bold uppercase tracking-widest pointer-events-none
           transition-all duration-200 ease-out z-10 whitespace-nowrap truncate max-w-[calc(100%-2rem)]
           ${isFloated
-            ? "top-2 text-[9px] text-indigo-500"
+            ? "top-2 text-[9px] text-blue-500"
             : "top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
           }
         `}
@@ -247,7 +248,7 @@ function FloatingInput({
           transition-all duration-200
           ${isFloated ? "pt-6" : "pt-4"}
           ${focused
-            ? "bg-white ring-2 ring-indigo-100 border-indigo-500 shadow-sm shadow-indigo-50"
+            ? "bg-white ring-2 ring-blue-100 border-blue-500 shadow-sm shadow-blue-50"
             : hasValue
               ? "border-slate-200 bg-white"
               : "border-slate-100"
@@ -305,8 +306,8 @@ function FloatingTextarea({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <h3 className="text-xs md:text-sm font-black text-slate-800 uppercase tracking-widest mb-4 flex items-start sm:items-center gap-2">
-          <div className="w-1.5 h-4 md:h-5 bg-indigo-500 rounded-full shrink-0 mt-0.5 sm:mt-0"></div>
+        <h3 className="text-xs md:text-sm font-bold text-slate-800 uppercase tracking-widest mb-4 flex items-start sm:items-center gap-2">
+          <div className="w-1.5 h-4 md:h-5 bg-blue-500 rounded-full shrink-0 mt-0.5 sm:mt-0"></div>
           <span className="leading-tight break-keep">{label}</span>
         </h3>
       )}
@@ -324,7 +325,7 @@ function FloatingTextarea({
             placeholder:text-slate-400 font-bold whitespace-pre-line
             transition-all duration-200
             ${focused
-              ? "bg-white ring-2 ring-indigo-100 border-indigo-500 shadow-sm"
+              ? "bg-white ring-2 ring-blue-100 border-blue-500 shadow-sm"
               : hasValue
                 ? "border-slate-200 bg-white"
                 : "border-slate-100"
@@ -384,10 +385,10 @@ function DarkFloatingInput({
       <div className="relative group">
         <label
           className={`
-            absolute left-4 font-black uppercase tracking-widest pointer-events-none
+            absolute left-4 font-bold uppercase tracking-widest pointer-events-none
             transition-all duration-200 ease-out z-10 whitespace-nowrap truncate max-w-[calc(100%-2rem)]
             ${isFloated
-              ? "top-2 text-[9px] text-indigo-400"
+              ? "top-2 text-[9px] text-blue-400"
               : "top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
             }
           `}
@@ -408,7 +409,7 @@ function DarkFloatingInput({
             outline-none transition-all duration-200 rounded-2xl
             ${isFloated ? "pt-6" : "pt-4"}
             ${focused
-              ? "border-indigo-500 bg-slate-700/80 ring-1 ring-indigo-500/30"
+              ? "border-blue-500 bg-slate-700/80 ring-1 ring-blue-500/30"
               : hasValue
                 ? "border-slate-600 bg-slate-800/60"
                 : "border-slate-700"
@@ -422,7 +423,7 @@ function DarkFloatingInput({
           </div>
         )}
       </div>
-      {note && <p className="text-[9px] md:text-[10px] text-indigo-400 font-bold ml-1 mt-1.5">{note}</p>}
+      {note && <p className="text-[9px] md:text-[10px] text-blue-400 font-bold ml-1 mt-1.5">{note}</p>}
     </div>
   );
 }
@@ -635,47 +636,24 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-10 pb-24 font-pretendard text-left space-y-6 md:space-y-8">
 
-      {/* ─── 헤더 ─── */}
-      <div className="account-banner profile-banner rounded-[20px] p-5 md:p-8 shadow-lg border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div className="flex items-center gap-3 md:gap-4 w-full md:w-auto">
-          <Link href="/seller" className="p-3 bg-slate-50 hover:bg-slate-100 rounded-full transition-all text-slate-400 hover:text-slate-900 shrink-0 active:scale-95">
-            <ChevronLeft size={20} />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-lg sm:text-xl md:text-3xl font-black text-slate-900 tracking-tight leading-tight break-keep">
-              {tx.pageTitle}
-            </h1>
-            <p className="text-[10px] md:text-xs font-black text-slate-400 mt-1 uppercase tracking-widest leading-tight">
-              {tx.pageSubtitle}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 md:gap-3 w-full md:w-auto shrink-0">
-          <Link href="/seller" className="flex-1 md:flex-none px-4 py-3.5 rounded-[16px] md:rounded-2xl bg-white border-2 border-slate-100 text-slate-500 font-black text-xs md:text-sm hover:bg-slate-50 active:scale-95 transition-all text-center">
-            {tx.cancel}{tx.cancelSub && <span className="font-bold opacity-70 hidden sm:inline"> {tx.cancelSub}</span>}
-          </Link>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-[2] md:flex-none flex items-center justify-center gap-2 px-6 py-3.5 rounded-[16px] md:rounded-2xl bg-slate-900 text-white font-black text-xs md:text-sm hover:bg-indigo-600 active:scale-95 transition-all shadow-xl shadow-indigo-100 disabled:opacity-50"
-          >
-            {loading ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
-            {loading ? <span>{loadingStatus || tx.save}</span> : <>{tx.save}{tx.saveSub && <span className="font-bold opacity-70 hidden sm:inline"> {tx.saveSub}</span>}</>}
-          </button>
-        </div>
-      </div>
-
+      <header className={brief.editor}>
+        <p>BUSINESS ONE-PAGER</p>
+        <h1>{tx.pageTitle}</h1>
+        <nav>
+          <Link href="/seller"><ChevronLeft size={16}/>{tx.cancel}</Link>
+          <button type="submit" disabled={loading}>{loading?<Loader2 className="animate-spin" size={16}/>:null}{loading?loadingStatus||tx.save:tx.save}</button>
+        </nav>
+      </header>
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 md:gap-8">
 
         {/* ─── 왼쪽 메인 (8열) ─── */}
         <div className="xl:col-span-8 space-y-6 md:space-y-8">
 
           {/* ─── 기업 및 담당자 정보 ─── */}
-          <div className="bg-white rounded-[24px] md:rounded-[40px] p-6 md:p-10 shadow-sm border border-slate-100 space-y-6 md:space-y-8">
+          <div className="bg-white rounded-[24px] md:rounded-[18px] p-6 md:p-10 shadow-sm border border-slate-100 space-y-6 md:space-y-8">
             <div className="flex items-center gap-3 mb-2 border-b border-slate-50 pb-4">
-              <div className="p-2 bg-indigo-50 rounded-xl text-indigo-500"><Building2 size={20} /></div>
-              <h3 className="text-base md:text-lg font-black text-slate-800 tracking-tight">
+              <div className="p-2 bg-blue-50 rounded-xl text-blue-500"><Building2 size={20} /></div>
+              <h3 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
                 {tx.companyInfoTitle}
                 {tx.companyInfoSub && (
                   <span className="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-widest hidden sm:inline-block ml-1">
@@ -778,7 +756,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
           </div>
 
           {/* 솔루션 요약 */}
-          <div className="bg-white rounded-[24px] md:rounded-[40px] p-6 md:p-10 shadow-sm border border-slate-100">
+          <div className="bg-white rounded-[24px] md:rounded-[18px] p-6 md:p-10 shadow-sm border border-slate-100">
             <FloatingTextarea
               name="solutionSummary"
               defaultValue={initialData?.solutionSummary || ""}
@@ -794,7 +772,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
               { id: "problem",  label: tx.problem,  icon: <Target className="text-rose-500" size={18}/>,   guide: tx.problemGuide },
               { id: "solution", label: tx.solution, icon: <Lightbulb className="text-amber-500" size={18}/>, guide: tx.solutionGuide },
               { id: "traction", label: tx.traction, icon: <TrendingUp className="text-emerald-500" size={18}/>, guide: tx.tractionGuide },
-              { id: "bizModel", label: tx.bizModel, icon: <Briefcase className="text-indigo-500" size={18}/>, guide: tx.bizModelGuide },
+              { id: "bizModel", label: tx.bizModel, icon: <Briefcase className="text-blue-500" size={18}/>, guide: tx.bizModelGuide },
             ].map((section) => {
               const sId = section.id as keyof typeof sectionValues;
               const isFocused = sectionFocus === section.id;
@@ -803,13 +781,13 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
               return (
                 <div
                   key={section.id}
-                  className={`bg-white rounded-[24px] md:rounded-[32px] p-5 md:p-8 shadow-sm border transition-all hover:shadow-md ${
-                    isFocused ? "border-indigo-200 shadow-md ring-2 ring-indigo-50" : hasVal ? "border-slate-200" : "border-slate-100 hover:border-indigo-100"
+                  className={`bg-white rounded-[24px] md:rounded-[18px] p-5 md:p-8 shadow-sm border transition-all hover:shadow-md ${
+                    isFocused ? "border-blue-200 shadow-md ring-2 ring-blue-50" : hasVal ? "border-slate-200" : "border-slate-100 hover:border-blue-100"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 mb-4 border-b border-slate-50 pb-3">
-                    <div className={`p-2.5 rounded-xl transition-transform border border-slate-100 ${isFocused ? "scale-105 bg-indigo-50" : "bg-slate-50"}`}>{section.icon}</div>
-                    <h4 className="text-xs md:text-sm font-black text-slate-800 leading-tight flex-1">{section.label}</h4>
+                    <div className={`p-2.5 rounded-xl transition-transform border border-slate-100 ${isFocused ? "scale-105 bg-blue-50" : "bg-slate-50"}`}>{section.icon}</div>
+                    <h4 className="text-xs md:text-sm font-bold text-slate-800 leading-tight flex-1">{section.label}</h4>
                     {showDoneCheck && (
                       <div className="w-5 h-5 bg-emerald-100 rounded-full flex items-center justify-center animate-in fade-in zoom-in-75 duration-200 shrink-0">
                         <Check size={11} className="text-emerald-600 stroke-[3]" />
@@ -844,11 +822,11 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
         {/* ─── 오른쪽 사이드바 (4열) ─── */}
         <aside className="xl:col-span-4 space-y-6 md:space-y-8">
-          <div className="bg-slate-900 text-white rounded-[32px] md:rounded-[40px] p-6 md:p-8 shadow-xl relative overflow-hidden w-full">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl"></div>
+          <div className="bg-[#081c40] text-white rounded-[18px] md:rounded-[18px] p-6 md:p-8 shadow-xl relative overflow-hidden w-full">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl"></div>
 
-            <h3 className="text-xs md:text-sm font-black tracking-tight mb-6 md:mb-8 border-b border-slate-800 pb-4 flex items-center gap-2 relative z-10">
-              <Sparkles size={16} className="text-indigo-400" />
+            <h3 className="text-xs md:text-sm font-bold tracking-tight mb-6 md:mb-8 border-b border-slate-800 pb-4 flex items-center gap-2 relative z-10">
+              <Sparkles size={16} className="text-blue-400" />
               {tx.quickInfo}
             </h3>
 
@@ -864,7 +842,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 산업 분야 */}
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">{tx.industrySector}</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">{tx.industrySector}</label>
                 <div className="relative">
                   <select
                     value={selectedIndustry}
@@ -873,7 +851,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                       if (e.target.value !== tx.othersValue) setCustomIndustry("");
                     }}
                     required
-                    className="w-full bg-slate-800/80 border border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 px-4 py-3.5 pr-10 text-xs font-bold text-white outline-none transition-all rounded-2xl appearance-none cursor-pointer"
+                    className="w-full bg-slate-800/80 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 px-4 py-3.5 pr-10 text-xs font-bold text-white outline-none transition-all rounded-2xl appearance-none cursor-pointer"
                   >
                     <option value="" disabled className="text-slate-500">{tx.industryPlaceholder}</option>
                     {INDUSTRY_CATEGORIES.map((cat) => (
@@ -892,7 +870,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                     placeholder={tx.industryCustomPlaceholder}
                     value={customIndustry}
                     onChange={(e) => setCustomIndustry(e.target.value)}
-                    className="w-full mt-2 bg-slate-800/80 border border-indigo-500/50 px-4 py-3.5 text-xs font-bold text-white outline-none transition-all rounded-2xl animate-in fade-in slide-in-from-top-2 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30"
+                    className="w-full mt-2 bg-slate-800/80 border border-blue-500/50 px-4 py-3.5 text-xs font-bold text-white outline-none transition-all rounded-2xl animate-in fade-in slide-in-from-top-2 placeholder:text-slate-600 focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30"
                   />
                 )}
                 <input
@@ -927,7 +905,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 피치덱 업로드 */}
               <div className="pt-6 border-t border-slate-800">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-3">{tx.pitchDeck}</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-3">{tx.pitchDeck}</label>
                 <div className="relative group overflow-hidden">
                   <input type="hidden" name="pitchDeckUrl" value={initialData?.pitchDeckUrl || ""} />
                   <input
@@ -937,11 +915,11 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                     onChange={handleFileChange}
                     className="absolute inset-0 opacity-0 cursor-pointer z-20 w-full"
                   />
-                  <div className={`bg-slate-800/50 rounded-3xl p-6 border-2 border-dashed transition-all flex flex-col items-center justify-center gap-2 ${selectedFileName ? 'border-indigo-500 bg-indigo-500/10' : 'border-slate-600 group-hover:border-indigo-400 group-hover:bg-slate-800'}`}>
+                  <div className={`bg-slate-800/50 rounded-3xl p-6 border-2 border-dashed transition-all flex flex-col items-center justify-center gap-2 ${selectedFileName ? 'border-blue-500 bg-blue-500/10' : 'border-slate-600 group-hover:border-blue-400 group-hover:bg-slate-800'}`}>
                     {selectedFileName ? (
                       <>
-                        <FileText size={24} className="text-indigo-400 animate-pulse" />
-                        <span className="text-[11px] md:text-xs font-bold text-indigo-300 text-center break-all px-2">{selectedFileName}</span>
+                        <FileText size={24} className="text-blue-400 animate-pulse" />
+                        <span className="text-[11px] md:text-xs font-bold text-blue-300 text-center break-all px-2">{selectedFileName}</span>
                         <span className="text-[9px] text-slate-500 uppercase font-bold">Selected</span>
                       </>
                     ) : (
@@ -954,7 +932,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                   </div>
                 </div>
                 {initialData?.pitchDeckUrl && !selectedFileName && (
-                  <Link href={initialData.pitchDeckUrl} target="_blank" className="mt-3 flex items-center justify-center gap-2 py-3 rounded-xl bg-indigo-600 text-white font-bold text-[11px] hover:bg-indigo-500 active:scale-95 transition-all border border-indigo-500">
+                  <Link href={initialData.pitchDeckUrl} target="_blank" className="mt-3 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white font-bold text-[11px] hover:bg-blue-500 active:scale-95 transition-all border border-blue-500">
                     <FileCheck size={14} /> {tx.pitchDeckView}
                   </Link>
                 )}
@@ -962,9 +940,9 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 연락처 이메일 */}
               <div className="pt-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">{tx.contactEmail}</label>
-                <div className="bg-slate-800/80 rounded-2xl p-4 flex items-center gap-3 border border-slate-700 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/30 transition-all">
-                  <Mail size={16} className="text-indigo-400 shrink-0" />
+                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">{tx.contactEmail}</label>
+                <div className="bg-slate-800/80 rounded-2xl p-4 flex items-center gap-3 border border-slate-700 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all">
+                  <Mail size={16} className="text-blue-400 shrink-0" />
                   <input
                     name="contactEmail"
                     type="email"
@@ -978,8 +956,8 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
           </div>
 
           {/* 안내 문구 */}
-          <div className="p-5 md:p-6 bg-white rounded-[24px] md:rounded-[32px] border border-slate-200 flex items-start gap-3 shadow-sm w-full">
-            <AlertCircle size={18} className="text-indigo-500 shrink-0 mt-0.5" />
+          <div className="p-5 md:p-6 bg-white rounded-[24px] md:rounded-[18px] border border-slate-200 flex items-start gap-3 shadow-sm w-full">
+            <AlertCircle size={18} className="text-blue-500 shrink-0 mt-0.5" />
             <p className="text-[11px] md:text-xs font-bold text-slate-500 leading-relaxed break-keep">
               {tx.notice}
               {tx.noticeSub && (
