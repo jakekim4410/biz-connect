@@ -28,7 +28,7 @@ export const PRIVACY_CONTENT = {
       { title: "4. Disclosure to Third Parties", body: "Personal information is not provided to third parties in principle, except in the following cases.", items: ["When the user has given prior consent", "When required by law or by investigative authorities following legal procedures"] },
       { title: "5. Data Processing Consignment", items: ["Toss Payments — Payment authorization and verification", "Supabase Inc. — Database and storage operations", "Resend Inc. — Email delivery service", "Amazon Web Services — Cloud infrastructure", "Vercel — web hosting", "LiveKit Cloud — live media transport and session analytics (analytics stored in the United States). BizConnect does not record meetings."] },
       { title: "6. Rights of Data Subjects", body: "Users may exercise the following rights at any time.", items: ["Request access to personal information", "Request correction or deletion", "Request suspension of processing", "Withdraw consent (account deletion)"] },
-      { title: "7. Privacy Officer", items: ["Service: BizConnect", "Developer: 주식회사 더엣지", "Contact: jh_kim@openhrd.com"] },
+      { title: "7. Privacy Officer", items: ["Service: BizConnect", "Developer: TheEDGE.Inc", "Contact: jh_kim@openhrd.com"] },
     ],
   },
 };

@@ -15,7 +15,15 @@ import LocaleSwitcher from "../components/LocaleSwitcher";
 import Link from "next/link";
 import NavUserInfo from "../components/NavUserInfo";
 
-export const metadata = { metadataBase:new URL(process.env.NEXTAUTH_URL || "https://biz-connect-two.vercel.app"), openGraph:{siteName:"BizConnect",type:"website",title:"BizConnect",description:"복잡한 미팅 운영을 단순하게, 비즈니스 연결을 더 가치 있게."}, title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/connect-180.png" } };
+const title = "BizConnect | 비즈니스 매칭과 멘토링";
+const description = "상담회와 상시 멘토링에 필요한 파트너 매칭, 일정 조율, 화상 미팅, 상담 일지까지 한곳에서 관리하세요.";
+export const metadata = {
+  metadataBase: new URL("https://bizconnect.team"),
+  title,
+  description,
+  openGraph: { siteName: "BizConnect", type: "website", title, description },
+  icons: { icon: "/connect-192.png", apple: "/connect-180.png" },
+};
 
 export default async function RootLayout({
   children,
