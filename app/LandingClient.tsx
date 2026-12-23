@@ -28,7 +28,11 @@ export default function LandingClient({
   const events = [
     ["KOTRA", "kotra.png", ko ? "수출 상담회" : "Trade meetings"],
     ["KOTRA AI", "", ko ? "기술 교류" : "Technology"],
-    ["INVEST KOREA SUMMIT", "", ko ? "외국인투자 유치" : "Investment summit"],
+    [
+      "INVEST KOREA SUMMIT",
+      "iks.png",
+      ko ? "외국인투자 유치" : "Investment summit",
+    ],
     ["KSGC", "ksgc.png", ko ? "글로벌 창업 지원" : "Startup mentoring"],
     ["MWC", "mwc.png", "Barcelona"],
     ["CES", "ces.svg", "Las Vegas"],
@@ -173,6 +177,22 @@ export default function LandingClient({
         <div className={styles.earth} aria-hidden="true">
           <EarthVideo paused={paused} />
         </div>
+        <button
+          type="button"
+          className={styles.motion}
+          onClick={() => setPaused(!paused)}
+          aria-label={
+            paused
+              ? ko
+                ? "배경 영상 재생"
+                : "Play background video"
+              : ko
+                ? "배경 영상 일시 정지"
+                : "Pause background video"
+          }
+        >
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
         <div className={styles.inner}>
           <div className={styles.kicker}>
             <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
@@ -228,60 +248,24 @@ export default function LandingClient({
       <section id="references" className={styles.references}>
         <div>
           <h2>{ko ? "행사 활용 사례" : "Past events"}</h2>
-          <div className={styles.window}>
-            <div className={styles.track}>
-              {[0, 1].map((copy) => (
-                <ul key={copy} aria-hidden={copy === 1}>
-                  {events.map(([name, file, detail]) => (
-                    <li key={name}>
-                      {file ? (
-                        <Image
-                          src={`/events/${file}`}
-                          alt={name}
-                          width={154}
-                          height={44}
-                          unoptimized
-                        />
-                      ) : (
-                        <strong>
-                          {name === "KOTRA AI" ? (
-                            ko ? (
-                              "KOTRA AI혁신포럼"
-                            ) : (
-                              "KOTRA AI Forum"
-                            )
-                          ) : (
-                            <>
-                              INVEST KOREA
-                              <br />
-                              SUMMIT
-                            </>
-                          )}
-                        </strong>
-                      )}
-                      <span>{detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-          <button
-            type="button"
-            className={styles.motion}
-            onClick={() => setPaused(!paused)}
-            aria-label={
-              paused
-                ? ko
-                  ? "애니메이션 재생"
-                  : "Play animations"
-                : ko
-                  ? "애니메이션 일시 정지"
-                  : "Pause animations"
-            }
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-          </button>
+          <ul className={styles.track}>
+            {events.map(([name, file, detail]) => (
+              <li key={name}>
+                {file ? (
+                  <Image
+                    src={`/events/${file}`}
+                    alt={name}
+                    width={154}
+                    height={44}
+                    unoptimized
+                  />
+                ) : (
+                  <strong>{ko ? "KOTRA AI혁신포럼" : "KOTRA AI Forum"}</strong>
+                )}
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section id="uses" className={styles.story}>

@@ -482,7 +482,7 @@ function PicSelector({ buyerMembers, selectedPicId, onSelect, isEn, masterUser, 
       <p className="text-[10px] font-bold text-slate-400 ml-1 leading-relaxed opacity-80">
         {isEn
           ? "If a specific time slot is chosen, the PIC is fixed to the schedule owner."
-          : "특정 일정을 선택하면 해당 슬롯의 개설자로 담당자가 자동 고정됩니다."
+          : "일정을 선택하면 그 시간을 등록한 사람이 담당자로 지정됩니다."
         }
       </p>
 
@@ -572,7 +572,7 @@ function GroupedSlotCard({
           <div className="flex items-center gap-3 shrink-0">
             <div className={`flex flex-col items-center justify-center w-12 h-12 rounded-[14px] shrink-0 transition-colors ${isExpanded ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-500"}`}>
               <span className="text-lg font-black leading-none">{slots.length}</span>
-              <span className="text-[9px] font-black uppercase">{isEn ? "slots" : "슬롯"}</span>
+              <span className="text-[9px] font-black uppercase">{isEn ? "slots" : "미팅 시간"}</span>
             </div>
             <div className={`transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}>
               <ChevronDown size={18} className="text-slate-400" />
@@ -721,7 +721,7 @@ export default function SellerClient({
         setSelectedPicId(null);
         setIsPicLocked(false);
       } else {
-        alert(isEn ? "No available slots for this buyer." : "신청 가능한 슬롯이 없습니다.");
+        alert(isEn ? "No available slots for this buyer." : "신청 가능한 시간이 없습니다.");
       }
     }
   };
@@ -1230,7 +1230,7 @@ export default function SellerClient({
     const minute = formData.get("minute") as string;
     const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
-      alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 과거 시간으로는 슬롯을 생성할 수 없습니다.");
+      alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 현재 시각 이후로 선택해 주세요.");
       return;
     }
     if (createSellerMeetingType === 'online') {
@@ -1241,12 +1241,12 @@ export default function SellerClient({
         formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
-    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간에 새로운 상담 슬롯을 생성하시겠습니까?")) return;
+    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간을 미팅 가능 시간으로 등록할까요?")) return;
     setIsPending(true);
     try {
       const result = await createSellerSlotAction(formData, sellerId);
       if (!result?.success) {
-        alert(`🚨 ${result?.error || (isEn ? "Failed to create slot." : "슬롯 생성에 실패했습니다.")}`);
+        alert(`🚨 ${result?.error || (isEn ? "Failed to create slot." : "시간 등록에 실패했습니다.")}`);
         return;
       }
       setExpandedSection('my-slots');
@@ -1254,7 +1254,7 @@ export default function SellerClient({
       setCreateSellerLocationValue("");
       setCreateSellerLinkTba(false);
       setCreateSellerNote("");
-      alert(isEn ? "New slot created successfully." : "신규 슬롯이 생성되었습니다.");
+      alert(isEn ? "New slot created successfully." : "미팅 가능 시간을 등록했습니다.");
       router.refresh();
     } finally { setIsPending(false); }
   };
@@ -1279,7 +1279,7 @@ export default function SellerClient({
         formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
-    if (!confirm(isEn ? "Update this slot?" : "해당 슬롯을 수정하시겠습니까?")) return;
+    if (!confirm(isEn ? "Update this slot?" : "해당 시간을 수정하시겠습니까?")) return;
     setIsPending(true);
     try {
       const result = await updateSellerSlotAction(editingSellerSlot.id, formData);
@@ -1288,18 +1288,18 @@ export default function SellerClient({
         return;
       }
       setEditingSellerSlot(null);
-      alert(isEn ? "Updated successfully." : "슬롯이 수정되었습니다.");
+      alert(isEn ? "Updated successfully." : "시간이 수정되었습니다.");
       router.refresh();
     } catch { alert("Error."); } finally { setIsPending(false); }
   };
 
   // 셀러 슬롯 삭제
   const handleDeleteSellerSlot = async (slotId: number) => {
-    if (!confirm(isEn ? "Cancel this slot? Pending requests will be auto-rejected." : "🚨 이 슬롯을 취소하시겠습니까?\n대기 중인 신청이 있다면 모두 자동 거절됩니다.")) return;
+    if (!confirm(isEn ? "Cancel this slot? Pending requests will be auto-rejected." : "🚨 이 시간을 취소하시겠습니까?\n대기 중인 신청이 있다면 모두 자동 거절됩니다.")) return;
     setIsPending(true);
     try {
       await deleteSellerSlotAction(slotId, locale);
-      alert(isEn ? "Slot cancelled." : "슬롯이 취소되었습니다.");
+      alert(isEn ? "Slot cancelled." : "시간이 취소되었습니다.");
       router.refresh();
     } catch { alert("Error."); } finally { setIsPending(false); }
   };
@@ -1338,7 +1338,7 @@ export default function SellerClient({
 
     // 신규 생성 모드가 아닌데 슬롯 선택도 안 된 경우
     if (!isCreatingNewSlotForAccept && !acceptSellerMappingSlotId) {
-      alert(isEn ? "Please select a time slot." : "수락할 미팅 슬롯을 선택해주세요.");
+      alert(isEn ? "Please select a time slot." : "수락할 미팅 시간을 선택해주세요.");
       return;
     }
 
@@ -1557,10 +1557,9 @@ export default function SellerClient({
         )}
 
         {/* ─ 네비게이션 헤더 (Image 2 - Original Compact Style) ─ */}
-        <a href="/hub" className="mb-4 flex items-center justify-between rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"><span>{isEn?"My hub · Recommended partners":"내 활동 · 맞춤 파트너 추천"}</span><span>{isEn?"Proposals & follow-up →":"일정 제안 · 후속 관리 →"}</span></a>
       <DashboardNav items={navItems} active={expandedSection} onSelect={setExpandedSection}>
           <Link href="/seller/one-pager"
-            className={`flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold ${isOnePagerCompleted ? "bg-indigo-50 text-indigo-700" : "bg-rose-50 text-rose-700"}`}>
+            className={isOnePagerCompleted ? "" : "text-rose-700!"}>
             <FileText size={20} />
             {t.seller.nav.onePager}{!isOnePagerCompleted && (isEn ? " · Required" : " · 필수")}
           </Link>
@@ -2078,7 +2077,7 @@ export default function SellerClient({
                   </h2>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded-md text-[8px] md:text-[10px] font-black uppercase tracking-widest border border-indigo-100">Search</span>
-                    <span className="text-xs md:text-sm text-slate-400 font-bold tracking-tight">/ {availableSlots.length} {isEn ? "Slots" : "개 슬롯"}</span>
+                    <span className="text-xs md:text-sm text-slate-400 font-bold tracking-tight">/ {availableSlots.length} {isEn ? "Slots" : "개 시간대"}</span>
                   </div>
                 </div>
 
@@ -3167,7 +3166,7 @@ export default function SellerClient({
                     onClick={() => setExpandedSection('slot-generator')}
                     className="mt-4 px-6 py-2 bg-emerald-600 text-white rounded-2xl text-sm font-black hover:bg-emerald-700 transition-colors flex items-center gap-2 mx-auto"
                   >
-                    <Plus size={16} /> {isEn ? "Create Slot" : "슬롯 생성하기"}
+                    <Plus size={16} /> {isEn ? "Add time" : "시간 등록하기"}
                   </button>
                 </div>
               ) : (
@@ -3414,7 +3413,7 @@ export default function SellerClient({
             <div className="p-5 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
               {/* 슬롯 정보 */}
               <div className="bg-slate-50 rounded-[20px] p-4 space-y-2">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Slot Info" : "슬롯 정보"}</p>
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Slot Info" : "미팅 시간 정보"}</p>
                 <p className="font-black text-slate-700">{formatDateWithDay(reviewingSellerMeeting.slot.startTime)}</p>
                 <p className="text-sm text-slate-500 font-bold">{formatTime24And12(reviewingSellerMeeting.slot.startTime)}</p>
                 {reviewingSellerMeeting.slot.location && (
@@ -3465,7 +3464,7 @@ export default function SellerClient({
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setEditingSellerSlot(null)} />
           <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-lg z-10 overflow-hidden animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-lg font-black text-slate-800">{isEn ? "Edit Slot" : "슬롯 수정"}</h3>
+              <h3 className="text-lg font-black text-slate-800">{isEn ? "Edit Slot" : "미팅 시간 수정"}</h3>
               <button onClick={() => setEditingSellerSlot(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><XIcon size={20} /></button>
             </div>
             <form onSubmit={handleUpdateSellerSlot} className="p-6 space-y-5">
@@ -3545,14 +3544,14 @@ export default function SellerClient({
                     onClick={() => setIsCreatingNewSlotForAccept(false)}
                     className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${!isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                   >
-                    {isEn ? "Select Existing" : "기존 슬롯 선택"}
+                    {isEn ? "Select Existing" : "기존 미팅 시간 선택"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewSlotForAccept(true)}
                     className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                   >
-                    {isEn ? "Create New" : "새 슬롯 생성"}
+                    {isEn ? "Create New" : "새 시간 등록"}
                   </button>
                 </div>
 
@@ -3569,7 +3568,7 @@ export default function SellerClient({
                         onChange={e => setAcceptSellerMappingSlotId(e.target.value)}
                         className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
                       >
-                        <option value="">{isEn ? "-- Select a slot --" : "-- 슬롯 선택 --"}</option>
+                        <option value="">{isEn ? "-- Select a slot --" : "-- 미팅 시간 선택 --"}</option>
                         {mySellerSlots.filter((s: any) => s.status === 'OPEN' && new Date(s.startTime) > new Date()).map((s: any) => (
                           <option key={s.id} value={s.id}>{formatDateWithDay(s.startTime)} {formatTime24And12(s.startTime)}</option>
                         ))}

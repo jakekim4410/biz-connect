@@ -1,4 +1,5 @@
 "use client";
+import { createPortal } from "react-dom";
 import { Bell, Download, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
@@ -503,19 +504,32 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
           </p>
         )}
       </dialog>
-      {!open && toast && (
-        <a
-          role="status"
-          href={toast.url}
-          onClick={() => {
-            if (toast.kind !== "message") void read(toast.id);
-          }}
-          className="fixed top-[72px] right-[4vw] w-fit max-w-[92vw] rounded-xl bg-[#101458] text-white p-4 shadow-xl text-sm font-bold"
-        >
-          {toast.host && toast.host + " · "}
-          {labels[toast.kind]?.[ko ? 0 : 1]} ↗
-        </a>
-      )}
+      {!open &&
+        toast &&
+        createPortal(
+          <div className="fixed right-[4vw] bottom-[max(20px,env(safe-area-inset-bottom))] z-[60] flex items-center max-w-[92vw] rounded-xl bg-[#101458] text-white shadow-xl text-sm font-bold">
+            <a
+              role="status"
+              href={toast.url}
+              onClick={() => {
+                if (toast.kind !== "message") void read(toast.id);
+              }}
+              className="p-4 break-words min-w-0"
+            >
+              {toast.host && toast.host + " · "}
+              {labels[toast.kind]?.[ko ? 0 : 1]} ↗
+            </a>
+            <button
+              type="button"
+              aria-label={ko ? "알림 닫기" : "Dismiss notification"}
+              onClick={() => setToast(undefined)}
+              className="shrink-0 grid place-items-center size-11 rounded-xl hover:bg-white/15"
+            >
+              <X size={17} />
+            </button>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

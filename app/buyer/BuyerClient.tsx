@@ -496,7 +496,7 @@ export default function BuyerClient({
     const minute = formData.get("minute") as string;
     const selectedDateTime = new Date(`${date}T${hour}:${minute}:00Z`);
     if (selectedDateTime < new Date()) {
-      alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 과거 시간으로는 슬롯을 생성할 수 없습니다. 현재 시간 이후를 선택해주세요.");
+      alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 현재 시각 이후로 선택해 주세요.");
       return;
     }
     // ── 온라인 TBA 처리 (신규) ──
@@ -508,12 +508,12 @@ export default function BuyerClient({
         formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
       }
     }
-    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간에 새로운 상담 슬롯을 생성하시겠습니까?")) return;
+    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간을 미팅 가능 시간으로 등록할까요?")) return;
     setIsPending(true);
     try {
       const result = await createSlotAction(formData, buyerId);
       if (!result?.success) {
-        alert(`🚨 ${result?.error || (isEn ? "Failed to create slot." : "슬롯 생성에 실패했습니다.")}`);
+        alert(`🚨 ${result?.error || (isEn ? "Failed to create slot." : "시간 등록에 실패했습니다.")}`);
         return;
       }
       handleTabClick('pending');
@@ -521,7 +521,7 @@ export default function BuyerClient({
       setCreateLocationValue("");
       setCreateLinkTba(false);
       setCreateNote("");
-      alert(isEn ? "New slot created successfully." : "신규 슬롯이 생성되었습니다.");
+      alert(isEn ? "New slot created successfully." : "미팅 가능 시간을 등록했습니다.");
       router.refresh();
     } finally { setIsPending(false); }
   };
@@ -551,7 +551,7 @@ export default function BuyerClient({
     try {
       const result = await updateSlotAction(editingSlot.id, formData);
       if (!result?.success) {
-        alert(`🚨 ${result?.error || (isEn ? "Failed to update slot." : "슬롯 수정에 실패했습니다.")}`);
+        alert(`🚨 ${result?.error || (isEn ? "Failed to update slot." : "미팅 시간 수정에 실패했습니다.")}`);
         return;
       }
       setEditingSlot(null);
@@ -814,7 +814,7 @@ export default function BuyerClient({
       alertCount: toAlertCount(buyerUnreadCounts.rejected),
       count: rejectedMeetings.length > 0 ? rejectedMeetings.length : null
     },
-    { id: 'available-seller-slots', label: isEn ? "Seller Slots" : "스타트업 일정", sub: 'SLOTS', icon: <Calendar size={22} />, alertCount: null, count: availableSellerSlots.length > 0 ? availableSellerSlots.length : null },
+    { id: 'available-seller-slots', label: isEn ? "Available times" : "신청 가능한 시간", sub: 'SLOTS', icon: <Calendar size={22} />, alertCount: null, count: availableSellerSlots.length > 0 ? availableSellerSlots.length : null },
     { id: 'direct', label: isEn ? "Proposals" : "받은 제안", sub: 'DIRECT', icon: <Sparkles size={22} />, alertCount: toAlertCount(buyerUnreadCounts.direct), count: directRequests?.length > 0 ? directRequests.length : null },
     { id: 'generator', label: t.buyer.nav.generator, sub: 'CREATE', icon: <Plus size={22} />, alertCount: null, count: null },
     { id: 'analytics', label: t.buyer.nav.analytics, sub: 'INSIGHT', icon: <BarChart3 size={22} />, alertCount: null, count: null },
@@ -901,7 +901,6 @@ export default function BuyerClient({
       )}
 
       {/* ── 네비게이션 헤더 (상단 고정) ── */}
-      <a href="/hub" className="mb-4 flex items-center justify-between rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"><span>{isEn?"My hub · Recommended partners":"내 활동 · 맞춤 파트너 추천"}</span><span>{isEn?"Proposals & follow-up →":"일정 제안 · 후속 관리 →"}</span></a>
       <DashboardNav items={navItems} active={expandedSection} onSelect={handleTabClick} />
 
       {/* ── 메인 콘텐츠 ── */}
@@ -1520,11 +1519,11 @@ export default function BuyerClient({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl md:text-2xl font-black text-slate-800 leading-tight">
-                  {isEn ? "Available Seller Slots" : "오픈된 상주 셀러 슬롯"}
+                  {isEn ? "Available startup meetings" : "스타트업이 등록한 미팅 시간"}
                 </h2>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-xs text-slate-400 font-bold">
-                    {isEn ? "Apply to open meeting times provided by sellers." : "셀러가 개설한 빈 시간에 미팅을 신청하세요."}
+                    {isEn ? "Apply to open meeting times provided by sellers." : "스타트업이 등록한 시간 중 하나를 선택해 미팅을 신청하세요."}
                   </span>
                 </div>
               </div>
@@ -1534,7 +1533,7 @@ export default function BuyerClient({
               {availableSellerSlots.length === 0 ? (
                 <div className="py-20 flex flex-col items-center justify-center text-center">
                   <Calendar size={40} className="text-slate-200 mb-4" />
-                  <p className="text-lg font-black text-slate-800">{isEn ? "No available slots" : "현재 신청할 수 있는 셀러 슬롯이 없습니다."}</p>
+                  <p className="text-lg font-black text-slate-800">{isEn ? "No available slots" : "지금 신청할 수 있는 시간이 없습니다."}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1589,7 +1588,7 @@ export default function BuyerClient({
                 <h2 className="text-xl md:text-2xl font-black text-slate-800 leading-tight">{t.buyer.pending.title}</h2>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-md text-[9px] font-black uppercase tracking-widest border border-indigo-100">Status</span>
-                  <span className="text-xs text-slate-400 font-bold">{filteredReservations.length} {isEn ? "Slots" : "슬롯"}</span>
+                  <span className="text-xs text-slate-400 font-bold">{filteredReservations.length} {isEn ? "Slots" : "미팅 시간"}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto custom-scrollbar pb-1 sm:pb-0 shrink-0">
@@ -1617,7 +1616,7 @@ export default function BuyerClient({
                 <div className="text-center space-y-2">
                   <p className="text-lg md:text-xl font-black text-slate-800">{t.buyer.pending.noReservations}</p>
                   <p className="text-xs md:text-sm text-slate-400 font-bold max-w-xs mx-auto leading-relaxed">
-                    {isEn ? "Create a new meeting slot to receive requests from sellers." : "새 미팅 슬롯을 생성하여 셀러로부터 미팅 신청을 받아보세요."}
+                    {isEn ? "Create a new meeting slot to receive requests from sellers." : "미팅 가능한 시간을 등록하면 스타트업이 신청할 수 있습니다."}
                   </p>
                 </div>
                 <button onClick={() => setExpandedSection('generator')} className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-[12px] font-black hover:bg-indigo-600 shadow-xl shadow-slate-200 transition-all active:scale-95 flex items-center gap-2">
@@ -1803,7 +1802,7 @@ export default function BuyerClient({
                                 </span>
                               ) : (
                                 <span className="px-2.5 py-1 bg-slate-100 text-slate-500 border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest">
-                                  {isEn ? "MY SLOT" : "내 슬롯"}
+                                  {isEn ? "MY SLOT" : "내 미팅 시간"}
                                 </span>
                               )}
                            </div>
@@ -2939,7 +2938,7 @@ export default function BuyerClient({
               </button>
               <div className="bg-amber-50 border border-amber-100 text-amber-700 text-[11px] font-bold p-3.5 sm:p-4 rounded-2xl flex items-start gap-2 leading-relaxed">
                 <AlertCircle size={16} className="shrink-0 mt-0.5 text-amber-500" />
-                <p>{isEn ? "Approving this will automatically reject others in the same slot." : "승인 시 동일 슬롯 대기 중인 다른 기업들은 '타기업 매칭' 사유로 자동 거절됩니다."}</p>
+                <p>{isEn ? "Approving this will automatically reject others in the same slot." : "확정하면 같은 시간에 신청한 다른 기업의 요청은 자동으로 거절됩니다."}</p>
               </div>
             </div>
 

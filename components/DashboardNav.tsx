@@ -1,9 +1,16 @@
 "use client";
 
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n";
-import { LayoutGrid, ChevronDown } from "lucide-react";
+import {
+  Search,
+  Inbox,
+  CalendarDays,
+  UserRound,
+  ArrowUpRight,
+  Plus,
+} from "lucide-react";
 
 type Item = {
   id: string;
@@ -24,67 +31,127 @@ export default function DashboardNav({
   active: string | null;
   onSelect: (id: string) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
   const { locale } = useI18n();
-  const strip = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const container = strip.current;
-    const button = container?.querySelector<HTMLButtonElement>(
-      '[aria-pressed="true"]',
-    );
-    if (container && button) {
-      container.scrollLeft =
-        button.offsetLeft - (container.clientWidth - button.offsetWidth) / 2;
-    }
-  }, [active, expanded]);
-
+  const en = locale === "en";
+  const nav = useRef<HTMLElement>(null);
+  const groups = [
+    {
+      name: en ? "Discover" : "파트너 찾기",
+      icon: Search,
+      ids: ["directory", "available", "available-seller-slots"],
+      links: [["/hub", en ? "Suggested partners" : "추천 파트너"]],
+    },
+    {
+      name: en ? "Requests" : "미팅 요청",
+      icon: Inbox,
+      ids: ["pending", "direct", "received-requests", "rejected"],
+      links: [["/hub?view=offers", en ? "Time proposals" : "일정 조율"]],
+    },
+    {
+      name: en ? "Schedule" : "내 일정",
+      icon: CalendarDays,
+      ids: ["confirmed", "my-slots", "generator", "slot-generator"],
+      links: [["/hub?view=results", en ? "Follow-up" : "후속 관리"]],
+    },
+    {
+      name: en ? "Account" : "내 정보",
+      icon: UserRound,
+      ids: ["profile", "team", "analytics"],
+      links: [],
+    },
+  ];
+  const current = groups.find((g) => g.ids.includes(active ?? "")) ?? groups[0];
+  const create = items.find(
+    (i) => i.id === "generator" || i.id === "slot-generator",
+  );
+  function choose(id: string) {
+    onSelect(id);
+    nav.current?.scrollIntoView({ block: "start" });
+  }
   return (
-    <header className="dash-strip sticky top-16 z-40 bg-white border border-slate-200 rounded-2xl shadow-sm mb-5">
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-        className="md:hidden flex items-center gap-2 w-full px-4 pt-3 pb-1 text-sm font-semibold text-blue-800"
-      >
-        <LayoutGrid size={16} />
-        {locale === "en" ? "All sections" : "전체 메뉴"}
-        <ChevronDown size={16} className={expanded ? "rotate-180" : ""} />
-      </button>
-      <div
-        data-expanded={expanded}
-        ref={strip}
-        className="relative flex overflow-x-auto snap-x gap-1 p-2 [scrollbar-width:thin]"
-      >
-        {items.map(({ id, label, icon, count, alertCount }) => (
+    <nav
+      ref={nav}
+      aria-label={en ? "Workspace" : "업무 메뉴"}
+      className="work-menu sticky top-16 z-40 bg-white mb-5 border border-slate-200 rounded-2xl shadow-sm"
+    >
+      <div className="grid grid-cols-5 gap-1 p-1.5 md:p-2">
+        {groups.map((group) => {
+          const sections = items.filter((i) => group.ids.includes(i.id));
+          const unread = sections.some((i) => i.alertCount);
+          const first = sections.find((i) => i.alertCount) ?? sections[0];
+          return (
+            <button
+              key={group.name}
+              type="button"
+              aria-pressed={current === group}
+              onClick={() => {
+                if (first && current !== group) choose(first.id);
+              }}
+              className="flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 rounded-xl py-2 text-[11px] sm:text-sm font-bold text-slate-600 hover:bg-slate-50 aria-pressed:bg-[#0b2050] aria-pressed:text-white"
+            >
+              <span className="relative">
+                <group.icon size={18} />
+                {unread && (
+                  <span
+                    aria-label={en ? "New" : "새 소식"}
+                    className="absolute -top-1 -right-1.5 rounded-full size-2 bg-rose-500 ring-1 ring-white"
+                  />
+                )}
+              </span>
+              {group.name}
+            </button>
+          );
+        })}
+        {create && (
           <button
-            key={id}
             type="button"
-            aria-pressed={active === id}
-            onClick={() => {
-              setExpanded(false);
-              onSelect(id);
-              window.scrollTo({ top: 0 });
-            }}
-            className="snap-center flex flex-col flex-1 items-center justify-center whitespace-nowrap gap-1.5 px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-600 hover:bg-blue-50 aria-pressed:bg-[#101458] aria-pressed:text-white"
+            onClick={() => choose(create.id)}
+            aria-pressed={active === create.id}
+            className="flex flex-col lg:flex-row gap-1 items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-sm font-bold"
           >
-            <span className="relative [&>svg]:size-5">
-              {icon}
-              {alertCount && (
-                <span className="absolute -top-1.5 -right-5 min-w-4 rounded-full px-1 text-[11px] font-bold text-white bg-rose-600">
-                  {alertCount}
+            <Plus size={18} />
+            {en ? "Add time" : "시간 등록"}
+          </button>
+        )}
+      </div>
+      <div className="work-actions flex flex-wrap items-center gap-x-1 border-t border-slate-100 px-2 py-1">
+        {current.ids.map((id) => {
+          const item = items.find((i) => i.id === id);
+          if (!item || item === create) return null;
+          const badge = item.alertCount || item.count;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={id === active ? "page" : undefined}
+              onClick={() => choose(id)}
+            >
+              {item.label}
+              {!!badge && (
+                <span
+                  className={
+                    item.alertCount ? "text-rose-600" : "text-slate-500"
+                  }
+                >
+                  {badge}
                 </span>
               )}
-            </span>
-            <span>
-              {label}
-              {count !== null && (
-                <span className="ml-1 tabular-nums">({count})</span>
-              )}
-            </span>
+            </button>
+          );
+        })}
+        {current === groups[2] && items.some((i) => i.id === "directory") && (
+          <button type="button" onClick={() => choose("pending")}>
+            {en ? "My availability" : "내가 등록한 시간"}
           </button>
+        )}
+        {current === groups[3] && children}
+        {current.links.map(([href, label]) => (
+          <a key={href} href={href}>
+            {label}
+            <ArrowUpRight size={14} />
+          </a>
         ))}
-        {children}
       </div>
-    </header>
+    </nav>
   );
 }

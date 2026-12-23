@@ -124,6 +124,36 @@ let browser;
     "SELLER",
   );
   console.log("PASS ordinary company master denied");
+  const home = await browser.newPage({
+    viewport: { width: 1440, height: 910 },
+  });
+  await home.goto(baseURL);
+  for (const width of [1440, 390, 320, 768, 1130]) {
+    await home.setViewportSize({ width, height: 960 });
+    await home.locator("#references").scrollIntoViewIfNeeded();
+    await home.waitForFunction(() =>
+      Array.from(document.querySelectorAll("#references img")).every(
+        (i) => i.naturalWidth,
+      ),
+    );
+    assert.equal(await home.locator("#references li").count(), 6);
+    assert(
+      await home.evaluate(() =>
+        Array.from(
+          document.querySelectorAll("#references li, #references img"),
+        ).every(
+          (i) =>
+            i.getBoundingClientRect().left >= 0 &&
+            i.getBoundingClientRect().right <= innerWidth,
+        ),
+      ),
+    );
+    await home.evaluate(() => window.scrollTo(0, 0));
+    await home.waitForTimeout(420);
+    await home.screenshot({ path: "scratch/home" + width + ".png" });
+  }
+  await home.close();
+  console.log("PASS event logos");
   const p = await login(admin);
   const tools = p.locator('aside[aria-label="마스터 테스트"]:visible');
   const press = async (name) =>
@@ -155,7 +185,37 @@ let browser;
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await p.screenshot({ path: "scratch/master-mobile.png" });
+  const nav = p.getByRole("navigation", { name: "업무 메뉴" });
+  for (const width of [390, 1366]) {
+    await p.setViewportSize({ width, height: 890 });
+    for (const label of [
+      "미팅 요청",
+      "내 일정",
+      "시간 등록",
+      "내 정보",
+      "파트너 찾기",
+    ]) {
+      await nav.getByRole("button", { name: label, exact: true }).click();
+      await nav.locator("button[aria-pressed=true]").first().waitFor();
+      assert(await nav.evaluate((n) => n.scrollWidth <= n.clientWidth));
+      if (label === "시간 등록")
+        await p
+          .getByText("미팅 가능 시간 등록", { exact: true })
+          .first()
+          .waitFor();
+      if (label === "내 정보" && width === 390)
+        await nav.getByText("기업 소개", { exact: false }).waitFor();
+    }
+    await p.waitForTimeout(320);
+    await p.screenshot({ path: "scratch/nav" + width + ".png" });
+    if (width === 390) {
+      await press("바이어 · 멘토");
+      await p.waitForURL("**/buyer");
+    }
+  }
+  console.log("PASS nav");
+  await press("셀러");
+  await p.waitForURL("**/seller");
   assert.equal(
     (await post(p, "/api/payments", { action: "start" })).status(),
     403,

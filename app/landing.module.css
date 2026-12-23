@@ -54,9 +54,10 @@
 .hero:before {
   content: "";
   position: absolute;
-  right: -6%;
-  bottom: -28%;
-  width: min(47vw, 730px);
+  right: max(6%, calc(50% - 560px));
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(35vw, 470px);
   aspect-ratio: 1.08;
   background: url(/prism.svg) center/contain no-repeat;
   opacity: 0.8;
@@ -294,32 +295,22 @@
   margin: 0;
   padding-right: 5%;
 }
-.window {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 6%,
-    black 94%,
-    transparent
-  );
-}
 .track {
-  display: flex;
-  animation: roll 35s linear infinite;
-}
-.track ul {
-  display: flex;
-  flex: 0 0 100%;
-  min-width: 1100px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 12px;
+  align-items: center;
 }
 .track li {
-  width: calc(100% / 6);
+  min-width: 0;
   display: grid;
   justify-items: center;
   gap: 8px;
+  text-align: center;
+}
+.track li img {
+  max-width: 94%;
 }
 .track img {
   width: 145px;
@@ -333,6 +324,12 @@
   width: 110px;
 }
 .motion {
+  position: absolute;
+  right: 2%;
+  bottom: 16px;
+  z-index: 2;
+  background: #03133480;
+  color: white;
   display: grid;
   place-items: center;
   width: 42px;
@@ -343,12 +340,7 @@
   cursor: pointer;
 }
 .motion:hover {
-  background: #e4eeff;
-}
-@keyframes roll {
-  to {
-    transform: translateX(-100%);
-  }
+  background: #142959;
 }
 .track strong {
   display: grid;
@@ -360,13 +352,6 @@
   letter-spacing: -0.04em;
   line-height: 1.03;
   text-align: center;
-}
-.track {
-  min-width: 1100px;
-}
-.window:hover .track,
-.home[data-paused="true"] .track {
-  animation-play-state: paused;
 }
 .references span {
   font-size: 13px;
@@ -459,9 +444,11 @@
     display: block;
   }
   .hero:before {
-    width: 64vw;
-    bottom: -9%;
-    right: -18%;
+    width: min(42vw, 240px);
+    top: auto;
+    bottom: 3%;
+    right: 16%;
+    transform: none;
   }
   .earth video {
     object-position: center bottom;
@@ -484,12 +471,8 @@
     grid-template-columns: minmax(0, 1fr) 44px;
     padding: 12px 0 20px;
   }
-  .window {
+  .track {
     grid-column: 1/-1;
-    grid-row: 2;
-  }
-  .motion {
-    margin: 0 0 6px;
   }
   .options {
     gap: 12px;
@@ -497,10 +480,6 @@
   }
   .story h2 {
     font-size: 24px;
-  }
-  .track,
-  .track ul {
-    min-width: 945px;
   }
   .track img {
     width: 122px;
@@ -595,29 +574,27 @@
   }
 }
 
+@media (max-width: 1120px) {
+  .references > div {
+    display: block;
+    padding: 24px 0;
+  }
+  .references h2 {
+    text-align: center;
+    margin-bottom: 18px;
+    padding: 0;
+  }
+  .track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .motion,
-  .track ul[aria-hidden="true"] {
+  .motion {
     display: none;
-  }
-  .track,
-  .track ul {
-    min-width: 0;
-    animation: none;
-  }
-  .track li {
-    width: 33.33%;
-  }
-  .track ul {
-    flex-wrap: wrap;
-    row-gap: 18px;
-  }
-  .track img {
-    max-width: 90%;
-  }
-  @media (max-width: 740px) {
-    .track li {
-      width: 50%;
-    }
   }
 }
