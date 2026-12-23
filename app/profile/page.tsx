@@ -64,33 +64,33 @@ export default function ProfilePage() {
           
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">이메일 (변경 불가)</label>
-              <input value={email} disabled className="w-full p-4 bg-slate-50 rounded-2xl border text-slate-400 cursor-not-allowed mt-1" />
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">이메일 (변경 불가)</label>
+              <input value={email} disabled className="w-full p-4 bg-slate-50 rounded-2xl border text-slate-500 cursor-not-allowed mt-1" />
             </div>
 
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">성함</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">성함</label>
               <input name="name" value={name} onChange={(e) => setName(e.target.value)} required className="w-full p-4 bg-white rounded-2xl border focus:outline-blue-500 mt-1" />
             </div>
             
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">연락처</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">연락처</label>
               <input name="phone" value={phone} onChange={handlePhoneChange} maxLength={13} required className="w-full p-4 bg-white rounded-2xl border focus:outline-blue-500 mt-1" />
             </div>
 
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">직함</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">직함</label>
               <input name="jobTitle" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} required className="w-full p-4 bg-white rounded-2xl border focus:outline-blue-500 mt-1" />
             </div>
 
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1">회사명</label>
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1">회사명</label>
               <input name="companyName" value={companyName} onChange={(e) => setCompanyName(e.target.value)} required className="w-full p-4 bg-white rounded-2xl border focus:outline-blue-500 mt-1" />
             </div>
           </div>
 
           <div className="space-y-3 pt-4 border-t border-slate-100">
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">회원 유형</label>
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">회원 유형</label>
             <div className="flex gap-2 flex-wrap">
               {[
                 { val: "VC", label: "VC" },
@@ -119,14 +119,14 @@ export default function ProfilePage() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">선호하는 미팅 상대</label>
+            <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">선호하는 미팅 상대</label>
             <textarea 
               name="preferredPartners" value={preferredPartners} onChange={(e) => setPreferredPartners(e.target.value)}
               className="w-full p-4 bg-white rounded-2xl border h-24 text-sm focus:outline-blue-500" 
             />
           </div>
 
-          <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-3xl font-black text-xl shadow-xl hover:bg-blue-600 transition-all active:scale-95">
+          <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-3xl font-bold text-xl shadow-sm hover:bg-blue-600 transition-all active:scale-95">
             정보 업데이트
           </button>
         </form>

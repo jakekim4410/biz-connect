@@ -119,7 +119,7 @@ export default function LoginPage() {
 
               <button
                 type="submit" disabled={isLoading}
-                className={`w-full py-4 rounded-2xl font-black text-white transition-all duration-300 shadow-xl flex items-center justify-center gap-3
+                className={`w-full py-4 rounded-2xl font-bold text-white transition-all duration-300 shadow-sm flex items-center justify-center gap-3
                   ${isLoading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98]'}`}
               >
                 {isLoading && (

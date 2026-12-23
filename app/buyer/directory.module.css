@@ -24,8 +24,7 @@
   gap: 16px;
 }
 .table,
-.card .entry,
-.slots {
+.card .entry {
   border: 1px solid #dbe4f3;
   background: white;
   border-radius: 16px;
@@ -43,10 +42,9 @@
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(
-      0,
-      1.6fr
-    ) minmax(0, 0.85fr) 106px;
+  grid-template-columns:
+    minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.6fr)
+    minmax(0, 0.85fr) 106px;
 }
 .head {
   font-weight: 680;
@@ -77,8 +75,7 @@
   align-items: center;
   gap: 12px;
 }
-.name img,
-.slots img {
+.name img {
   width: 39px;
   height: 39px;
 }
@@ -148,37 +145,8 @@
   border-bottom: 1px solid #e3eaf6;
   height: 100%;
 }
-.slots {
-  width: 100%;
-  table-layout: fixed;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.slots :is(th, td) {
-  padding: 16px 10px;
-  white-space: normal;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 13px;
-}
-.slots th:first-child {
-  width: 26%;
-}
-.slots td :global(.truncate) {
-  overflow: visible;
-  white-space: normal;
-  max-width: none;
-}
-.slots td div {
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.slots td div:has(> img) {
-  background: white;
-}
 @media (max-width: 960px) {
-  .head,
-  .slots thead {
+  .head {
     display: none;
   }
   .table .entry {
@@ -191,22 +159,6 @@
   }
   .table :is(.name, .tags, .summary) {
     grid-column: 1/-1;
-  }
-  .slots,
-  .slots tbody,
-  .slots tr,
-  .slots td {
-    display: block;
-    width: 100%;
-  }
-  .slots tr {
-    padding: 12px 16px;
-  }
-  .slots td {
-    padding: 5px 0;
-  }
-  .slots td:last-child > div {
-    align-items: stretch;
   }
 }
 @media (min-width: 1050px) {

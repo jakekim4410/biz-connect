@@ -90,9 +90,12 @@ let browser;
     a = await page();
   async function oauth(p, id, entry = "/login") {
     await p.goto(entry);
-    if(process.env.TEST_SIGNUP_SHOTS && entry.includes("SELLER")){
-      await p.getByText(/네이버로/).first().waitFor();
-      await p.screenshot({path:"scratch/join.png"});
+    if (process.env.TEST_SIGNUP_SHOTS && entry.includes("SELLER")) {
+      await p
+        .getByText(/네이버로/)
+        .first()
+        .waitFor();
+      await p.screenshot({ path: "scratch/join.png" });
     }
     await p.route("https://**/*", (r) => {
       const u = new URL(r.request().url());
@@ -184,7 +187,8 @@ let browser;
   await oauth(s, "naver", "/register?role=SELLER");
   await s.getByText("동의하고 가입 완료").click();
   await s.getByText("가입이 완료됐습니다").waitFor();
-  if(process.env.TEST_SIGNUP_SHOTS)await s.screenshot({path:"scratch/welcome.png"});
+  if (process.env.TEST_SIGNUP_SHOTS)
+    await s.screenshot({ path: "scratch/welcome.png" });
   const naverKey = { provider: "naver", subject: "n" + trial };
   assert.equal(
     (await db.signupAccount.findFirstOrThrow({ where: naverKey })).role,
@@ -215,13 +219,16 @@ let browser;
   await b.getByText("매칭 프로필 작성").click();
   await b.waitForURL("**/register?social=1");
   console.log("Deferred signup, sign out, return and access checks passed");
-  await b.locator('[name=companyName]').fill('Draft'+trial);
+  await b.locator("[name=companyName]").fill("Draft" + trial);
   await b.getByText("저장 후 나가기").click();
   await b.waitForURL("**/welcome");
   await b.getByText("매칭 프로필 작성").click();
-  await b.locator('[name=companyName]').waitFor()
-  await b.waitForFunction(v=>document.querySelector('[name=companyName]')?.value===v,'Draft'+trial)
-  console.log("social draft restored")
+  await b.locator("[name=companyName]").waitFor();
+  await b.waitForFunction(
+    (v) => document.querySelector("[name=companyName]")?.value === v,
+    "Draft" + trial,
+  );
+  console.log("social draft restored");
   await signup(b, "BUYER", "QAInvestor" + trial);
   assert.equal(await db.signupAccount.count({ where: signupKey }), 0);
   await signup(s, "SELLER", "QAStartup" + trial);
@@ -281,6 +288,40 @@ let browser;
     .first()
     .click();
   await s.getByText("미팅 신청", { exact: true }).last().click();
+  const checkDialog = async (page, name) => {
+    const modal = page.locator("dialog.work-dialog[open]");
+    await modal.waitFor();
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [1280, 720],
+    ]) {
+      await page.setViewportSize({ width, height });
+      assert(
+        await modal.evaluate((d) => {
+          const body = d.querySelector(".work-body");
+          const close = d
+            .querySelector("header button")
+            .getBoundingClientRect();
+          const submit = d
+            .querySelector("footer button:last-child")
+            .getBoundingClientRect();
+          return (
+            body.clientWidth >= body.scrollWidth &&
+            d.scrollHeight <= d.clientHeight + 1 &&
+            close.top > 0 &&
+            close.right <= innerWidth &&
+            submit.bottom <= innerHeight &&
+            submit.right <= innerWidth
+          );
+        }),
+        name + " dialog overflow " + width,
+      );
+      await page.screenshot({ path: "scratch/" + name + width + ".png" });
+    }
+    await page.setViewportSize({ width: 1280, height: 930 });
+  };
+  await checkDialog(s, "request");
   await s.fill("textarea[name=proposal]", "QA Meeting proposal");
   await s.getByText("이 내용으로 신청하기").click();
   await s.waitForTimeout(800);
@@ -294,6 +335,7 @@ let browser;
   await b.locator('a[role=status][href*="pending"]').waitFor();
   await b.locator('a[role=status][href*="pending"]').click();
   await b.getByText("상세 검토", { exact: true }).first().click();
+  await checkDialog(b, "review");
   await b.getByText("매칭 확정", { exact: true }).click();
   await b.waitForTimeout(850);
   const m = await db.meeting.findFirstOrThrow({
@@ -389,27 +431,39 @@ let browser;
   await s.getByText("화상 미팅 입장", { exact: true }).click();
   await s.getByText("통화 중", { exact: true }).waitFor({ timeout: 35000 });
   console.log("rejoin passed");
-  await s.getByText("나가기", {exact:true}).click();
-  await s.evaluate(()=>{
-    window.camCalls=0;
-    const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia=opts=>{
-      if(opts.video){window.camCalls++;return Promise.reject(new DOMException("No camera","NotFoundError"))}
-      return gum(opts)
+  await s.getByText("나가기", { exact: true }).click();
+  await s.evaluate(() => {
+    window.camCalls = 0;
+    const gum = navigator.mediaDevices.getUserMedia.bind(
+      navigator.mediaDevices,
+    );
+    navigator.mediaDevices.getUserMedia = (opts) => {
+      if (opts.video) {
+        window.camCalls++;
+        return Promise.reject(new DOMException("No camera", "NotFoundError"));
+      }
+      return gum(opts);
     };
   });
-  await s.getByText("음성으로 입장",{exact:true}).click();
-  await s.getByText("통화 중",{exact:true}).waitFor({timeout:35000});
-  assert.equal(await s.evaluate(()=>window.camCalls),0);
-  await s.waitForFunction(()=>document.querySelector("video").videoWidth>0);
-  await s.getByText("화면 공유",{exact:true}).click();
-  await b.waitForFunction(()=>document.querySelector("video").videoWidth>640);
-  await s.getByText("공유 중지",{exact:true}).click();
-  await s.getByText("나가기",{exact:true}).click();
-  await s.getByText("듣기만 하기",{exact:true}).click();
-  await s.getByText("통화 중",{exact:true}).waitFor({timeout:35000});
-  await s.waitForFunction(()=>document.querySelector("video").videoWidth>0);
-  assert.equal(await s.evaluate(()=>document.querySelectorAll("video")[1].srcObject.getTracks().length),0);
+  await s.getByText("음성으로 입장", { exact: true }).click();
+  await s.getByText("통화 중", { exact: true }).waitFor({ timeout: 35000 });
+  assert.equal(await s.evaluate(() => window.camCalls), 0);
+  await s.waitForFunction(() => document.querySelector("video").videoWidth > 0);
+  await s.getByText("화면 공유", { exact: true }).click();
+  await b.waitForFunction(
+    () => document.querySelector("video").videoWidth > 640,
+  );
+  await s.getByText("공유 중지", { exact: true }).click();
+  await s.getByText("나가기", { exact: true }).click();
+  await s.getByText("듣기만 하기", { exact: true }).click();
+  await s.getByText("통화 중", { exact: true }).waitFor({ timeout: 35000 });
+  await s.waitForFunction(() => document.querySelector("video").videoWidth > 0);
+  assert.equal(
+    await s.evaluate(
+      () => document.querySelectorAll("video")[1].srcObject.getTracks().length,
+    ),
+    0,
+  );
   console.log("PASS 1:1 audio-only, sharing and listen-only");
 
   await b.getByText("모두 종료하고 일지 작성").click();

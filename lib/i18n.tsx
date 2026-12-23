@@ -470,7 +470,7 @@ export const translations = {
       directory: {
         title: "Find startups",
         downloadBtn: "Download Business DB",
-        keywordSearch: "🔍 Keyword Search",
+        keywordSearch: "Keyword Search",
         aiSearch: "AI Smart Search",
         searchPlaceholder: "Search by company, product, industry...",
         aiPlaceholder: "e.g. AI-based healthcare solution partner...",
@@ -613,7 +613,7 @@ export const translations = {
       },
       available: {
         title: "Find buyers",
-        viewAll: "🔍 View All",
+        viewAll: "View All",
         aiSearch: "AI Smart Search",
         aiPlaceholder: "e.g. VC investing in SaaS, healthcare buyer...",
         aiHint: "💡 Describe your ideal buyer/VC. AI analyzes DB + web data.",

@@ -1,5 +1,6 @@
 "use client";
 
+import WorkDialog from "@/components/WorkDialog";
 import { useState, useRef } from "react";
 
 import {
@@ -192,17 +193,17 @@ export default function AiSearchClient({
           {/* 회사명 + 점수 — min-w-0 필수로 flex 자식 넘침 방지 */}
           <div className="flex items-start justify-between gap-2 mb-3">
             <div className="flex items-center gap-2 min-w-0 flex-1">
-              <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-black text-[10px] shrink-0 text-white ${isBuyer ? "bg-indigo-600" : "bg-emerald-600"}`}>
+              <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 text-white ${isBuyer ? "bg-indigo-600" : "bg-emerald-600"}`}>
                 {rank}
               </span>
               {/* word-break: keep-all + overflow-wrap: anywhere 조합으로 한·영 모두 처리 */}
-              <p className="font-black text-slate-900 text-sm leading-snug min-w-0" style={{ wordBreak: "keep-all", overflowWrap: "anywhere" }}>
+              <p className="font-bold text-slate-900 text-sm leading-snug min-w-0" style={{ wordBreak: "keep-all", overflowWrap: "anywhere" }}>
                 {item.companyName}
               </p>
             </div>
             <div className="shrink-0 flex flex-col items-end gap-0.5 pl-1">
-              <span className="text-base font-black text-slate-800 tabular-nums">{item.matchScore}%</span>
-              <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black whitespace-nowrap ${sc.badge}`}>{sc.label}</span>
+              <span className="text-base font-bold text-slate-800 tabular-nums">{item.matchScore}%</span>
+              <span className={`px-1.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ${sc.badge}`}>{sc.label}</span>
             </div>
           </div>
 
@@ -213,13 +214,13 @@ export default function AiSearchClient({
                 .filter(v => v && v !== "미지정" && v !== "미정" && v !== "정보 없음" && v !== "미등록")
                 .slice(0, 3)
                 .map((v, i) => (
-                  <span key={i} className="px-2 py-0.5 bg-slate-100 text-slate-600 text-[10px] font-black rounded-md max-w-[130px] truncate">{v}</span>
+                  <span key={i} className="px-2 py-0.5 bg-slate-100 text-slate-600 text-xs font-bold rounded-md max-w-[130px] truncate">{v}</span>
                 ))}
             </div>
           )}
 
           {/* AI 이유 — 3줄 clamp + 한·영 줄바꿈 */}
-          <div className={`rounded-xl p-2.5 border text-[11px] leading-relaxed line-clamp-3 ${isBuyer ? "bg-indigo-50/70 border-indigo-50 text-indigo-900" : "bg-emerald-50/70 border-emerald-50 text-emerald-900"}`}
+          <div className={`rounded-xl p-2.5 border text-xs leading-relaxed line-clamp-3 ${isBuyer ? "bg-indigo-50/70 border-indigo-50 text-indigo-900" : "bg-emerald-50/70 border-emerald-50 text-emerald-900"}`}
             style={{ wordBreak: "keep-all", overflowWrap: "anywhere" }}
           >
             <Sparkles size={9} className={`inline mr-1 ${isBuyer ? "text-indigo-400" : "text-emerald-400"}`} />
@@ -228,7 +229,7 @@ export default function AiSearchClient({
 
           {/* 웹 정보 — 짧고 유의미한 경우만 */}
           {item.webInfo && item.webInfo.length < 100 && !item.webInfo.includes("부족") && (
-            <p className="mt-2 text-[10px] text-slate-400 flex items-start gap-1 bg-slate-50 px-2.5 py-1.5 rounded-lg"
+            <p className="mt-2 text-xs text-slate-500 flex items-start gap-1 bg-slate-50 px-2.5 py-1.5 rounded-lg"
               style={{ overflowWrap: "anywhere" }}
             >
               <Globe size={9} className="shrink-0 mt-0.5" />{item.webInfo}
@@ -250,16 +251,16 @@ export default function AiSearchClient({
             {isBuyer ? <TrendingUp size={14} /> : <Building2 size={14} />}
           </div>
           <div>
-            <p className={`text-sm font-black leading-none ${isBuyer ? "text-indigo-700" : "text-emerald-700"}`}>
+            <p className={`text-sm font-bold leading-none ${isBuyer ? "text-indigo-700" : "text-emerald-700"}`}>
               {isBuyer ? "바이어 / VC" : "셀러 / 스타트업"}
             </p>
-            <p className="text-[10px] font-bold text-slate-400 mt-0.5">{results.length}개 결과</p>
+            <p className="text-xs font-bold text-slate-500 mt-0.5">{results.length}개 결과</p>
           </div>
         </div>
         {results.length > 0 && (
           <div className="text-right shrink-0">
-            <p className="text-[9px] font-black text-slate-400 uppercase">평균 매칭도</p>
-            <p className={`text-lg font-black tabular-nums ${avg >= 70 ? "text-emerald-600" : avg >= 50 ? "text-amber-500" : "text-slate-500"}`}>{avg}%</p>
+            <p className="text-xs font-bold text-slate-500 uppercase">평균 매칭도</p>
+            <p className={`text-lg font-bold tabular-nums ${avg >= 70 ? "text-emerald-600" : avg >= 50 ? "text-amber-500" : "text-slate-500"}`}>{avg}%</p>
           </div>
         )}
       </div>
@@ -295,13 +296,13 @@ export default function AiSearchClient({
                 className="tt p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 transition-colors shrink-0 flex items-center justify-center">
                 <ArrowLeft size={16} />
               </Link>
-              <div className="w-8 h-8 bg-slate-900 text-white rounded-xl flex items-center justify-center shadow-md shrink-0">
+              <div className="w-8 h-8 bg-slate-900 text-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
                 <Sparkles size={15} />
               </div>
               <div className="min-w-0">
                 {/* 좁은 화면에서 타이틀 잘림 방지 */}
-                <h1 className="text-sm sm:text-base font-black text-slate-900 leading-none truncate">AI 파트너 통합 검색</h1>
-                <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 hidden sm:block">Admin — AI Smart Search</p>
+                <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-none truncate">AI 파트너 통합 검색</h1>
+                <p className="text-xs font-bold text-slate-500 tracking-normal mt-0.5 hidden sm:block">Admin — AI Smart Search</p>
               </div>
             </div>
 
@@ -310,17 +311,17 @@ export default function AiSearchClient({
               {history.length > 0 && (
                 <button
                   onClick={() => setShowHistory(!showHistory)}
-                  className="tt flex items-center gap-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-[11px] font-black text-slate-600 transition-colors"
+                  className="tt flex items-center gap-1 px-2.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-600 transition-colors"
                 >
                   <History size={13} />
                   <span className="hidden sm:inline">최근 검색</span>
-                  <span className="w-4 h-4 bg-slate-700 text-white rounded-full text-[9px] flex items-center justify-center">{history.length}</span>
+                  <span className="w-4 h-4 bg-slate-700 text-white rounded-full text-xs flex items-center justify-center">{history.length}</span>
                 </button>
               )}
               {hasResults && (
                 <button
                   onClick={downloadExcel}
-                  className="tt flex items-center gap-1.5 bg-slate-900 text-white px-3 py-2 rounded-xl text-[11px] font-black shadow-md hover:bg-indigo-600 transition-colors"
+                  className="tt flex items-center gap-1.5 bg-slate-900 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm hover:bg-indigo-600 transition-colors"
                 >
                   <FileSpreadsheet size={13} />
                   <span className="hidden sm:inline">엑셀 저장</span>
@@ -336,11 +337,11 @@ export default function AiSearchClient({
               {history.map((h, i) => (
                 <button key={i}
                   onClick={() => { setQuery(h.query); handleSearch(h.query); setShowHistory(false); }}
-                  className="tt flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-black text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors shrink-0"
+                  className="tt flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors shrink-0"
                 >
                   <Clock size={10} />
                   <span className="max-w-[100px] truncate">{h.query}</span>
-                  <span className="text-[9px] text-slate-400 shrink-0">{h.timestamp}</span>
+                  <span className="text-xs text-slate-500 shrink-0">{h.timestamp}</span>
                 </button>
               ))}
             </div>
@@ -354,7 +355,7 @@ export default function AiSearchClient({
           <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100">
             <div className="flex gap-2">
               <div className="relative flex-1 min-w-0">
-                <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={15} />
+                <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" size={15} />
                 <input
                   ref={inputRef}
                   value={query}
@@ -363,20 +364,20 @@ export default function AiSearchClient({
                   placeholder="예: AI 헬스케어, 시리즈A SaaS..."
                   // font-size 16px 유지 → iOS 자동 줌 방지
                   style={{ fontSize: "16px" }}
-                  className="w-full pl-10 pr-3 py-3 bg-slate-50 border border-transparent focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-indigo-100 rounded-xl font-bold outline-none transition-all placeholder:text-slate-300 tt"
+                  className="w-full pl-10 pr-3 py-3 bg-slate-50 border border-transparent focus:bg-white focus:border-slate-300 focus:ring-2 focus:ring-indigo-100 rounded-xl font-bold outline-none transition-all placeholder:text-slate-500 tt"
                 />
               </div>
               <button
                 onClick={() => handleSearch()}
                 disabled={isLoading || !query.trim()}
-                className="tt shrink-0 px-4 sm:px-6 py-3 bg-slate-900 text-white rounded-xl font-black hover:bg-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-lg"
+                className="tt shrink-0 px-4 sm:px-6 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 shadow-sm"
                 style={{ fontSize: "14px" }}
               >
                 {isLoading ? <Clock className="animate-spin" size={15} /> : <Sparkles size={15} />}
                 <span className="hidden sm:inline">{isLoading ? "분석 중..." : "통합 검색"}</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-400 font-bold mt-2.5" style={{ wordBreak: "keep-all" }}>
+            <p className="text-xs text-slate-500 font-bold mt-2.5" style={{ wordBreak: "keep-all" }}>
               💡 바이어·셀러 구분 없이 자유롭게 입력하세요. 등록된 회원사 중에서만 결과를 표시합니다.
             </p>
           </div>
@@ -386,17 +387,17 @@ export default function AiSearchClient({
             <div className="bg-white rounded-2xl p-10 flex flex-col items-center gap-4 border border-slate-100 shadow-sm">
               <div className="relative">
                 <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center">
-                  <Sparkles size={22} className="text-slate-400 animate-pulse" />
+                  <Sparkles size={22} className="text-slate-500 animate-pulse" />
                 </div>
                 <div className="absolute inset-0 rounded-full border-2 border-slate-200 border-t-indigo-500 animate-spin" />
               </div>
               <div className="text-center">
-                <p className="text-sm font-black text-slate-700">바이어·셀러 동시 분석 중...</p>
-                <p className="text-xs text-slate-400 font-bold mt-1">DB + 웹 검색을 병렬 처리 중이에요</p>
+                <p className="text-sm font-bold text-slate-700">바이어·셀러 동시 분석 중...</p>
+                <p className="text-xs text-slate-500 font-bold mt-1">DB + 웹 검색을 병렬 처리 중이에요</p>
               </div>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {["바이어 DB", "셀러 DB", "웹 검색", "매칭 스코어"].map((step, i) => (
-                  <span key={step} className="px-2.5 py-1 bg-slate-50 text-slate-400 text-[10px] font-black rounded-full animate-pulse border border-slate-100"
+                  <span key={step} className="px-2.5 py-1 bg-slate-50 text-slate-500 text-xs font-bold rounded-full animate-pulse border border-slate-100"
                     style={{ animationDelay: `${i * 0.2}s` }}>
                     {step}
                   </span>
@@ -410,9 +411,9 @@ export default function AiSearchClient({
             <div className="bg-rose-50 border border-rose-100 rounded-2xl p-5 flex items-start gap-3">
               <AlertCircle size={18} className="text-rose-500 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
-                <p className="font-black text-rose-700 text-sm">검색 오류</p>
+                <p className="font-bold text-rose-700 text-sm">검색 오류</p>
                 <p className="text-xs text-rose-500 mt-1 font-bold" style={{ wordBreak: "keep-all" }}>{error}</p>
-                <button onClick={() => handleSearch()} className="tt mt-2.5 px-4 py-2 bg-rose-500 text-white text-xs font-black rounded-xl hover:bg-rose-600 transition-colors">
+                <button onClick={() => handleSearch()} className="tt mt-2.5 px-4 py-2 bg-rose-500 text-white text-xs font-bold rounded-xl hover:bg-rose-600 transition-colors">
                   다시 시도
                 </button>
               </div>
@@ -424,7 +425,7 @@ export default function AiSearchClient({
             <div className="space-y-4 sm:space-y-5">
 
               {/* [1] AI 종합 분석 요약 */}
-              <div className="bg-slate-900 text-white rounded-2xl sm:rounded-[26px] p-5 sm:p-7 relative overflow-hidden shadow-xl">
+              <div className="bg-slate-900 text-white rounded-2xl sm:rounded-2xl p-5 sm:p-7 relative overflow-hidden shadow-sm">
                 <div className="absolute top-0 right-0 w-28 h-28 bg-white/5 rounded-bl-[70px] pointer-events-none" />
                 <div className="absolute bottom-0 left-0 w-16 h-16 bg-indigo-500/10 rounded-tr-[40px] pointer-events-none" />
                 <div className="relative z-10">
@@ -433,9 +434,9 @@ export default function AiSearchClient({
                       <BarChart2 size={15} className="text-white" />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="font-black text-white text-sm sm:text-base leading-none">AI 종합 분석 결과</h2>
+                      <h2 className="font-bold text-white text-sm sm:text-base leading-none">AI 종합 분석 결과</h2>
                       {/* truncate 로 긴 검색어 헤더 이탈 방지 */}
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 truncate">
+                      <p className="text-xs font-bold text-slate-500 tracking-normal mt-0.5 truncate">
                         SEARCH SUMMARY — "{query}"
                       </p>
                     </div>
@@ -444,7 +445,7 @@ export default function AiSearchClient({
                   {keywords.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mb-3">
                       {keywords.map((kw, i) => (
-                        <span key={i} className="px-2.5 py-1 bg-white/10 text-slate-300 rounded-full text-[10px] font-black border border-white/10">#{kw}</span>
+                        <span key={i} className="px-2.5 py-1 bg-white/10 text-slate-300 rounded-full text-xs font-bold border border-white/10">#{kw}</span>
                       ))}
                     </div>
                   )}
@@ -461,13 +462,13 @@ export default function AiSearchClient({
                     ].map((col) => (
                       <div key={col.letter} className="bg-white/[0.07] rounded-xl p-3 sm:p-4 border border-white/10">
                         <div className="flex items-center gap-1.5 mb-1.5">
-                          <span className={`w-5 h-5 rounded-md ${col.color} flex items-center justify-center text-[9px] font-black text-white shrink-0`}>{col.letter}</span>
-                          <span className="text-[10px] font-black text-slate-400 leading-none" style={{ wordBreak: "keep-all" }}>{col.label}</span>
+                          <span className={`w-5 h-5 rounded-md ${col.color} flex items-center justify-center text-xs font-bold text-white shrink-0`}>{col.letter}</span>
+                          <span className="text-xs font-bold text-slate-500 leading-none" style={{ wordBreak: "keep-all" }}>{col.label}</span>
                         </div>
-                        <p className="text-xl sm:text-2xl font-black text-white tabular-nums">
-                          {col.results.length}<span className="text-xs text-slate-400 ml-1">개</span>
+                        <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
+                          {col.results.length}<span className="text-xs text-slate-500 ml-1">개</span>
                         </p>
-                        <p className="text-[10px] font-bold text-slate-400 mt-0.5">
+                        <p className="text-xs font-bold text-slate-500 mt-0.5">
                           평균 관련도 <span className={col.textColor}>{avgScore(col.results)}%</span>
                         </p>
                       </div>
@@ -484,14 +485,14 @@ export default function AiSearchClient({
                       <FileSpreadsheet size={16} />
                     </div>
                     <div className="min-w-0">
-                      <p className="font-black text-slate-800 text-sm">검색 결과 내보내기</p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-0.5" style={{ wordBreak: "keep-all" }}>
+                      <p className="font-bold text-slate-800 text-sm">검색 결과 내보내기</p>
+                      <p className="text-xs font-bold text-slate-500 mt-0.5" style={{ wordBreak: "keep-all" }}>
                         바이어/셀러 목록 + AI 분석 요약 · Excel (.xlsx)
                       </p>
                     </div>
                   </div>
                   <button onClick={downloadExcel}
-                    className="tt w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-md hover:bg-emerald-700 transition-colors">
+                    className="tt w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:bg-emerald-700 transition-colors">
                     <Download size={13} /> 엑셀 다운로드 (.xlsx)
                   </button>
                 </div>
@@ -501,7 +502,7 @@ export default function AiSearchClient({
               {isFallback && (
                 <div className="flex items-start gap-2.5 px-4 py-3 bg-amber-50 border border-amber-100 rounded-xl">
                   <AlertCircle size={13} className="text-amber-500 shrink-0 mt-0.5" />
-                  <p className="text-[11px] font-bold text-amber-600" style={{ wordBreak: "keep-all" }}>
+                  <p className="text-xs font-bold text-amber-600" style={{ wordBreak: "keep-all" }}>
                     일부 결과는 원페이저 정보가 부족해 정확도가 낮을 수 있습니다.
                   </p>
                 </div>
@@ -540,7 +541,7 @@ function ResultColumns({ buyerResults, sellerResults, ResultCard, ColumnHeader }
   const Empty = ({ label }: { label: string }) => (
     <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center">
       <Search size={22} className="mx-auto text-slate-200 mb-2" />
-      <p className="text-sm font-bold text-slate-400">{label}</p>
+      <p className="text-sm font-bold text-slate-500">{label}</p>
     </div>
   );
 
@@ -551,14 +552,14 @@ function ResultColumns({ buyerResults, sellerResults, ResultCard, ColumnHeader }
         <div className="flex bg-white rounded-2xl border border-slate-100 p-1 mb-4 shadow-sm">
           {cols.map((c) => (
             <button key={c.key} onClick={() => setTab(c.key)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-black transition-all ${
-                tab === c.key ? `${c.activeCls} text-white shadow-md` : "text-slate-400"
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                tab === c.key ? `${c.activeCls} text-white shadow-sm` : "text-slate-500"
               }`}
               style={{ minHeight: "44px" }}
             >
               <c.Icon size={13} />
               <span style={{ wordBreak: "keep-all" }}>{c.label}</span>
-              <span className={`w-5 h-5 rounded-full text-[9px] font-black flex items-center justify-center ${tab === c.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
+              <span className={`w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center ${tab === c.key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
                 {c.results.length}
               </span>
             </button>
@@ -596,42 +597,13 @@ function ResultColumns({ buyerResults, sellerResults, ResultCard, ColumnHeader }
 function DetailModal({ item, onClose }: { item: SearchResultItem; onClose: () => void }) {
   const sc = getScoreStyle(item.matchScore);
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-slate-900/70 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white w-full sm:max-w-xl overflow-y-auto rounded-t-[28px] sm:rounded-[24px] shadow-2xl"
-        style={{ maxHeight: "88dvh" }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* 모바일 드래그 핸들 */}
-        <div className="sm:hidden flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 bg-slate-200 rounded-full" />
-        </div>
-
-        {/* 헤더 */}
-        <div className="sticky top-0 bg-white/95 backdrop-blur-md px-5 py-3.5 border-b border-slate-100 flex justify-between items-center">
-          <div className="min-w-0 flex-1 pr-3">
-            <p className="font-black text-slate-900 text-sm leading-snug"
-              style={{ wordBreak: "keep-all", overflowWrap: "anywhere" }}>
-              {item.companyName}
-            </p>
-            {item.basicInfo?.industry && (
-              <p className="text-[11px] font-bold text-slate-400 mt-0.5 truncate">{item.basicInfo.industry}</p>
-            )}
-          </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 transition-colors shrink-0 flex items-center justify-center" style={{ minWidth: "44px", minHeight: "44px" }}>
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="p-5 space-y-3.5" style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}>
+    <WorkDialog title={item.companyName} close={onClose}>
+        {item.basicInfo?.industry && <p>{item.basicInfo.industry}</p>}
           {/* 점수 */}
           <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <div className="shrink-0">
-              <p className="text-[10px] font-black text-slate-400 uppercase">관련도 점수</p>
-              <p className="text-3xl font-black text-slate-900 tabular-nums">{item.matchScore}%</p>
+              <p className="text-xs font-bold text-slate-500 uppercase">관련도 점수</p>
+              <p className="text-3xl font-bold text-slate-900 tabular-nums">{item.matchScore}%</p>
             </div>
             <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
               <div className={`h-full ${sc.bar}`} style={{ width: `${item.matchScore}%` }} />
@@ -644,14 +616,14 @@ function DetailModal({ item, onClose }: { item: SearchResultItem; onClose: () =>
               {[item.basicInfo.industry, item.basicInfo.stage, item.basicInfo.tech, item.basicInfo.product]
                 .filter(v => v && v !== "미지정" && v !== "미정" && v !== "정보 없음" && v !== "미등록")
                 .map((v, i) => (
-                  <span key={i} className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-[11px] font-black rounded-lg border border-indigo-100 max-w-[160px] truncate">{v}</span>
+                  <span key={i} className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg border border-indigo-100 max-w-[160px] truncate">{v}</span>
                 ))}
             </div>
           )}
 
           {/* AI 이유 */}
           <div className="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
-            <p className="text-[10px] font-black text-indigo-500 uppercase mb-2 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-indigo-500 uppercase mb-2 flex items-center gap-1.5">
               <Sparkles size={10} /> AI 분석 이유
             </p>
             <p className="text-sm font-medium text-slate-700 leading-relaxed"
@@ -669,7 +641,7 @@ function DetailModal({ item, onClose }: { item: SearchResultItem; onClose: () =>
             { label: "비즈니스 모델",           value: item.bizModel },
           ].filter(f => f.value).map(f => (
             <div key={f.label} className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-              <p className="text-[10px] font-black text-slate-400 uppercase mb-1.5">{f.label}</p>
+              <p className="text-xs font-bold text-slate-500 uppercase mb-1.5">{f.label}</p>
               <p className="text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-line"
                 style={{ wordBreak: "keep-all", overflowWrap: "anywhere" }}>
                 {f.value}
@@ -680,7 +652,7 @@ function DetailModal({ item, onClose }: { item: SearchResultItem; onClose: () =>
           {/* 웹 정보 */}
           {item.webInfo && !item.webInfo.includes("부족") && (
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100">
-              <p className="text-[10px] font-black text-slate-400 uppercase mb-1.5 flex items-center gap-1.5">
+              <p className="text-xs font-bold text-slate-500 uppercase mb-1.5 flex items-center gap-1.5">
                 <Globe size={10} /> 웹 참고 정보
               </p>
               <p className="text-xs font-medium text-slate-600 leading-relaxed"
@@ -694,28 +666,26 @@ function DetailModal({ item, onClose }: { item: SearchResultItem; onClose: () =>
           <div className="flex gap-2 pt-1">
             {item.websiteUrl && (
               <a href={item.websiteUrl} target="_blank" rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-1.5 bg-slate-900 text-white py-3 rounded-2xl text-xs font-black hover:bg-indigo-600 transition-colors"
+                className="flex-1 flex items-center justify-center gap-1.5 bg-slate-900 text-white py-3 rounded-2xl text-xs font-bold hover:bg-indigo-600 transition-colors"
                 style={{ minHeight: "44px" }}>
                 <Globe size={13} /> 웹사이트
               </a>
             )}
             {item.pitchDeckUrl && (
               <a href={item.pitchDeckUrl} target="_blank" rel="noopener noreferrer"
-                className="flex-[2] flex items-center justify-center gap-1.5 bg-indigo-600 text-white py-3 rounded-2xl text-xs font-black hover:bg-indigo-700 transition-colors"
+                className="flex-[2] flex items-center justify-center gap-1.5 bg-indigo-600 text-white py-3 rounded-2xl text-xs font-bold hover:bg-indigo-700 transition-colors"
                 style={{ minHeight: "44px" }}>
                 <FileText size={13} /> Pitch Deck 보기
               </a>
             )}
             {!item.websiteUrl && !item.pitchDeckUrl && item.email && (
-              <div className="flex-1 flex items-center justify-center gap-1.5 bg-slate-50 text-slate-600 py-3 rounded-2xl text-xs font-black border border-slate-200 min-w-0"
+              <div className="flex-1 flex items-center justify-center gap-1.5 bg-slate-50 text-slate-600 py-3 rounded-2xl text-xs font-bold border border-slate-200 min-w-0"
                 style={{ minHeight: "44px" }}>
                 <Info size={13} className="shrink-0" />
                 <span className="truncate">{item.email}</span>
               </div>
             )}
           </div>
-        </div>
-      </div>
-    </div>
+    </WorkDialog>
   );
 }

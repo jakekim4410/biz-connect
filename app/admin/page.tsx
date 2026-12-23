@@ -25,7 +25,7 @@ import s from "./operations.module.css";
 const tabs = [
   ["home", "운영 홈"],
   ["users", "회원 관리"],
-  ["reservations", "슬롯 관리"],
+  ["reservations", "시간 관리"],
   ["matches", "매칭 관리"],
 ] as const;
 const url = (id: string) => (id === "home" ? "/admin" : "/admin?tab=" + id);
@@ -83,7 +83,7 @@ async function Overview() {
         <Link href={url("reservations")}>
           <CalendarDays />
           <div>
-            다가오는 슬롯
+            다가오는 미팅 시간
             {slots.length ? (
               slots.map((item, i) => (
                 <span key={i}>
@@ -92,7 +92,7 @@ async function Overview() {
                 </span>
               ))
             ) : (
-              <span>예정된 슬롯이 없습니다</span>
+              <span>예정된 미팅 시간이 없습니다</span>
             )}
           </div>
           <ChevronRight />

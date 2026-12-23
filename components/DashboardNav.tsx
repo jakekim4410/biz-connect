@@ -3,15 +3,7 @@
 import { useRef, type ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n";
-import {
-  Search,
-  Inbox,
-  CalendarDays,
-  UserRound,
-  ArrowUpRight,
-  Plus,
-} from "lucide-react";
-
+import { ArrowUpRight, Plus } from "lucide-react";
 type Item = {
   id: string;
   icon: ReactNode;
@@ -37,25 +29,21 @@ export default function DashboardNav({
   const groups = [
     {
       name: en ? "Discover" : "파트너 찾기",
-      icon: Search,
       ids: ["directory", "available", "available-seller-slots"],
       links: [["/hub", en ? "Suggested partners" : "추천 파트너"]],
     },
     {
       name: en ? "Requests" : "미팅 요청",
-      icon: Inbox,
       ids: ["pending", "direct", "received-requests", "rejected"],
       links: [["/hub?view=offers", en ? "Time proposals" : "일정 조율"]],
     },
     {
       name: en ? "Schedule" : "내 일정",
-      icon: CalendarDays,
       ids: ["confirmed", "my-slots", "generator", "slot-generator"],
       links: [["/hub?view=results", en ? "Follow-up" : "후속 관리"]],
     },
     {
       name: en ? "Account" : "내 정보",
-      icon: UserRound,
       ids: ["profile", "team", "analytics"],
       links: [],
     },
@@ -72,9 +60,9 @@ export default function DashboardNav({
     <nav
       ref={nav}
       aria-label={en ? "Workspace" : "업무 메뉴"}
-      className="work-menu sticky top-16 z-40 bg-white mb-5 border border-slate-200 rounded-2xl shadow-sm"
+      className="work-menu sticky top-16 z-40 bg-white"
     >
-      <div className="work-primary grid grid-cols-5 gap-1 p-1.5 md:p-2">
+      <div className="work-primary">
         {groups.map((group) => {
           const sections = items.filter((i) => group.ids.includes(i.id));
           const unread = sections.some((i) => i.alertCount);
@@ -88,18 +76,16 @@ export default function DashboardNav({
                 if (first && (current !== group || active === create?.id))
                   choose(first.id);
               }}
-              className="flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 rounded-xl py-2 text-[11px] sm:text-sm font-bold text-white"
             >
               <span className="relative">
-                <group.icon size={18} />
+                {group.name}
                 {unread && (
                   <span
                     aria-label={en ? "New" : "새 소식"}
-                    className="absolute -top-1 -right-1.5 rounded-full size-2 bg-rose-500 ring-1 ring-white"
+                    className="absolute -top-1 -right-1 size-1.5 rounded-full bg-rose-500"
                   />
                 )}
               </span>
-              {group.name}
             </button>
           );
         })}
@@ -108,14 +94,14 @@ export default function DashboardNav({
             type="button"
             onClick={() => choose(create.id)}
             aria-pressed={active === create.id}
-            className="flex flex-col lg:flex-row gap-1 items-center justify-center work-add rounded-xl text-[11px] sm:text-sm font-bold"
+            className="work-add"
           >
             <Plus size={18} />
             {en ? "Add time" : "시간 등록"}
           </button>
         )}
       </div>
-      <div className="work-actions flex flex-wrap items-center gap-x-1 border-t border-slate-100 px-2 py-1">
+      <div className="work-actions">
         {current.ids.map((id) => {
           const item = items.find((i) => i.id === id);
           if (!item || item === create) return null;

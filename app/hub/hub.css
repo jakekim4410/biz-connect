@@ -1,5 +1,5 @@
 .hub {
-  background: #f5f8fd;
+  background: white;
   color: #112446;
   min-height: 100dvh;
   font-size: 14px;
@@ -31,30 +31,6 @@
 }
 .hub .account-banner p {
   color: #d1e6ff;
-}
-.hub nav {
-  position: sticky;
-  top: 64px;
-  background: white;
-  border-radius: 16px;
-  padding: 6px;
-  margin: 16px 0 24px;
-  z-index: 5;
-  box-shadow: 0 5px 16px #132a5910;
-}
-.hub nav a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  gap: 8px;
-  padding: 14px 4px;
-  color: #546a86;
-  border-radius: 12px;
-}
-.hub nav a[aria-current] {
-  background: #154de1;
-  color: white;
 }
 .hub h2 {
   font-weight: 750;
@@ -226,25 +202,6 @@
   .hub .shell {
     padding: 14px 14px 120px;
   }
-  .hub nav {
-    position: fixed;
-    bottom: 0;
-    top: auto;
-    left: 0;
-    right: 0;
-    gap: 0;
-    margin: 0;
-    border-radius: 15px 15px 0 0;
-    box-shadow: 0 -5px 20px #132a5914;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .hub nav a {
-    flex-direction: column;
-    font-size: 11px;
-    padding: 9px 1px;
-    gap: 5px;
-    text-align: center;
-  }
   .hub .metrics {
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
@@ -283,26 +240,6 @@
 .hub .account-banner {
   border-radius: 16px;
   padding: 32px;
-}
-.hub nav {
-  border: 1px solid #dce5f3;
-  box-shadow: 0 6px 22px -16px #1737634d;
-}
-.hub nav a {
-  min-height: 46px;
-  border-radius: 10px;
-  font-weight: 650;
-}
-.hub nav a:hover:not([aria-current]) {
-  background: #edf4ff;
-  color: #1349ca;
-}
-.hub nav a[aria-current] {
-  background: #0b2050;
-  box-shadow: inset 0 -3px #29cabd;
-}
-.hub nav a[aria-current] svg {
-  color: #81f4e0;
 }
 .hub .metrics a,
 .hub article {
@@ -366,47 +303,11 @@
   .hub .member-search select {
     flex: 1;
   }
-  .hub nav {
-    box-shadow: 0 -6px 22px -10px #19335229;
-  }
-  .hub nav a {
-    font-size: 12px;
-  }
 }
 
 .hub .shell {
   width: min(1200px, 92%);
   padding-inline: 0;
-}
-.hub nav {
-  background: #111252;
-  border: 0;
-  gap: 4px;
-  padding: 8px;
-  z-index: 35;
-}
-.hub nav a {
-  color: white;
-  padding: 10px 4px;
-  min-height: 44px;
-}
-.hub nav a svg {
-  color: #77f6e7;
-}
-.hub nav a[aria-current] {
-  background: #273387;
-  box-shadow: inset 0 -3px #bafa49;
-}
-.hub nav a[aria-current] svg {
-  color: #c3ff50;
-}
-.hub nav a:hover:not([aria-current]) {
-  background: #ffffff15;
-  color: white;
-}
-.hub nav a:focus-visible {
-  outline-offset: -2px;
-  outline-color: #62f7df;
 }
 .hub .access-pass {
   background: white;
@@ -442,21 +343,46 @@
   background: #263bcd;
 }
 @media (max-width: 700px) {
-  .hub nav {
-    position: sticky;
-    top: 64px;
-    bottom: auto;
-    gap: 1px;
-    margin: 16px 0;
-    padding: 5px;
-    border-radius: 14px;
-  }
-  .hub nav a {
-    font-size: 11px;
-    padding: 8px 1px;
-    min-width: 0;
-  }
   .hub .shell {
     padding-bottom: 48px;
+  }
+}
+
+.hub nav {
+  position: sticky;
+  top: 64px;
+  z-index: 35;
+  background: white;
+  border-bottom: 1px solid #dfe7f4;
+  margin: 14px 0 24px;
+  gap: clamp(16px, 3vw, 44px);
+}
+.hub nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 640;
+  color: #415673;
+  font-size: 15px;
+  min-height: 56px;
+}
+.hub nav a:is([aria-current], :hover) {
+  color: #10104b;
+  box-shadow: inset 0 -3px #0ecdbb;
+}
+@media (max-width: 720px) {
+  .hub nav {
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .hub nav a {
+    min-width: 0;
+    text-align: center;
+    min-height: 50px;
+    font-size: clamp(11px, 3.3vw, 14px);
+    letter-spacing: -0.045em;
+  }
+  .hub nav a svg {
+    display: none;
   }
 }

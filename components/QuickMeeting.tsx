@@ -81,7 +81,7 @@ export default function QuickMeeting() {
     }
   }
   return (
-    <section className="bg-white border-b border-slate-200 text-slate-900">
+    <section className="meeting-tools bg-white border-b border-slate-200 text-slate-900">
       <div className="mx-auto w-[92%] max-w-[1200px] py-3">
         <div className="flex items-center gap-2 flex-wrap">
           <button

@@ -44,19 +44,19 @@ export default async function MeetingsPage() {
   }
 
   return (
-    <div className="workspace min-h-screen bg-[#f5f8fd] p-4 md:p-8 text-slate-900 font-sans">
-      <div className="max-w-5xl mx-auto">
+    <div className="workspace member-dashboard min-h-screen text-slate-900 font-sans">
+      <div className="mx-auto">
         <div className="account-banner mb-6"><span>BizConnect</span><h1>미팅 현황</h1></div>
 
         <div className="grid gap-4">
           {meetings.map((meeting: any) => (
-            <div key={meeting.id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <div className={`w-24 text-center py-1.5 rounded-full text-xs font-black uppercase ${
+            <div key={meeting.id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
+              <div className="flex flex-wrap items-center gap-4 min-w-0 [overflow-wrap:anywhere]">
+                <div className={`w-24 text-center py-1.5 rounded-full text-xs font-bold uppercase ${
                   meeting.status === 'ACCEPTED' ? 'bg-emerald-100 text-emerald-700' :
                   meeting.status === 'REJECTED' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
                 }`}>
-                  {meeting.status}
+                  {meeting.status === "PENDING" ? "검토 중" : meeting.status === "REJECTED" ? "거절" : ["ACCEPTED","CONFIRMED"].includes(meeting.status) ? "확정" : meeting.status}
                 </div>
                 
                 <div>
@@ -65,7 +65,7 @@ export default async function MeetingsPage() {
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-sm text-slate-500">
                     <span className="font-bold text-indigo-600">
-                      {meeting.timeSlot ? new Date(meeting.timeSlot.startTime).toLocaleString() : "시간 미정 (Direct Request)"}
+                      {meeting.timeSlot ? new Date(meeting.timeSlot.startTime).toLocaleString() : "시간 협의 중"}
                     </span>
                     {meeting.status === "ACCEPTED" && (
                       <span className="flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded text-indigo-700 font-bold">
@@ -81,7 +81,7 @@ export default async function MeetingsPage() {
                   <form action={updateStatus}>
                     <input type="hidden" name="meetingId" value={meeting.id} />
                     <input type="hidden" name="status" value="ACCEPTED" />
-                    <button className="bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold hover:bg-emerald-600 transition">수락</button>
+                    <button className="bg-[#10104b] text-white px-4 py-2 rounded-xl font-bold hover:bg-blue-700 transition">수락</button>
                   </form>
                   <form action={updateStatus}>
                     <input type="hidden" name="meetingId" value={meeting.id} />

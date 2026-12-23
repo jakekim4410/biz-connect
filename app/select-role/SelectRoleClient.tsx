@@ -27,7 +27,7 @@ const dashboards: {
     border: "border-indigo-400/30",
     badgeBg: "bg-indigo-100",
     badgeText: "text-indigo-700",
-    glow: "shadow-indigo-500/20",
+    glow: "shadow-sm",
   },
   {
     key: "buyer",
@@ -47,7 +47,7 @@ const dashboards: {
     border: "border-rose-400/30",
     badgeBg: "bg-rose-100",
     badgeText: "text-rose-700",
-    glow: "shadow-rose-500/20",
+    glow: "shadow-sm",
   },
 ];
 
@@ -75,7 +75,7 @@ export default function SelectRoleClient({ name }: Props) {
         {/* Header */}
         <div className="text-center mb-12">
           {/* Admin badge */}
-          <div className="inline-flex items-center gap-2 bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-black tracking-widest uppercase px-4 py-2 rounded-full mb-5 shadow-sm">
+          <div className="inline-flex items-center gap-2 bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold tracking-normal uppercase px-4 py-2 rounded-full mb-5 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse inline-block" />
             {sr?.greeting ?? "어드민으로 로그인되었습니다"}
           </div>
@@ -85,7 +85,7 @@ export default function SelectRoleClient({ name }: Props) {
             {sr?.subtitle ?? "접근할 대시보드 유형을 선택해주세요."}
           </p>
           {name && (
-            <p className="text-slate-400 text-xs mt-1 font-medium">
+            <p className="text-slate-500 text-xs mt-1 font-medium">
               👋 {name}
             </p>
           )}
@@ -107,10 +107,10 @@ export default function SelectRoleClient({ name }: Props) {
                 onMouseLeave={() => setHoveredKey(null)}
                 disabled={!!loadingKey}
                 className={`
-                  relative group text-left rounded-[28px] p-0 border overflow-hidden
+                  relative group text-left rounded-2xl p-0 border overflow-hidden
                   transition-all duration-300 ease-out
                   ${border}
-                  ${isHovered ? `scale-[1.03] shadow-2xl ${glow}` : "scale-100 shadow-lg shadow-slate-200/60"}
+                  ${isHovered ? `scale-[1.03] shadow-sm ${glow}` : "scale-100 shadow-sm"}
                   ${isLoading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"}
                   bg-white/80 backdrop-blur-xl
                 `}
@@ -124,7 +124,7 @@ export default function SelectRoleClient({ name }: Props) {
                   <div
                     className={`
                       w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-4
-                      bg-gradient-to-br ${gradient} shadow-md
+                      bg-gradient-to-br ${gradient} shadow-sm
                       transition-transform duration-300
                       ${isHovered ? "scale-110 rotate-3" : "scale-100 rotate-0"}
                     `}
@@ -145,12 +145,12 @@ export default function SelectRoleClient({ name }: Props) {
                   </div>
 
                   {/* Badge */}
-                  <span className={`inline-block text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full mb-3 ${badgeBg} ${badgeText}`}>
+                  <span className={`inline-block text-xs font-bold tracking-normal px-2 py-0.5 rounded-full mb-3 ${badgeBg} ${badgeText}`}>
                     {key.toUpperCase()}
                   </span>
 
                   {/* Title */}
-                  <h2 className="text-lg font-black text-slate-900 tracking-tight leading-snug mb-1">
+                  <h2 className="text-lg font-bold text-slate-900 tracking-tight leading-snug mb-1">
                     {sr?.[titleKey] ?? key}
                   </h2>
 
@@ -162,7 +162,7 @@ export default function SelectRoleClient({ name }: Props) {
                   {/* Arrow */}
                   <div
                     className={`
-                      mt-5 flex items-center gap-1 text-xs font-black
+                      mt-5 flex items-center gap-1 text-xs font-bold
                       transition-all duration-300
                       ${isHovered ? "translate-x-1 opacity-100" : "opacity-60"}
                       bg-gradient-to-r ${gradient} bg-clip-text text-transparent
@@ -180,7 +180,7 @@ export default function SelectRoleClient({ name }: Props) {
         </div>
 
         {/* Footer hint */}
-        <p className="text-center text-slate-400 text-[11px] font-bold mt-10 tracking-wider uppercase">
+        <p className="text-center text-slate-500 text-xs font-bold mt-10 tracking-wider uppercase">
           BizConnect Admin Access — All Dashboards Available
         </p>
       </div>

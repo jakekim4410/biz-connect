@@ -308,14 +308,14 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
 
   if (loading)
     return (
-      <div className="h-[min(500px,50dvh)] flex items-center justify-center bg-slate-50/50 rounded-[32px] border border-slate-100 italic font-bold text-slate-300">
+      <div className="h-[min(500px,50dvh)] flex items-center justify-center bg-slate-50/50 rounded-2xl border border-slate-100 font-bold text-slate-300">
         <RefreshCw className="animate-spin mr-2" size={18} />{" "}
         {isEn ? "Loading..." : "불러오는 중..."}
       </div>
     );
 
   return (
-    <div className="flex flex-col h-[min(600px,calc(90dvh-140px))] min-h-[190px] bg-white rounded-[32px] overflow-hidden shadow-2xl border border-slate-100 flex-1 relative group/chat transition-all duration-500 hover:shadow-indigo-100/50">
+    <div className="flex flex-col h-[min(600px,calc(90dvh-140px))] min-h-[190px] bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex-1 relative group/chat transition-all duration-500 hover:shadow-sm">
       {/* 헤더 */}
       <div className="px-6 py-4 bg-white/80 backdrop-blur-md border-b border-slate-50 flex justify-between items-center z-10 shrink-0">
         <div className="flex items-center gap-3">
@@ -323,10 +323,10 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
             <Send size={14} className="rotate-[-20deg]" />
           </div>
           <div>
-            <h4 className="text-[13px] font-black text-slate-800 tracking-tight">
+            <h4 className="text-[13px] font-bold text-slate-800 tracking-tight">
               {isEn ? "Match Connect" : "미팅 다이렉트 챗"}
               {meeting?.pic && (
-                <span className="ml-2 text-[10px] font-black text-indigo-500 bg-indigo-50 px-1.5 py-0.5 rounded-md border border-indigo-100 uppercase">
+                <span className="ml-2 text-xs font-bold text-indigo-500 bg-indigo-50 px-1.5 py-0.5 rounded-md border border-indigo-100 uppercase">
                   PIC:{" "}
                   {isEn && meeting.pic.nameEn
                     ? meeting.pic.nameEn
@@ -342,7 +342,7 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
                     : "size-2 rounded-full bg-amber-500"
                 }
               ></div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none">
+              <span className="text-xs font-bold text-slate-500 tracking-normal leading-none">
                 {connected
                   ? isEn
                     ? "Connected"
@@ -362,7 +362,7 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
         </div>
         <button
           onClick={() => refresh.current()}
-          className="p-2.5 text-slate-400 hover:bg-slate-50 rounded-xl transition-all active:scale-95"
+          className="p-2.5 text-slate-500 hover:bg-slate-50 rounded-xl transition-all active:scale-95"
           title={isEn ? "Refresh" : "새로고침"}
         >
           <RefreshCw size={14} className={queue.length ? "animate-spin" : ""} />
@@ -385,10 +385,10 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
               <Send size={28} className="translate-x-1" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-black">
+              <p className="text-sm font-bold">
                 {isEn ? "Start a conversation" : "대화를 시작해보세요"}
               </p>
-              <p className="text-[11px] font-bold mt-1">
+              <p className="text-xs font-bold mt-1">
                 {isEn
                   ? "Only meeting participants can view this chat"
                   : "해당 미팅 참여자만 대화를 볼 수 있습니다"}
@@ -410,7 +410,7 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
                 {msg.showDateSeparator && (
                   <div className="flex items-center justify-center my-8">
                     <div className="flex-1 h-[1px] bg-slate-100"></div>
-                    <div className="px-4 py-1.5 bg-slate-100/50 rounded-full text-[10px] font-black text-slate-400 uppercase tracking-widest mx-4">
+                    <div className="px-4 py-1.5 bg-slate-100/50 rounded-full text-xs font-bold text-slate-500 tracking-normal mx-4">
                       {formatDateLabel(msgDate)}
                     </div>
                     <div className="flex-1 h-[1px] bg-slate-100"></div>
@@ -423,12 +423,12 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
                   {/* 발신자 정보 (그룹화 안된 경우에만) */}
                   {showMetadata && !isMe && (
                     <div className="flex items-center gap-2 mb-1.5 ml-1">
-                      <div className="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0 font-black text-[10px] text-indigo-600 shadow-sm uppercase">
+                      <div className="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center shrink-0 font-bold text-xs text-indigo-600 shadow-sm uppercase">
                         {msg.sender.companyName?.[0] || "S"}
                       </div>
-                      <span className="text-[11px] font-black text-slate-600">
+                      <span className="text-xs font-bold text-slate-600">
                         {msg.sender.companyName}{" "}
-                        <span className="text-slate-400 font-bold opacity-70">
+                        <span className="text-slate-500 font-bold opacity-70">
                           · {senderName}
                         </span>
                       </span>
@@ -440,16 +440,16 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
                     className={`group relative max-w-[85%] flex items-end gap-2 ${isMe ? "flex-row-reverse" : "flex-row"}`}
                   >
                     <div
-                      className={`whitespace-pre-wrap [overflow-wrap:anywhere] min-w-0 px-4 py-2.5 rounded-[20px] text-[13px] font-bold leading-relaxed shadow-sm transition-all duration-300 ${
+                      className={`whitespace-pre-wrap [overflow-wrap:anywhere] min-w-0 px-4 py-2.5 rounded-2xl text-[13px] font-bold leading-relaxed shadow-sm transition-all duration-300 ${
                         isMe
-                          ? "bg-indigo-600 text-white rounded-tr-[4px] hover:shadow-lg hover:shadow-indigo-200"
-                          : "bg-white text-slate-700 border border-slate-100 rounded-tl-[4px] hover:shadow-md hover:border-slate-200"
+                          ? "bg-indigo-600 text-white rounded-tr-[4px] hover:shadow-sm hover:shadow-sm"
+                          : "bg-white text-slate-700 border border-slate-100 rounded-tl-[4px] hover:shadow-sm hover:border-slate-200"
                       } ${msg.isGrouped && !isMe ? "rounded-tl-[20px]" : ""} ${msg.isGrouped && isMe ? "rounded-tr-[20px]" : ""}`}
                     >
                       {msg.content}
                     </div>
 
-                    <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap mb-1 opacity-100 min-w-fit">
+                    <span className="text-xs font-bold text-slate-500 whitespace-nowrap mb-1 opacity-100 min-w-fit">
                       {msg.pending
                         ? msg.failed
                           ? isEn
@@ -473,7 +473,7 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
       {hasNewMessage && (
         <button
           onClick={scrollToBottom}
-          className="absolute bottom-24 left-1/2 -translate-x-1/2 px-4 py-2.5 bg-slate-900 text-white rounded-full text-[11px] font-black shadow-2xl flex items-center gap-2 z-20 hover:bg-indigo-600 transition-colors"
+          className="absolute bottom-24 left-1/2 -translate-x-1/2 px-4 py-2.5 bg-slate-900 text-white rounded-full text-xs font-bold shadow-sm flex items-center gap-2 z-20 hover:bg-indigo-600 transition-colors"
         >
           <ChevronDown size={14} />
           {isEn ? "New Message Below" : "새로 도착한 메시지"}
@@ -502,7 +502,7 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
         onSubmit={handleSend}
         className="p-4 bg-white border-t border-slate-50 z-10 shrink-0"
       >
-        <div className="relative flex items-end gap-2 bg-slate-50 p-1.5 rounded-[24px] border border-slate-100 focus-within:bg-white focus-within:border-indigo-200 focus-within:ring-4 focus-within:ring-indigo-50 transition-all duration-300">
+        <div className="relative flex items-end gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-100 focus-within:bg-white focus-within:border-indigo-200 focus-within:ring-4 focus-within:ring-indigo-50 transition-all duration-300">
           <textarea
             maxLength={4000}
             rows={1}
@@ -524,12 +524,12 @@ export default function MeetingChat({ meetingId, currentUser, meeting }: any) {
                 ? "Type a secret match message..."
                 : "매칭 메시지를 입력하세요..."
             }
-            className="min-w-0 flex-1 bg-transparent border-none focus:ring-0 px-4 py-3 text-[13px] font-bold text-slate-800 outline-none resize-none max-h-32 custom-scrollbar placeholder:text-slate-400"
+            className="min-w-0 flex-1 bg-transparent border-none focus:ring-0 px-4 py-3 text-[13px] font-bold text-slate-800 outline-none resize-none max-h-32 custom-scrollbar placeholder:text-slate-500"
           />
           <button
             disabled={!input.trim() || head?.failed}
             aria-label={isEn ? "Send" : "전송"}
-            className="w-11 h-11 bg-indigo-600 text-white rounded-full shadow-lg shadow-indigo-100 hover:bg-slate-900 disabled:opacity-30 disabled:hover:bg-indigo-600 flex items-center justify-center shrink-0 transition-all duration-300 active:scale-90"
+            className="w-11 h-11 bg-indigo-600 text-white rounded-full shadow-sm hover:bg-slate-900 disabled:opacity-30 disabled:hover:bg-indigo-600 flex items-center justify-center shrink-0 transition-all duration-300 active:scale-90"
           >
             {queue.length ? (
               <RefreshCw size={16} className="animate-spin" />

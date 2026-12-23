@@ -87,7 +87,7 @@ export default function AiSearchResultCard({
 
   const iconStyles = {
     error:    "text-rose-400",
-    empty:    "text-slate-400",
+    empty:    "text-slate-500",
     fallback: "text-amber-500",
     success:  "text-indigo-500",
   };
@@ -115,18 +115,18 @@ export default function AiSearchResultCard({
 
       {/* ── 헤더 ── */}
       <div
-        className={`rounded-[20px] p-4 flex items-center justify-between border ${headerStyles[headerState]}`}
+        className={`rounded-2xl p-4 flex items-center justify-between border ${headerStyles[headerState]}`}
       >
         <div className="flex items-center gap-3">
           <Sparkles size={16} className={iconStyles[headerState]} />
-          <span className={`text-sm font-black ${textStyles[headerState]}`}>
+          <span className={`text-sm font-bold ${textStyles[headerState]}`}>
             {headerLabel[headerState]}
           </span>
         </div>
 
         {results.length > 0 && (
           <span
-            className={`px-3 py-1.5 rounded-full text-xs font-black ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold ${
               avgScore >= 70
                 ? "bg-indigo-100 text-indigo-700"
                 : avgScore >= 50
@@ -141,7 +141,7 @@ export default function AiSearchResultCard({
 
       {/* ── 결과 카드 리스트 ── */}
       {results.length > 0 && (
-        <div className="bg-white rounded-[24px] border border-slate-100 overflow-hidden shadow-sm">
+        <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
           <div className="divide-y divide-slate-100">
             {results.map((result, idx) => {
               const score = result.matchScore ?? 0;
@@ -156,7 +156,7 @@ export default function AiSearchResultCard({
                   <div className="flex items-start gap-4">
 
                     {/* 순위 번호 */}
-                    <div className="w-9 h-9 rounded-[10px] bg-slate-900 text-white flex items-center justify-center font-black text-xs shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
                       {idx + 1}
                     </div>
 
@@ -164,19 +164,19 @@ export default function AiSearchResultCard({
 
                       {/* 회사명 + 배지들 */}
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h4 className="font-black text-slate-800 text-base">
+                        <h4 className="font-bold text-slate-800 text-base">
                           {result.companyName}
                         </h4>
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${scoreColor.badge}`}>
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${scoreColor.badge}`}>
                           {score}{locale === "ko" ? "점" : "pt"}
                         </span>
                         {!matched && (
-                          <span className="px-2 py-0.5 bg-slate-100 text-slate-400 text-[9px] font-black rounded-md">
+                          <span className="px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-bold rounded-md">
                             {locale === "ko" ? "DB 미등록" : "Not in DB"}
                           </span>
                         )}
                         {isFallback && (
-                          <span className="px-2 py-0.5 bg-amber-100 text-amber-500 text-[9px] font-black rounded-md">
+                          <span className="px-2 py-0.5 bg-amber-100 text-amber-500 text-xs font-bold rounded-md">
                             {locale === "ko" ? "참고용" : "Reference"}
                           </span>
                         )}
@@ -190,7 +190,7 @@ export default function AiSearchResultCard({
                             style={{ width: `${score}%` }}
                           />
                         </div>
-                        <span className="text-[10px] font-black text-slate-400 w-8 text-right">
+                        <span className="text-xs font-bold text-slate-500 w-8 text-right">
                           {score}%
                         </span>
                       </div>
@@ -199,12 +199,12 @@ export default function AiSearchResultCard({
                       {result.basicInfo && (
                         <div className="flex flex-wrap gap-1.5">
                           {result.basicInfo.industry && (
-                            <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-black rounded-lg">
+                            <span className="px-2.5 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-lg">
                               {result.basicInfo.industry}
                             </span>
                           )}
                           {result.basicInfo.stage && (
-                            <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-[10px] font-black rounded-lg">
+                            <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-lg">
                               {result.basicInfo.stage}
                             </span>
                           )}
@@ -224,7 +224,7 @@ export default function AiSearchResultCard({
                       {matched && onViewOnePager && (
                         <button
                           onClick={() => onViewOnePager(result.companyName)}
-                          className="mt-1 px-4 py-2 bg-indigo-600 text-white text-xs font-black rounded-[12px] hover:bg-indigo-700 transition-colors flex items-center gap-1.5 w-fit shadow-md whitespace-nowrap shrink-0"
+                          className="mt-1 px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-1.5 w-fit shadow-sm whitespace-nowrap shrink-0"
                         >
                           <FileSearch size={12} />
                           <span className="whitespace-nowrap">{onePagerLabel}</span>

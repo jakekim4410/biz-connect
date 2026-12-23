@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
       <div className="relative z-10 w-full max-w-md">
         <div className="auth-panel bg-white p-6 sm:p-8 rounded-3xl overflow-hidden">
           <div className="account-banner -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-7"><span>BizConnect</span>
-            <h1 className="text-2xl font-black mb-2">
+            <h1 className="text-2xl font-bold mb-2">
               {locale === "ko" ? "비밀번호 찾기" : "Forgot Password"}
             </h1>
             <p className="text-sm font-medium max-w-[75%]">
@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[11px] font-black text-slate-400 ml-2 uppercase">
+              <label className="text-xs font-bold text-slate-500 ml-2 uppercase">
                 {t.common.email}
               </label>
               <input
@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
 
             <button
               type="submit" disabled={isLoading}
-              className={`w-full py-4 rounded-2xl font-black text-white transition-all shadow-xl flex items-center justify-center gap-3
+              className={`w-full py-4 rounded-2xl font-bold text-white transition-all shadow-sm flex items-center justify-center gap-3
                 ${isLoading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98]'}`}
             >
               {isLoading && (
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
           </form>
 
           <div className="mt-8 text-center">
-            <Link href="/login" className="text-slate-400 text-xs font-black hover:text-blue-600 transition-colors">
+            <Link href="/login" className="text-slate-500 text-xs font-bold hover:text-blue-600 transition-colors">
               {locale === "ko" ? "로그인 페이지로 돌아가기" : "Back to Login"}
             </Link>
           </div>

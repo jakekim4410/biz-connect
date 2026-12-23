@@ -1,5 +1,6 @@
 "use client";
 
+import WorkDialog from "@/components/WorkDialog";
 import BrandWait from "@/components/BrandWait";
 import Image from "next/image";
 import SocialButtons from "@/components/SocialButtons";
@@ -151,7 +152,7 @@ function RegistrationEntry(){
  if(params.get("social")==="1"||params.get("method")==="email")return <RegisterForm/>;
  return <div className="auth-surface auth-entry min-h-[calc(100dvh-4rem)] grid place-items-center px-4 py-8">
  <aside className="auth-story"><Image src="/scenes/conference.webp" alt="" width={726} height={660} unoptimized /><h2>{ko?<>새로운 파트너를<br/>만날 준비를 하세요</>:<>Find your next<br/>business partner.</>}</h2><p>{ko?"관심 분야를 등록하면 산업과 기술, 협업 목표가 맞는 기업을 찾을 수 있습니다.":"Explore companies by industry, technology and shared business goals."}</p></aside>
- <section className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-md text-slate-900">
+ <section className="bg-white rounded-3xl shadow-sm overflow-hidden w-full max-w-md text-slate-900">
  <div className="account-banner"><span>{role==="SELLER"?(ko?"스타트업":"Startup"):role==="BUYER"?(ko?"투자자 · 바이어":"Investor · Buyer"):"BizConnect"}</span><h1>{ko?"간편하게 시작하세요":"Get started"}</h1></div>
  <div className="p-6 sm:p-8">
  <p className="mb-6 leading-6 text-sm text-slate-600">{ko?"소셜 계정으로 먼저 가입하세요. 회사 정보와 연락처는 매칭을 시작할 때 입력하면 됩니다.":"Sign up with a social account. Add company and contact details when you’re ready to match."}</p>
@@ -230,12 +231,12 @@ function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   // ─── 이름: 한글/영문 분리 ───
-  const [name, setName] = useState("");         
-  const [nameEn, setNameEn] = useState("");     
+  const [name, setName] = useState("");
+  const [nameEn, setNameEn] = useState("");
 
   // ─── 직함: 한글/영문 분리 ───
-  const [jobTitle, setJobTitle] = useState("");   
-  const [jobTitleEn, setJobTitleEn] = useState(""); 
+  const [jobTitle, setJobTitle] = useState("");
+  const [jobTitleEn, setJobTitleEn] = useState("");
 
   const [companyName, setCompanyName] = useState("");
   const [companyNameEn, setCompanyNameEn] = useState("");
@@ -286,7 +287,7 @@ function RegisterForm() {
 
   // ─── 국가 코드가 한국(+82)인지 여부 ───
   const isKorean = countryCode === "+82";
-  
+
   const industries = industryOptions.map(opt => isKorean ? opt.ko : opt.en);
   const othersValue = isKorean ? "기타 (Others)" : "Others";
 
@@ -406,19 +407,8 @@ function RegisterForm() {
 
       {/* ─── 국가코드 선택 드롭다운 모달 ─── */}
       {showCountrySearch && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50"
-          onClick={() => { setShowCountrySearch(false); setCountrySearchQuery(""); }}
-        >
-          <div
-            className="bg-white w-full sm:w-96 rounded-t-[30px] sm:rounded-[30px] max-h-[70vh] flex flex-col shadow-2xl"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="p-4 border-b border-slate-100">
-              <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden" />
-              <p className="text-xs font-black text-slate-500 text-center mb-2">
-                {locale === "ko" ? "전화번호 국가코드 선택" : "Select Phone Country Code"}
-              </p>
+        <WorkDialog title={locale==="ko"?"전화번호 국가코드 선택":"Select country code"} close={()=>{setShowCountrySearch(false);setCountrySearchQuery("")}}>
+          <div className="sticky top-0 bg-white py-2">
               <input
                 type="text"
                 placeholder={locale === "ko" ? "국가명 또는 코드 검색..." : "Search country or code..."}
@@ -438,15 +428,15 @@ function RegisterForm() {
                 >
                   <CountryFlag iso={c.iso} />
                   <div className="flex-1 min-w-0">
-                    <span className="font-black text-sm text-slate-800">{c.iso}</span>
+                    <span className="font-bold text-sm text-slate-800">{c.iso}</span>
                     <span className="ml-1.5 text-sm text-slate-500">{getCountryName(c)}</span>
                     {c.hasBizNum && (
-                      <span className="ml-2 text-[10px] text-blue-500 font-bold bg-blue-50 px-1.5 py-0.5 rounded">
+                      <span className="ml-2 text-xs text-blue-500 font-bold bg-blue-50 px-1.5 py-0.5 rounded">
                         {c.bizLabel}
                       </span>
                     )}
                   </div>
-                  <span className="font-black text-slate-500 text-sm shrink-0">{c.code}</span>
+                  <span className="font-bold text-slate-500 text-sm shrink-0">{c.code}</span>
                   {countryCode === c.code && (
                     <svg className="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -455,23 +445,20 @@ function RegisterForm() {
                 </button>
               ))}
             </div>
-          </div>
-        </div>
+        </WorkDialog>
       )}
 
       {/* ─── 개인정보 처리방침 모달 ─── */}
       {showPrivacyModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50">
-          <div className="bg-white w-full sm:w-auto sm:max-w-lg rounded-t-[30px] sm:rounded-[30px] max-h-[85vh] sm:max-h-[80vh] flex flex-col shadow-2xl">
-            <div className="p-5 sm:p-6 border-b border-slate-100">
-              <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4 sm:hidden" />
-              <h2 className="text-lg font-black text-slate-800">{privacy.title}</h2>
-              <p className="text-[10px] text-slate-400 mt-1">{privacy.subtitle}</p>
-            </div>
-            <div className="overflow-y-auto p-5 sm:p-6 text-xs text-slate-600 space-y-4 leading-relaxed">
+        <WorkDialog title={privacy.title} close={()=>setShowPrivacyModal(false)} actions={<>
+          <button type="button" onClick={()=>setShowPrivacyModal(false)}>{privacy.closeBtn}</button>
+          <button type="button" onClick={()=>{setPrivacyConsent(true);setShowPrivacyModal(false)}}>{privacy.agreeBtn}</button>
+        </>}>
+          <p>{privacy.subtitle}</p>
+          <div className="space-y-4">
               {privacy.sections.map((section, i) => (
                 <section key={i}>
-                  <h3 className="font-black text-slate-800 mb-2">{section.title}</h3>
+                  <h3 className="font-bold text-slate-800 mb-2">{section.title}</h3>
                   {section.body && <p className="mb-2">{section.body}</p>}
                   <ul className="space-y-1 pl-4 list-disc">
                     {section.items.map((item, j) => (
@@ -480,28 +467,11 @@ function RegisterForm() {
                   </ul>
                 </section>
               ))}
-              <p className="text-[10px] text-slate-400 pt-2 border-t border-slate-100">
+              <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
                 {privacy.effectiveDate}
               </p>
             </div>
-            <div className="p-4 border-t border-slate-100 flex gap-2">
-              <button
-                type="button"
-                onClick={() => { setPrivacyConsent(true); setShowPrivacyModal(false); }}
-                className="flex-1 py-3 bg-blue-600 text-white rounded-2xl font-black text-sm hover:bg-blue-700 transition-colors"
-              >
-                {privacy.agreeBtn}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowPrivacyModal(false)}
-                className="flex-1 py-3 bg-slate-100 text-slate-500 rounded-2xl font-black text-sm hover:bg-slate-200 transition-colors"
-              >
-                {privacy.closeBtn}
-              </button>
-            </div>
-          </div>
-        </div>
+        </WorkDialog>
       )}
 
       <form
@@ -545,8 +515,8 @@ function RegisterForm() {
 
           // ─── 해외 사용자: 한글 필드에 영문값 복사 & 대표자명 처리 ───
           if (!isKorean) {
-            formData.set("name", name);       
-            formData.set("jobTitle", jobTitle); 
+            formData.set("name", name);
+            formData.set("jobTitle", jobTitle);
             // 해외일 경우 대표자명(영문)을 한글(기본) 필드에도 채워줌
             formData.set("ceoNameKo", ceoNameEn);
           } else {
@@ -589,7 +559,7 @@ function RegisterForm() {
         </p>}
         {social&&<div className="text-sm mb-3 text-blue-700 flex justify-between gap-2"><span role="status">{saved==="failed"?(ko?"임시저장 실패":"Save failed"):saved==="restored"?(ko?"임시저장 복원":"Draft restored"):saved==="saved"?(ko?"자동 저장됨":"Saved"):(ko?"프로필 자동 저장":"Autosave")}</span><button type="button" onClick={async()=>{if(!draft)return;const r=await fetch("/api/social",{method:"POST",headers:{"Content-Type":"application/json"},body:draft}).catch(()=>null);if(r?.ok)window.location.href="/welcome";else setSaved("failed")}}>{ko?"저장 후 나가기":"Save and exit"}</button></div>}
         <div className="flex justify-end mb-4">
-          <p className="text-[10px] font-bold text-slate-400">
+          <p className="text-xs font-bold text-slate-500">
             {r.requiredNote}
           </p>
         </div>
@@ -622,12 +592,12 @@ function RegisterForm() {
                   ))}
                 </div>
               </fieldset>
-              {isRoleLocked && <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">{r.roleLocked}</p>}
+              {isRoleLocked && <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">{r.roleLocked}</p>}
             </div>
 
             {/* 이메일 */}
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.emailLabel} <span className="text-rose-500">*</span>
               </label>
               <input
@@ -639,15 +609,15 @@ function RegisterForm() {
                   emailStatus === "available" ? 'border-emerald-500' : 'border-slate-200 focus:border-blue-500'
                 }`}
               />
-              {emailStatus === "invalid"   && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">{r.emailInvalid}</p>}
-              {emailStatus === "duplicate" && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">{r.emailDuplicate}</p>}
-              {emailStatus === "available" && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">{r.emailAvailable}</p>}
-              {emailStatus === "loading"   && <p className="text-[10px] text-slate-400 font-bold mt-1.5 ml-2">{r.emailChecking}</p>}
+              {emailStatus === "invalid"   && <p className="text-xs text-rose-500 font-bold mt-1.5 ml-2">{r.emailInvalid}</p>}
+              {emailStatus === "duplicate" && <p className="text-xs text-rose-500 font-bold mt-1.5 ml-2">{r.emailDuplicate}</p>}
+              {emailStatus === "available" && <p className="text-xs text-emerald-500 font-bold mt-1.5 ml-2">{r.emailAvailable}</p>}
+              {emailStatus === "loading"   && <p className="text-xs text-slate-500 font-bold mt-1.5 ml-2">{r.emailChecking}</p>}
             </div>
 
             {/* 전화번호 */}
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.phoneLabel} <span className="text-rose-500">*</span>
               </label>
               <div className="flex gap-2">
@@ -658,7 +628,7 @@ function RegisterForm() {
                 >
                   <CountryFlag iso={selectedCountry.iso} />
                   <span className="font-bold text-sm text-slate-700">{selectedCountry.code}</span>
-                  <svg className="w-3 h-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <svg className="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
@@ -676,14 +646,14 @@ function RegisterForm() {
                   }`}
                 />
               </div>
-              {phoneStatus === "idle"    && <p className="text-[10px] text-slate-400 font-bold mt-1.5 ml-2">{getPhoneRule(countryCode, isKorean).hint}</p>}
-              {phoneStatus === "invalid" && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">⚠ {isKorean ? `${getPhoneRule(countryCode, isKorean).hint} 형식으로 입력해주세요` : `Please enter a valid number: ${getPhoneRule(countryCode, isKorean).hint}`}</p>}
-              {phoneStatus === "valid"   && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">✓ {isKorean ? "유효한 전화번호입니다" : "Valid phone number"}</p>}
+              {phoneStatus === "idle"    && <p className="text-xs text-slate-500 font-bold mt-1.5 ml-2">{getPhoneRule(countryCode, isKorean).hint}</p>}
+              {phoneStatus === "invalid" && <p className="text-xs text-rose-500 font-bold mt-1.5 ml-2">⚠ {isKorean ? `${getPhoneRule(countryCode, isKorean).hint} 형식으로 입력해주세요` : `Please enter a valid number: ${getPhoneRule(countryCode, isKorean).hint}`}</p>}
+              {phoneStatus === "valid"   && <p className="text-xs text-emerald-500 font-bold mt-1.5 ml-2">✓ {isKorean ? "유효한 전화번호입니다" : "Valid phone number"}</p>}
             </div>
 
             {!social && <>
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.passwordLabel} <span className="text-rose-500">*</span>
               </label>
               <input
@@ -694,14 +664,14 @@ function RegisterForm() {
                   isPasswordValid ? 'border-emerald-500' : 'border-slate-200 focus:border-blue-500'
                 }`}
               />
-              {!password.length            && <p className="text-[10px] text-slate-400 font-bold mt-1.5 ml-2">{r.passwordHint}</p>}
-              {password.length > 0 && !isPasswordValid && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">{r.passwordTooShort}</p>}
-              {isPasswordValid              && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">{r.passwordValid}</p>}
+              {!password.length            && <p className="text-xs text-slate-500 font-bold mt-1.5 ml-2">{r.passwordHint}</p>}
+              {password.length > 0 && !isPasswordValid && <p className="text-xs text-rose-500 font-bold mt-1.5 ml-2">{r.passwordTooShort}</p>}
+              {isPasswordValid              && <p className="text-xs text-emerald-500 font-bold mt-1.5 ml-2">{r.passwordValid}</p>}
             </div>
 
             {/* 비밀번호 확인 */}
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.confirmPasswordLabel} <span className="text-rose-500">*</span>
               </label>
               <input
@@ -712,8 +682,8 @@ function RegisterForm() {
                   confirmPassword.length > 0 && isPasswordMatch ? 'border-emerald-500' : 'border-slate-200 focus:border-blue-500'
                 }`}
               />
-              {confirmPassword.length > 0 && isPasswordMatch  && <p className="text-[10px] text-emerald-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMatch}</p>}
-              {confirmPassword.length > 0 && !isPasswordMatch && <p className="text-[10px] text-rose-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMismatch}</p>}
+              {confirmPassword.length > 0 && isPasswordMatch  && <p className="text-xs text-emerald-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMatch}</p>}
+              {confirmPassword.length > 0 && !isPasswordMatch && <p className="text-xs text-rose-500 font-bold mt-1.5 ml-2">{r.confirmPasswordMismatch}</p>}
             </div>
             </>}
           </div>
@@ -735,7 +705,7 @@ function RegisterForm() {
               <>
                 {/* 회사명 (한글) */}
                 <div className="col-span-1 relative">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.companyLabel} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -753,12 +723,12 @@ function RegisterForm() {
                     }`}
                   />
                   {isSameCompanyConfirmed && (
-                    <p className="text-[10px] text-emerald-600 font-black mt-1.5 ml-2">{r.companyConfirmed}</p>
+                    <p className="text-xs text-emerald-600 font-bold mt-1.5 ml-2">{r.companyConfirmed}</p>
                   )}
                   {/* 유사 회사 드롭다운 */}
                   {similarCompanies.length > 0 && !isSameCompanyConfirmed && (
-                    <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-2xl p-4 sm:p-5 space-y-3">
-                      <p className="text-xs font-black text-slate-500">{r.similarCompaniesTitle}</p>
+                    <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-sm p-4 sm:p-5 space-y-3">
+                      <p className="text-xs font-bold text-slate-500">{r.similarCompaniesTitle}</p>
                       <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
                         {similarCompanies.map((comp) => (
                           <button
@@ -792,22 +762,22 @@ function RegisterForm() {
                           >
                             <div className="min-w-0 flex-1 mr-2">
                               <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                                <span className="font-black text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
+                                <span className="font-bold text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
                                 {comp.companyNameEn && (
                                   <span className="font-bold text-xs text-slate-500">({comp.companyNameEn})</span>
                                 )}
                                 {comp.businessNumber && (
-                                  <span className="text-[10px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">{comp.businessNumber}</span>
+                                  <span className="text-xs text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">{comp.businessNumber}</span>
                                 )}
                               </div>
-                              <p className="text-[10px] text-slate-400">
+                              <p className="text-xs text-slate-500">
                                 {locale === "ko" ? "마스터" : "Master"}:{" "}
                                 <span className="font-bold text-slate-600">{comp.name}</span>
                                 {comp.nameEn && <span> ({comp.nameEn})</span>}
                                 <span className="ml-2 font-bold text-blue-500">{comp.role === "BUYER" ? r.investor : r.startup}</span>
                               </p>
                             </div>
-                            <span className="px-3 py-1.5 bg-blue-600 text-white text-[10px] font-black rounded-xl shrink-0">{r.selectButton}</span>
+                            <span className="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl shrink-0">{r.selectButton}</span>
                           </button>
                         ))}
                       </div>
@@ -817,7 +787,7 @@ function RegisterForm() {
 
                 {/* 영문 회사명 */}
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.companyNameEnLabel} {isMasterFlow && <span className="text-rose-500">*</span>}
                   </label>
                   <input
@@ -828,7 +798,7 @@ function RegisterForm() {
                     disabled={isSameCompanyConfirmed}
                     className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none transition-colors text-sm sm:text-base ${
                       isSameCompanyConfirmed
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                        ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                         : 'bg-white border-slate-200 focus:border-blue-500 focus:bg-white'
                     }`}
                   />
@@ -836,7 +806,7 @@ function RegisterForm() {
 
                 {/* 대표자명 (한글) */}
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.ceoNameKoLabel || (locale === "ko" ? "대표자명 (한글)" : "CEO Name (Korean)")} {isMasterFlow && <span className="text-rose-500">*</span>}
                   </label>
                   <input
@@ -847,7 +817,7 @@ function RegisterForm() {
                     disabled={isSameCompanyConfirmed}
                     className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none transition-colors text-sm sm:text-base ${
                       isSameCompanyConfirmed
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                        ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                         : 'bg-white border-slate-200 focus:border-blue-500 focus:bg-white'
                     }`}
                   />
@@ -855,7 +825,7 @@ function RegisterForm() {
 
                 {/* 대표자명 (영문) */}
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.ceoNameEnLabel || (locale === "ko" ? "대표자명 (영문)" : "CEO Name (English)")} {isMasterFlow && <span className="text-rose-500">*</span>}
                   </label>
                   <input
@@ -866,7 +836,7 @@ function RegisterForm() {
                     disabled={isSameCompanyConfirmed}
                     className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none transition-colors text-sm sm:text-base ${
                       isSameCompanyConfirmed
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                        ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                         : 'bg-white border-slate-200 focus:border-blue-500 focus:bg-white'
                     }`}
                   />
@@ -877,7 +847,7 @@ function RegisterForm() {
               <>
                 {/* 해외: 영문 회사명 */}
                 <div className="col-span-1 sm:col-span-2 relative">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {locale === "ko" ? "회사명 (영문)" : "Company Name"} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -896,18 +866,18 @@ function RegisterForm() {
                       isSameCompanyConfirmed ? 'border-emerald-500' : 'border-slate-200 focus:border-blue-500'
                     }`}
                   />
-                  <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">
+                  <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">
                     {locale === "ko"
                       ? `${selectedCountry.flag} ${selectedCountry.nameEn} 선택됨 — 영문으로 입력해주세요`
                       : `${selectedCountry.flag} ${selectedCountry.nameEn} selected — please enter in English`}
                   </p>
                   {isSameCompanyConfirmed && (
-                    <p className="text-[10px] text-emerald-600 font-black mt-1 ml-2">{r.companyConfirmed}</p>
+                    <p className="text-xs text-emerald-600 font-bold mt-1 ml-2">{r.companyConfirmed}</p>
                   )}
                   {/* 유사 회사 드롭다운 (해외도 동일) */}
                   {similarCompanies.length > 0 && !isSameCompanyConfirmed && (
-                    <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-2xl p-4 space-y-3">
-                      <p className="text-xs font-black text-slate-500">{r.similarCompaniesTitle}</p>
+                    <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-sm p-4 space-y-3">
+                      <p className="text-xs font-bold text-slate-500">{r.similarCompaniesTitle}</p>
                       <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
                         {similarCompanies.map((comp) => (
                           <button
@@ -940,10 +910,10 @@ function RegisterForm() {
                             className="flex justify-between items-center p-3 hover:bg-blue-50 rounded-2xl border border-slate-100 transition-all text-left group"
                           >
                             <div className="min-w-0 flex-1 mr-2">
-                              <span className="font-black text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
-                              {comp.companyNameEn && <span className="ml-1.5 text-xs text-slate-400">({comp.companyNameEn})</span>}
+                              <span className="font-bold text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
+                              {comp.companyNameEn && <span className="ml-1.5 text-xs text-slate-500">({comp.companyNameEn})</span>}
                             </div>
-                            <span className="px-3 py-1.5 bg-blue-600 text-white text-[10px] font-black rounded-xl shrink-0">{r.selectButton}</span>
+                            <span className="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl shrink-0">{r.selectButton}</span>
                           </button>
                         ))}
                       </div>
@@ -953,7 +923,7 @@ function RegisterForm() {
 
                 {/* 해외: 대표자명 (영문) */}
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.ceoNameEnLabel || (locale === "ko" ? "대표자명 (영문)" : "CEO Name")} {isMasterFlow && <span className="text-rose-500">*</span>}
                   </label>
                   <input
@@ -964,7 +934,7 @@ function RegisterForm() {
                     disabled={isSameCompanyConfirmed}
                     className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none transition-colors text-sm sm:text-base ${
                       isSameCompanyConfirmed
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                        ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                         : 'bg-white border-slate-200 focus:border-blue-500 focus:bg-white'
                     }`}
                   />
@@ -974,7 +944,7 @@ function RegisterForm() {
 
             <div className="col-span-1 sm:col-span-2">
                 <div>
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {selectedCountry.hasBizNum ? (selectedCountry.bizLabel || r.bizNumberLabel) : r.bizNumberLabel}
                     {" "}{bizNumRequired && <span className="text-rose-500">*</span>}
                     {!selectedCountry.hasBizNum && (
@@ -997,15 +967,15 @@ function RegisterForm() {
                     disabled={isRoleLocked || !selectedCountry.hasBizNum}
                     className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none transition-all text-sm sm:text-base ${
                       isRoleLocked || !selectedCountry.hasBizNum
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                        ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                         : 'bg-white border-slate-200 focus:bg-white focus:border-blue-500'
                     }`}
                   />
                   {isRoleLocked && businessNumber && (
-                    <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">{r.bizNumberLocked}</p>
+                    <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">{r.bizNumberLocked}</p>
                   )}
                   {!isRoleLocked && selectedCountry.hasBizNum && role === "SELLER" && (
-                    <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">{r.bizNumberHint}</p>
+                    <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">{r.bizNumberHint}</p>
                   )}
                 </div>
             </div>
@@ -1016,8 +986,8 @@ function RegisterForm() {
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
                   <span className="text-lg shrink-0">👑</span>
                   <div>
-                    <p className="text-xs font-black text-amber-700">{r.masterBadgeTitle}</p>
-                    <p className="text-[10px] text-amber-600 mt-0.5">{r.masterBadgeDesc}</p>
+                    <p className="text-xs font-bold text-amber-700">{r.masterBadgeTitle}</p>
+                    <p className="text-xs text-amber-600 mt-0.5">{r.masterBadgeDesc}</p>
                   </div>
                 </div>
               </div>
@@ -1042,7 +1012,7 @@ function RegisterForm() {
               <>
                 {/* 한국: 성함(한글) + 영문 이름 분리 */}
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.nameLabel} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1053,7 +1023,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.nameEnLabel} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1066,7 +1036,7 @@ function RegisterForm() {
 
                 {/* 한국: 직함(한글) + 영문 직함 분리 */}
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.jobTitleLabel} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1077,7 +1047,7 @@ function RegisterForm() {
                   />
                 </div>
                 <div className="col-span-1">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {r.jobTitleEnLabel} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1092,7 +1062,7 @@ function RegisterForm() {
               <>
                 {/* 해외: 영문 이름 단일 입력 */}
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {locale === "ko" ? "성함 (영문)" : "Full Name"} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1100,12 +1070,12 @@ function RegisterForm() {
                     onChange={(e) => {
                       const v = e.target.value;
                       setName(v);
-                      setNameEn(v); 
+                      setNameEn(v);
                     }}
                     placeholder="Enter your full name in English"
                     className="w-full px-4 py-3 sm:p-4 bg-white rounded-2xl border border-slate-200 outline-none focus:bg-white focus:border-blue-500 transition-colors text-sm sm:text-base"
                   />
-                  <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">
+                  <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">
                     {locale === "ko"
                       ? `${selectedCountry.flag} ${selectedCountry.nameEn} 선택됨 — 영문으로 입력해주세요`
                       : `${selectedCountry.flag} ${selectedCountry.nameEn} selected — please enter in English`}
@@ -1114,7 +1084,7 @@ function RegisterForm() {
 
                 {/* 해외: 영문 직함 단일 입력 */}
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+                  <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                     {locale === "ko" ? "직함 (영문)" : "Job Title"} <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1122,7 +1092,7 @@ function RegisterForm() {
                     onChange={(e) => {
                       const v = e.target.value;
                       setJobTitle(v);
-                      setJobTitleEn(v); 
+                      setJobTitleEn(v);
                     }}
                     placeholder={locale === "ko" ? "예: Manager, CEO, Director" : "e.g. Manager, CEO, Director"}
                     className="w-full px-4 py-3 sm:p-4 bg-white rounded-2xl border border-slate-200 outline-none focus:bg-white focus:border-blue-500 transition-colors text-sm sm:text-base"
@@ -1133,9 +1103,9 @@ function RegisterForm() {
 
             {/* ─── LinkedIn URL 최적화 UI (공통) ─── */}
             <div className="col-span-1 sm:col-span-2 mt-2 sm:mt-0">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {locale === "ko" ? "LinkedIn 프로필" : "LinkedIn Profile"}
-                <span className="ml-1.5 text-[10px] font-bold text-slate-300 normal-case">
+                <span className="ml-1.5 text-xs font-bold text-slate-300 normal-case">
                   ({locale === "ko" ? "선택" : "Optional"})
                 </span>
               </label>
@@ -1145,9 +1115,9 @@ function RegisterForm() {
                 </div>
                 {/* [수정됨] 브라우저 오류 방지를 위해 type을 "text"로 변경하고 onBlur 로직 추가 */}
                 <input
-                  name="linkedinUrl" 
-                  type="text" 
-                  value={linkedinUrl} 
+                  name="linkedinUrl"
+                  type="text"
+                  value={linkedinUrl}
                   onChange={(e) => setLinkedinUrl(e.target.value)}
                   onBlur={() => {
                     let val = linkedinUrl.trim();
@@ -1159,9 +1129,9 @@ function RegisterForm() {
                   className="w-full pl-14 sm:pl-16 pr-4 py-3 sm:p-4 bg-white rounded-2xl border border-slate-200 focus:border-blue-500 outline-none transition-colors text-sm sm:text-base relative z-0"
                 />
               </div>
-              <p className="text-[10px] sm:text-[11px] font-bold text-slate-400 mt-2 ml-1.5 break-keep leading-snug">
-                {locale === "ko" 
-                  ? "LinkedIn 프로필 URL을 입력하시면 비즈니스 매칭 시 활용됩니다." 
+              <p className="text-xs sm:text-xs font-bold text-slate-500 mt-2 ml-1.5 break-keep leading-snug">
+                {locale === "ko"
+                  ? "LinkedIn 프로필 URL을 입력하시면 비즈니스 매칭 시 활용됩니다."
                   : "Your LinkedIn profile URL will be used for business matching."}
               </p>
             </div>
@@ -1182,16 +1152,16 @@ function RegisterForm() {
                 : (locale === "ko" ? "매칭을 위한 보조 정보를 입력해주세요" : "Optional info for matching")
             }
           />
-          
+
           <div className="mb-6">
-            <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-2">
+            <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-2">
               {r.userTypeLabel} <span className="text-rose-500">*</span>
             </label>
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               {userTypes.map((v) => (
                 <label
                   key={v}
-                  className={`text-center py-3 px-2 sm:px-5 border rounded-2xl cursor-pointer text-xs sm:text-sm font-black transition-all ${selectedType === v ? "bg-blue-600 text-white border-blue-600 shadow-md transform scale-[1.02]" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-100"}`}
+                  className={`text-center py-3 px-2 sm:px-5 border rounded-2xl cursor-pointer text-xs sm:text-sm font-bold transition-all ${selectedType === v ? "bg-blue-600 text-white border-blue-600 shadow-sm transform scale-[1.02]" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-100"}`}
                 >
                   <input
                     type="radio" name="userType" value={v}
@@ -1215,40 +1185,40 @@ function RegisterForm() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 pt-6 border-t border-slate-200">
             <div className="col-span-1 sm:col-span-2">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {locale === "ko" ? "산업 분야 (Industry Sector)" : "Industry Sector"}
                 {role === "SELLER" && <span className="text-rose-500 ml-1">*</span>}
               </label>
               <div className="relative">
-                <select 
+                <select
                   required={role === "SELLER"}
-                  value={industrySector} 
-                  onChange={(e) => setIndustrySector(e.target.value)} 
+                  value={industrySector}
+                  onChange={(e) => setIndustrySector(e.target.value)}
                   disabled={isSameCompanyConfirmed}
                   className={`w-full px-4 py-3 sm:p-4 pr-10 rounded-2xl border outline-none text-sm sm:text-base appearance-none ${
                     isSameCompanyConfirmed
-                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                      ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                       : 'bg-white border-slate-200 focus:border-blue-500 cursor-pointer'
                   }`}
                 >
-                  <option value="" disabled className="text-slate-400">Select Category</option>
+                  <option value="" disabled className="text-slate-500">Select Category</option>
                   {industries.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                 </select>
-                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
                   <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </div>
               </div>
               {industrySector === othersValue && (
-                <input 
+                <input
                   type="text" placeholder={locale === "ko" ? "직접 입력해주세요" : "Enter custom industry"}
                   required={role === "SELLER"}
                   value={customIndustry} onChange={(e) => setCustomIndustry(e.target.value)}
                   disabled={isSameCompanyConfirmed}
                   className={`w-full mt-2 px-4 py-3 sm:p-4 rounded-2xl border outline-none text-sm sm:text-base animate-in fade-in slide-in-from-top-1 ${
                     isSameCompanyConfirmed
-                      ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                      ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                       : 'bg-white border-blue-200 focus:border-blue-500'
                   }`}
                 />
@@ -1256,52 +1226,52 @@ function RegisterForm() {
             </div>
 
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {locale === "ko" ? "주요 기술 (Primary Tech)" : "Primary Tech"}
                 {role === "SELLER" && <span className="text-rose-500 ml-1">*</span>}
               </label>
-              <input 
+              <input
                 required={role === "SELLER"}
                 value={primaryTech} onChange={(e) => setPrimaryTech(e.target.value)}
                 disabled={isSameCompanyConfirmed}
                 placeholder="e.g. AI, Robotics"
                 className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none text-sm sm:text-base ${
                   isSameCompanyConfirmed
-                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                    ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                     : 'bg-white border-slate-200 focus:border-blue-500'
                 }`}
               />
             </div>
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {locale === "ko" ? "투자 단계 (Investment Stage)" : "Stage"}
                 {role === "SELLER" && <span className="text-rose-500 ml-1">*</span>}
               </label>
-              <input 
+              <input
                 required={role === "SELLER"}
                 value={investmentStage} onChange={(e) => setInvestmentStage(e.target.value)}
                 disabled={isSameCompanyConfirmed}
                 placeholder="e.g. Seed, Series A"
                 className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none text-sm sm:text-base ${
                   isSameCompanyConfirmed
-                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                    ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                     : 'bg-white border-slate-200 focus:border-blue-500'
                 }`}
               />
             </div>
             <div className="col-span-1 sm:col-span-2">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {locale === "ko" ? "설립 연도 (Year Founded)" : "Year"}
                 {role === "SELLER" && <span className="text-rose-500 ml-1">*</span>}
               </label>
-              <input 
+              <input
                 required={role === "SELLER"}
                 value={yearFounded} onChange={(e) => setYearFounded(e.target.value)}
                 disabled={isSameCompanyConfirmed}
                 placeholder="e.g. 2024"
                 className={`w-full px-4 py-3 sm:p-4 rounded-2xl border outline-none text-sm sm:text-base ${
                   isSameCompanyConfirmed
-                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed border-slate-200'
+                    ? 'bg-slate-100 text-slate-500 cursor-not-allowed border-slate-200'
                     : 'bg-white border-slate-200 focus:border-blue-500'
                 }`}
               />
@@ -1311,7 +1281,7 @@ function RegisterForm() {
           {/* ─── [추가] 주 활동 권역 (1안 필수, 2안 선택) ─── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.primaryRegionLabel} <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
@@ -1329,7 +1299,7 @@ function RegisterForm() {
                     </option>
                   ))}
                 </select>
-                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
@@ -1337,7 +1307,7 @@ function RegisterForm() {
               </div>
             </div>
             <div className="col-span-1">
-              <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+              <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
                 {r.secondaryRegionLabel} <span className="text-slate-300 ml-1">(Optional)</span>
               </label>
               <div className="relative">
@@ -1354,7 +1324,7 @@ function RegisterForm() {
                     </option>
                   ))}
                 </select>
-                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
@@ -1364,14 +1334,14 @@ function RegisterForm() {
           </div>
 
           <div>
-            <label className="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase ml-1 block mb-1.5">
+            <label className="text-xs sm:text-xs font-bold text-slate-500 uppercase ml-1 block mb-1.5">
               {r.preferredPartnersLabel}
             </label>
             <textarea
               name="preferredPartners" value={preferredPartners}
               onChange={(e) => setPreferredPartners(e.target.value)}
               placeholder={r.preferredPartnersPlaceholder}
-              className="w-full p-4 sm:p-5 bg-white rounded-[24px] border border-slate-200 h-28 sm:h-32 text-sm sm:text-base outline-none focus:border-blue-500 transition-colors resize-none"
+              className="w-full p-4 sm:p-5 bg-white rounded-2xl border border-slate-200 h-28 sm:h-32 text-sm sm:text-base outline-none focus:border-blue-500 transition-colors resize-none"
             />
           </div>
         </div>
@@ -1383,15 +1353,15 @@ function RegisterForm() {
               onChange={e=>setPrivacyConsent(e.target.checked)}
               className="mt-0.5 w-5 h-5 shrink-0 accent-blue-600 cursor-pointer" />
             <div>
-              <label htmlFor="privacyConsent" className="text-sm font-black text-slate-700 cursor-pointer">
+              <label htmlFor="privacyConsent" className="text-sm font-bold text-slate-700 cursor-pointer">
                 {r.privacyConsentLabel} <span className="text-rose-500">*</span>
               </label>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {r.privacyConsentDesc}{" "}
                 <button
                   type="button"
                   onClick={() => setShowPrivacyModal(true)}
-                  className="text-blue-500 font-black underline hover:text-blue-700"
+                  className="text-blue-500 font-bold underline hover:text-blue-700"
                 >
                   {locale === "ko" ? "전문 보기" : "View full policy"}
                 </button>

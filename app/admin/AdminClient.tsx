@@ -133,7 +133,7 @@ export default function AdminClient({
       "개설 기업 (Host Company)": (s.buyer ?? s.seller)?.companyName || "N/A",
       "개설 담당자 (Host Name)": (s.buyer ?? s.seller)?.name || "-",
       "지정 장소 (Location)": s.location || "미지정",
-      "슬롯 상태 (Status)":
+      "등록 상태 (Status)":
         s.status === "OPEN" ? "신청 가능 (OPEN)" : "매칭 완료 (MATCHED)",
     }));
     const ws = XLSX.utils.json_to_sheet(data);
@@ -437,7 +437,7 @@ export default function AdminClient({
           <div className={directory.list}>
             <header>
               <div>
-                <h2>상담 슬롯 관리</h2>
+                <h2>미팅 시간 관리</h2>
                 <p>시간대 UTC · {filteredSlots.length}건</p>
               </div>
               <button onClick={downloadSlotsExcel}>
@@ -446,7 +446,7 @@ export default function AdminClient({
             </header>
             <div className={directory.search}>
               <select
-                aria-label="슬롯 상태"
+                aria-label="등록 상태"
                 value={slotSubFilter}
                 onChange={(e) => setSlotSubFilter(e.target.value)}
               >
@@ -486,7 +486,7 @@ export default function AdminClient({
                   </div>
                   <div>
                     <input
-                      aria-label="슬롯 장소"
+                      aria-label="미팅 장소"
                       placeholder="장소 입력"
                       defaultValue={slot.location || ""}
                       onBlur={async (e) => {
@@ -514,18 +514,18 @@ export default function AdminClient({
                     <button
                       className={directory.delete}
                       onClick={() =>
-                        confirm("이 슬롯을 영구 삭제하시겠습니까?") &&
+                        confirm("이 미팅 시간을 영구 삭제하시겠습니까?") &&
                         deleteTimeSlot(slot.id)
                       }
                     >
-                      슬롯 삭제
+                      시간 삭제
                     </button>
                   </div>
                 </article>
               );
             })}
             {!filteredSlots.length && (
-              <p className="text-center py-10">조건에 맞는 슬롯이 없습니다.</p>
+              <p className="text-center py-10">조건에 맞는 미팅 시간이 없습니다.</p>
             )}
           </div>
         )}

@@ -362,7 +362,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       >
         {signedIn ? <Bell size={19} /> : <Download size={19} />}
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-1 rounded-full bg-rose-600 text-white text-[10px] px-1.5 font-bold">
+          <span className="absolute -top-0.5 -right-1 rounded-full bg-rose-600 text-white text-xs px-1.5 font-bold">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -370,9 +370,9 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       <dialog
         ref={panel}
         onClose={() => setOpen(false)}
-        className="m-auto w-[92vw] max-w-md max-h-[85dvh] rounded-2xl text-slate-900 backdrop:bg-slate-950/40 p-5 shadow-xl"
+        className="notice-panel m-auto w-[92vw] max-w-md max-h-[85dvh] rounded-2xl text-slate-900 backdrop:bg-slate-950/40 p-5 shadow-md"
       >
-        <div className="flex items-center justify-between mb-3">
+        <div className="notice-title flex items-center justify-between mb-3">
           <h2 className="text-xl font-bold">{title}</h2>
           <button
             aria-label={ko ? "닫기" : "Close"}
@@ -507,7 +507,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       {!open &&
         toast &&
         createPortal(
-          <div className="fixed right-[4vw] bottom-[max(20px,env(safe-area-inset-bottom))] z-[60] flex items-center max-w-[92vw] rounded-xl bg-[#101458] text-white shadow-xl text-sm font-bold">
+          <div className="fixed right-[4vw] bottom-[max(20px,env(safe-area-inset-bottom))] z-[60] flex items-center max-w-[92vw] rounded-xl bg-[#101458] text-white shadow-md text-sm font-bold">
             <a
               role="status"
               href={toast.url}

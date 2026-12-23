@@ -5,6 +5,7 @@ import GuestNav from "@/components/GuestNav";
 import QuickMeeting from "@/components/QuickMeeting";
 import AppMenu from "@/components/AppMenu";
 import "./style.css";
+import "./work.css";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../lib/auth";
 import LogoutButton from "../components/LogoutButton";
@@ -46,13 +47,13 @@ export default async function RootLayout({
                   {session && (
                     <div className="hidden lg:flex items-center shrink-0">
                       {user.role === "ADMIN" && (
-                        <span className="text-[10px] font-black bg-rose-50 text-rose-600 px-2 py-0.5 rounded-lg border border-rose-100 uppercase">Admin</span>
+                        <span className="member-role">Admin</span>
                       )}
                       {user.role === "BUYER" && (
-                        <span className="text-[10px] font-black bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-lg border border-indigo-100 uppercase">Buyer</span>
+                        <span className="member-role">Buyer</span>
                       )}
                       {user.role === "SELLER" && (
-                        <span className="text-[10px] font-black bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-lg border border-emerald-100 uppercase">Seller</span>
+                        <span className="member-role">Seller</span>
                       )}
                     </div>
                   )}

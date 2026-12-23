@@ -21,7 +21,7 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="text-center p-8 bg-rose-50 rounded-3xl border border-rose-200">
-        <p className="text-rose-500 font-black mb-4">
+        <p className="text-rose-500 font-bold mb-4">
           {locale === "ko" ? "유효하지 않은 접근입니다." : "Invalid access."}
         </p>
         <Link href="/login" className="text-sm font-bold text-slate-500 underline">
@@ -59,7 +59,7 @@ function ResetPasswordForm() {
   if (isSuccess) {
     return (
       <div className="text-center p-8 bg-emerald-50 rounded-3xl border border-emerald-200">
-        <p className="text-emerald-600 font-black mb-2">
+        <p className="text-emerald-600 font-bold mb-2">
           {locale === "ko" ? "비밀번호가 성공적으로 변경되었습니다!" : "Password successfully reset!"}
         </p>
         <p className="text-xs text-slate-500 font-bold">
@@ -72,7 +72,7 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="account-banner -mx-6 -mt-6 sm:-mx-8 sm:-mt-8 mb-7"><span>BizConnect</span>
-        <h1 className="text-2xl font-black mb-2">
+        <h1 className="text-2xl font-bold mb-2">
           {locale === "ko" ? "새 비밀번호 설정" : "Reset Password"}
         </h1>
         <p className="text-sm font-medium max-w-[75%]">
@@ -82,7 +82,7 @@ function ResetPasswordForm() {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-[11px] font-black text-slate-400 ml-2 uppercase">
+          <label className="text-xs font-bold text-slate-500 ml-2 uppercase">
             {t.common.password}
           </label>
           <input
@@ -93,7 +93,7 @@ function ResetPasswordForm() {
           />
         </div>
         <div className="space-y-2">
-          <label className="text-[11px] font-black text-slate-400 ml-2 uppercase">
+          <label className="text-xs font-bold text-slate-500 ml-2 uppercase">
             {t.register.confirmPasswordLabel}
           </label>
           <input
@@ -113,7 +113,7 @@ function ResetPasswordForm() {
 
       <button
         type="submit" disabled={isLoading}
-        className={`w-full py-4 rounded-2xl font-black text-white transition-all shadow-xl flex items-center justify-center gap-3
+        className={`w-full py-4 rounded-2xl font-bold text-white transition-all shadow-sm flex items-center justify-center gap-3
           ${isLoading ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 hover:scale-[1.02] active:scale-[0.98]'}`}
       >
         {isLoading && (
@@ -133,7 +133,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center auth-surface px-4">
       <div className="relative z-10 w-full max-w-md">
         <div className="auth-panel bg-white p-6 sm:p-8 rounded-3xl overflow-hidden">
-          <Suspense fallback={<div className="text-center font-bold text-slate-400">Loading...</div>}>
+          <Suspense fallback={<div className="text-center font-bold text-slate-500">Loading...</div>}>
             <ResetPasswordForm />
           </Suspense>
         </div>

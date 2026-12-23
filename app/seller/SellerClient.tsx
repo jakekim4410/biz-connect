@@ -1,4 +1,6 @@
 "use client";
+import RequestSummary from "@/components/RequestSummary";
+import WorkDialog from "@/components/WorkDialog";
 import BrandWait from "@/components/BrandWait";
 import { useSearchParams } from "next/navigation";
 import MeetingLink from "@/components/MeetingLink";
@@ -6,7 +8,7 @@ import { minutesBetween } from "@/lib/meetingTime";
 
 import Availability, { LocalTime } from "@/components/Availability";
 import ServiceArt from "@/components/ServiceArt";
-import directory from "../buyer/directory.module.css";
+
 import DashboardNav from "@/components/DashboardNav";
 import AiSearchResultCard from "@/components/AiSearchResultCard";
 import { useI18n, industryOptions, regionOptions } from "@/lib/i18n";
@@ -130,10 +132,10 @@ function RejectedScreen({ user }: { user: any }) {
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 md:p-6 text-left font-pretendard">
         <form
           onSubmit={handleSubmit}
-          className="bg-white p-8 md:p-12 rounded-[40px] shadow-2xl w-full max-w-2xl space-y-6 border border-slate-100 animate-in fade-in slide-in-from-bottom-4"
+          className="bg-white p-8 md:p-12 rounded-2xl shadow-sm w-full max-w-2xl space-y-6 border border-slate-100 animate-in fade-in slide-in-from-bottom-4"
         >
           <div className="text-center mb-8 border-b border-slate-100 pb-6">
-            <h2 className="text-2xl md:text-3xl font-black text-slate-800">{locale === "ko" ? "가입정보 수정 및 재신청" : "Edit Info & Re-apply"}</h2>
+            <h2 className="text-2xl md:text-2xl font-bold text-slate-800">{locale === "ko" ? "가입정보 수정 및 재신청" : "Edit Info & Re-apply"}</h2>
             <p className="text-xs md:text-sm text-slate-500 mt-2 font-bold">{locale === "ko" ? "거절 사유를 확인하고 정보를 바르게 수정한 후 다시 제출해주세요." : "Please correct information and resubmit after checking reason."}</p>
           </div>
 
@@ -141,7 +143,7 @@ function RejectedScreen({ user }: { user: any }) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2 relative">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "회사명 (Company Name)" : "Company Name"}
               </label>
               <input
@@ -157,8 +159,8 @@ function RejectedScreen({ user }: { user: any }) {
                 className={`w-full p-4 rounded-2xl border transition-colors focus:outline-none font-bold text-sm md:text-base ${isSameCompanyConfirmed ? 'border-emerald-500 bg-emerald-50/30 text-emerald-900' : 'bg-slate-50 border-transparent focus:bg-white focus:border-blue-500'}`}
               />
               {similarCompanies.length > 0 && !isSameCompanyConfirmed && (
-                <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-2xl p-5 space-y-4 animate-in zoom-in-95">
-                  <p className="text-xs font-black text-slate-500">
+                <div className="absolute z-20 w-full mt-2 bg-white border border-slate-200 rounded-3xl shadow-sm p-5 space-y-4 animate-in zoom-in-95">
+                  <p className="text-xs font-bold text-slate-500">
                     {locale === "ko" ? "이미 등록된 유사한 회사가 있습니다. 소속 회사를 선택해 주세요." : "Similar company already exists. Please select yours."}
                   </p>
                   <div className="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2 custom-scrollbar">
@@ -179,31 +181,31 @@ function RejectedScreen({ user }: { user: any }) {
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-black text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
+                            <span className="font-bold text-sm text-slate-800 group-hover:text-blue-700">{comp.companyName}</span>
                             {comp.businessNumber && (
-                              <span className="text-[10px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                              <span className="text-xs text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
                                 {comp.businessNumber}
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-xs text-slate-500">
                             {locale === "ko" ? "기존 가입자 이름:" : "Registered user:"} {comp.name}
                             <span className="ml-2 font-bold text-blue-500">{comp.role === "BUYER" ? (locale === "ko" ? "[투자자]" : "[Investor]") : (locale === "ko" ? "[스타트업]" : "[Startup]")}</span>
                           </p>
                         </div>
-                        <span className="px-3 py-1 bg-blue-600 text-white text-[10px] font-black rounded-lg">{locale === "ko" ? "선택" : "Select"}</span>
+                        <span className="px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg">{locale === "ko" ? "선택" : "Select"}</span>
                       </button>
                     ))}
                   </div>
                 </div>
               )}
               {isSameCompanyConfirmed && (
-                <p className="text-[10px] text-emerald-600 font-black mt-1.5 ml-2">✓ {locale === "ko" ? "기존 등록된 회사입니다. 비즈니스 정보가 자동 연계됩니다." : "Registered company. Linked automatically."}</p>
+                <p className="text-xs text-emerald-600 font-bold mt-1.5 ml-2">✓ {locale === "ko" ? "기존 등록된 회사입니다. 비즈니스 정보가 자동 연계됩니다." : "Registered company. Linked automatically."}</p>
               )}
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "사업자등록번호 (Business Number)" : "Business Number"}
               </label>
               <input
@@ -220,35 +222,35 @@ function RejectedScreen({ user }: { user: any }) {
                   }`}
               />
               {isRoleLocked && businessNumber && (
-                <p className="text-[10px] text-blue-500 font-bold mt-1.5 ml-2">
+                <p className="text-xs text-blue-500 font-bold mt-1.5 ml-2">
                   🔒 {locale === "ko" ? "선택하신 회사의 사업자등록번호로 고정되었습니다." : "Locked to the selected company's business number."}
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "가입자 이름 (Full Name)" : "Full Name"}
               </label>
               <input name="name" defaultValue={user.name} required className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-blue-500 outline-none font-bold transition-all text-sm md:text-base" />
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "직함 (Job Title)" : "Job Title"}
               </label>
               <input name="jobTitle" defaultValue={user.jobTitle} required className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-blue-500 outline-none font-bold transition-all text-sm md:text-base" />
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "전화번호 (Phone)" : "Phone"}
               </label>
               <input name="phone" value={phone} onChange={handlePhoneChange} maxLength={13} required className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-blue-500 outline-none font-bold transition-all text-sm md:text-base" />
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
                 {locale === "ko" ? "기업 분류 (User Type)" : "User Type"}
               </label>
               <div className="flex gap-2 flex-wrap mt-1">
@@ -259,22 +261,22 @@ function RejectedScreen({ user }: { user: any }) {
                   { val: "스타트업", label: "Startup" },
                   { val: "기타", label: "Other" }
                 ].map((opt) => (
-                  <label key={opt.val} className={`flex-1 min-w-[70px] text-center px-1 py-3 border rounded-[16px] cursor-pointer text-xs font-black transition-all whitespace-nowrap break-keep shrink-0 ${selectedType === opt.val ? "bg-slate-900 text-white border-slate-900 shadow-md" : "bg-slate-50 text-slate-400 border-transparent hover:bg-slate-100"}`}>
+                  <label key={opt.val} className={`flex-1 min-w-[70px] text-center px-1 py-3 border rounded-xl cursor-pointer text-xs font-bold transition-all whitespace-nowrap break-keep shrink-0 ${selectedType === opt.val ? "bg-slate-900 text-white border-slate-900 shadow-sm" : "bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100"}`}>
                     <input type="radio" name="userType" value={opt.val} className="hidden" checked={selectedType === opt.val} onChange={(e) => setSelectedType(e.target.value)} />
                     {opt.label}
                   </label>
                 ))}
               </div>
               {selectedType === "기타" && (
-                <input name="userTypeDetail" type="text" placeholder={locale === "ko" ? "세부 유형 입력" : "Enter type detail"} value={userTypeDetail} onChange={(e) => setUserTypeDetail(e.target.value)} className="w-full p-4 mt-2 bg-slate-50 border border-transparent focus:bg-white focus:border-blue-500 outline-none rounded-[16px] text-sm font-bold transition-all" />
+                <input name="userTypeDetail" type="text" placeholder={locale === "ko" ? "세부 유형 입력" : "Enter type detail"} value={userTypeDetail} onChange={(e) => setUserTypeDetail(e.target.value)} className="w-full p-4 mt-2 bg-slate-50 border border-transparent focus:bg-white focus:border-blue-500 outline-none rounded-xl text-sm font-bold transition-all" />
               )}
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase ml-1 tracking-widest">
-                {locale === "ko" ? "관심 파트너 및 업종 (Interests)" : "Interests"}
+              <label className="text-xs font-bold text-slate-500 uppercase ml-1 tracking-normal">
+                {locale === "ko" ? "관심 파트너 및 업종" : "Interests"}
               </label>
-              <textarea name="preferredPartners" defaultValue={user.preferredPartners} placeholder={locale === "ko" ? "선호하는 파트너를 기재해주세요." : "Please describe preferred partners."} className="w-full p-5 bg-slate-50 rounded-[20px] border border-transparent focus:bg-white focus:border-blue-500 outline-none resize-none h-28 font-bold transition-all" />
+              <textarea name="preferredPartners" defaultValue={user.preferredPartners} placeholder={locale === "ko" ? "선호하는 파트너를 기재해주세요." : "Please describe preferred partners."} className="w-full p-5 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-blue-500 outline-none resize-none h-28 font-bold transition-all" />
             </div>
           </div>
 
@@ -282,14 +284,14 @@ function RejectedScreen({ user }: { user: any }) {
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="w-full md:w-1/3 py-4 rounded-[20px] font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 transition-all"
+              className="w-full md:w-1/3 py-4 rounded-2xl font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 transition-all"
             >
               {locale === "ko" ? "취소" : "Cancel"}
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="w-full md:w-2/3 py-4 rounded-[20px] font-black text-white bg-slate-900 hover:bg-blue-600 transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full md:w-2/3 py-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-blue-600 transition-all shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isPending ? <Clock className="animate-spin" size={20} /> : <Send size={20} />}
               {isPending ? (locale === "ko" ? "재신청 처리 중..." : "Processing...") : (locale === "ko" ? "수정 완료 및 재신청 제출" : "Update & Resubmit")}
@@ -302,196 +304,29 @@ function RejectedScreen({ user }: { user: any }) {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 md:p-6 text-left font-pretendard">
-      <div className="bg-white p-8 md:p-12 rounded-[40px] shadow-2xl max-w-md border border-rose-100 animate-in fade-in zoom-in-95 w-full text-center">
+      <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm max-w-md border border-rose-100 animate-in fade-in zoom-in-95 w-full text-center">
         <div className="w-16 h-16 md:w-20 md:h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
           <Ban className="w-8 h-8 md:w-10 md:h-10" />
         </div>
-        <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-2">{locale === "ko" ? "가입 승인 거절" : "Application Rejected"}</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-2">{locale === "ko" ? "가입 승인 거절" : "Application Rejected"}</h2>
         <p className="text-slate-500 text-xs md:text-sm font-bold mb-8">
           {locale === "ko" ? "죄송합니다. 마스터에 의해 가입이 반려되었습니다." : "Sorry, your application was rejected by the master."}
         </p>
 
         <div className="bg-rose-50/50 border border-rose-100 p-5 rounded-2xl mb-8 text-left">
-          <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1.5 flex items-center gap-1.5"><AlertCircle size={14} /> {locale === "ko" ? "반려 사유 (Reason)" : "Rejection Reason"}</p>
-          <p className="text-[13px] md:text-sm font-bold text-rose-700 leading-relaxed italic break-keep">
+          <p className="text-xs font-bold text-rose-400 tracking-normal mb-1.5 flex items-center gap-1.5"><AlertCircle size={14} /> {locale === "ko" ? "반려 사유 (Reason)" : "Rejection Reason"}</p>
+          <p className="text-[13px] md:text-sm font-bold text-rose-700 leading-relaxed break-keep">
             "{user.rejectionReason || (locale === "ko" ? "마스터에 의해 가입이 거절 되었습니다." : "Rejected by master.")}"
           </p>
         </div>
 
         <button
           onClick={() => setIsEditing(true)}
-          className="w-full py-4 md:py-5 bg-slate-900 text-white rounded-[20px] md:rounded-[25px] font-black text-base md:text-lg shadow-xl hover:bg-black transition-all"
+          className="w-full py-4 md:py-5 bg-slate-900 text-white rounded-2xl font-bold text-base md:text-lg shadow-sm hover:bg-black transition-all"
         >
           {locale === "ko" ? "정보 수정하여 재신청하기" : "Edit Info & Re-apply"}
         </button>
       </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// PicSelector 컴포넌트
-// ---------------------------------------------------------------------------
-interface PicSelectorProps {
-  buyerMembers: any[];
-  selectedPicId: string | null;
-  onSelect: (id: string | null) => void;
-  isEn: boolean;
-  masterUser?: any;
-  disabled?: boolean;
-}
-
-function PicSelector({ buyerMembers, selectedPicId, onSelect, isEn, masterUser, disabled }: PicSelectorProps) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const selectedMember = selectedPicId
-    ? buyerMembers.find((m) => m.id === selectedPicId)
-    : null;
-
-  const displayName = (m: any) => (isEn && m?.nameEn) ? m.nameEn : (m?.name || "-");
-  const displayJobTitle = (m: any) => (isEn && m?.jobTitleEn) ? m.jobTitleEn : (m?.jobTitle || "");
-
-  if (!buyerMembers || buyerMembers.length === 0) return null;
-
-  return (
-    <div className="space-y-2 relative">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-        <label className="text-[11px] font-black text-blue-500 uppercase tracking-widest flex items-center gap-1.5 leading-none min-w-0">
-          <UserCheck size={14} className="shrink-0" />
-          <span className="truncate">{isEn ? "Contact Person" : "담당자 선택"}</span>
-          <span className="text-slate-400 font-bold normal-case text-[10px] shrink-0">
-            {isEn ? "(Optional)" : "(선택)"}
-          </span>
-        </label>
-        {disabled && (
-          <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-600 rounded-full border border-amber-100/50 self-start sm:self-auto shrink-0 shadow-sm">
-            <Lock size={10} className="shrink-0" />
-            <span className="text-[9px] font-black tracking-tight leading-none uppercase">
-              {isEn ? "Locked" : "자동 배정/고정됨"}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => !disabled && setIsOpen((v) => !v)}
-        className={`w-full flex items-start justify-between gap-4 px-6 py-7 md:py-8 rounded-[30px] border-2 transition-all text-left shadow-sm hover:shadow-md ${disabled ? "bg-slate-50 border-slate-100 cursor-not-allowed" :
-          selectedMember ? "bg-white border-blue-500 shadow-xl shadow-blue-50 text-slate-900" :
-            "bg-white border-slate-100 text-slate-500 hover:border-blue-300"
-          }`}
-      >
-        {selectedMember ? (
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-lg shrink-0 shadow-lg shadow-blue-200">
-              {displayName(selectedMember).charAt(0)}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-start gap-2">
-                <p className="font-black text-[15px] text-slate-800 leading-normal break-keep">
-                  {displayName(selectedMember)}
-                </p>
-                {selectedMember.isMaster && <Crown size={14} className="text-amber-500 shrink-0 mt-0.5" />}
-              </div>
-              <p className="text-[11px] font-bold text-slate-400 mt-1 leading-relaxed break-keep">{displayJobTitle(selectedMember)}</p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center shrink-0">
-              <UserIcon size={20} className="text-slate-400" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[15px] font-black block text-slate-700 leading-normal break-keep">
-                {isEn ? "Auto-assign to Master" : "마스터에게 자동 배정"}
-              </span>
-              <p className="text-[11px] text-slate-400 font-bold mt-1 leading-relaxed break-keep">
-                {isEn ? "Default representative" : "특정 담당자가 지정되지 않음"}
-              </p>
-            </div>
-          </div>
-        )}
-        {!disabled && (
-          <div className={`mt-1 w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180 bg-blue-50 text-blue-600" : "text-slate-400"}`}>
-            <ChevronDown size={20} />
-          </div>
-        )}
-      </button>
-
-      {isOpen && !disabled && (
-        <div className="absolute z-30 w-full mt-2 bg-white border border-slate-200 rounded-[28px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 ring-4 ring-slate-900/5">
-          <button
-            type="button"
-            onClick={() => { onSelect(null); setIsOpen(false); }}
-            className={`w-full flex items-center gap-3 px-6 py-5 hover:bg-slate-50 transition-colors border-b border-slate-100 ${!selectedPicId ? "bg-slate-50" : ""}`}
-          >
-            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-              <UserIcon size={18} className="text-slate-400" />
-            </div>
-            <div className="text-left flex-1">
-              <p className="font-black text-[14px] text-slate-700">
-                {isEn ? "Auto-assign to Master" : "마스터에게 자동 배정"}
-              </p>
-              {masterUser && (
-                <p className="text-[10px] font-bold text-slate-400">
-                  {isEn ? "Current master: " : "현재 마스터: "}
-                  {(isEn && masterUser.nameEn) ? masterUser.nameEn : masterUser.name}
-                </p>
-              )}
-            </div>
-            {!selectedPicId && <Check size={16} className="text-blue-600 shrink-0" />}
-          </button>
-
-          <div className="max-h-80 overflow-y-auto custom-scrollbar bg-slate-50/50 p-2 space-y-2">
-            {buyerMembers.map((m: any) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => { onSelect(m.id); setIsOpen(false); }}
-                className={`w-full flex items-center gap-4 px-5 py-5 rounded-2xl transition-all group relative border-2 ${selectedPicId === m.id
-                  ? "bg-white border-blue-500 shadow-md ring-4 ring-blue-500/5"
-                  : "bg-transparent border-transparent hover:bg-white hover:border-slate-100 hover:shadow-sm"
-                  }`}
-              >
-                <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-sm shrink-0 shadow-sm ${m.isMaster ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
-                  }`}>
-                  {displayName(m).charAt(0)}
-                </div>
-                <div className="text-left min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className={`font-black text-[14px] leading-snug ${selectedPicId === m.id ? "text-blue-600" : "text-slate-800"}`}>
-                      {displayName(m)}
-                    </p>
-                    {m.isMaster && (
-                      <span className="inline-flex items-center gap-0.5 text-[8px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
-                        <Crown size={8} /> MASTER
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1 leading-snug">{displayJobTitle(m)}</p>
-                </div>
-                {selectedPicId === m.id && (
-                  <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-200 shrink-0">
-                    <Check size={14} className="text-white" />
-                  </div>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <p className="text-[10px] font-bold text-slate-400 ml-1 leading-relaxed opacity-80">
-        {isEn
-          ? "If a specific time slot is chosen, the PIC is fixed to the schedule owner."
-          : "일정을 선택하면 그 시간을 등록한 사람이 담당자로 지정됩니다."
-        }
-      </p>
-
-      {selectedPicId && (
-        <input type="hidden" name="picId" value={selectedPicId} />
-      )}
     </div>
   );
 }
@@ -535,37 +370,35 @@ function GroupedSlotCard({
   );
 
   return (
-    <div className={`bg-white rounded-[24px] border transition-all duration-300 overflow-hidden ${isExpanded ? "border-blue-200 shadow-lg shadow-blue-50" : "border-slate-100 shadow-sm hover:border-blue-100 hover:shadow-md"}`}>
+    <div className={`bg-white rounded-2xl border transition-all duration-300 overflow-hidden ${isExpanded ? "border-blue-200 shadow-sm" : "border-slate-100 shadow-sm hover:border-blue-100 hover:shadow-sm"}`}>
       <button
         type="button"
         onClick={() => setIsExpanded((v) => !v)}
-        className="w-full text-left"
+        className="work-partner w-full text-left" aria-expanded={isExpanded}
       >
         <div className="p-5 md:p-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className={`w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 transition-colors [&>img]:size-10 ${isExpanded ? "bg-blue-50" : "bg-white"}`}>
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 transition-colors [&>img]:size-10 ${isExpanded ? "bg-blue-50" : "bg-white"}`}>
               <ServiceArt kind="buyer"/>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-black text-base text-slate-800 truncate">
+                <h4 className="font-bold text-base text-slate-800 truncate">
                   {displayCompanyName(buyer)}
                 </h4>
-                <span className="text-[9px] px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100 rounded-md font-bold shrink-0">
-                  {buyer?.userType}
-                </span>
+                {buyer?.userType && <span className="partner-type">{buyer?.userType}</span>}
                 {hasColleagueMeeting && (
-                  <span className="flex items-center gap-1 text-[9px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100 shrink-0">
+                  <span className="flex items-center gap-1 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100 shrink-0">
                     <Users size={10} /> {t.seller.available.duplicateWarning}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 font-bold mt-1 truncate flex items-center gap-1">
+              <p className="text-xs text-slate-500 font-bold mt-1 truncate flex items-center gap-1">
                 <UserIcon size={10} className="shrink-0" />
                 {displayName(buyer)}{displayJobTitle(buyer) ? ` · ${displayJobTitle(buyer)}` : ""}
               </p>
               {buyer?.preferredPartners && (
-                <p className="text-[11px] text-slate-500 font-medium mt-1 truncate italic">
+                <p className="text-xs text-slate-500 font-medium mt-1 truncate">
                   "{buyer.preferredPartners}"
                 </p>
               )}
@@ -573,12 +406,12 @@ function GroupedSlotCard({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className={`flex flex-col items-center justify-center w-12 h-12 rounded-[14px] shrink-0 transition-colors ${isExpanded ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-500"}`}>
-              <span className="text-lg font-black leading-none">{slots.length}</span>
-              <span className="text-[9px] font-black uppercase">{isEn ? "slots" : "미팅 시간"}</span>
+            <div className={`flex flex-col items-center justify-center w-12 h-12 rounded-xl shrink-0 transition-colors ${isExpanded ? "bg-blue-50 text-blue-600" : "bg-slate-50 text-slate-500"}`}>
+              <span className="text-lg font-bold leading-none">{slots.length}</span>
+              <span className="text-xs font-bold uppercase">{isEn ? "slots" : "미팅 시간"}</span>
             </div>
             <div className={`transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`}>
-              <ChevronDown size={18} className="text-slate-400" />
+              <ChevronDown size={18} className="text-slate-500" />
             </div>
           </div>
         </div>
@@ -587,7 +420,7 @@ function GroupedSlotCard({
       {isExpanded && (
         <div className="border-t border-slate-100 bg-slate-50/50 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="p-4 space-y-3">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1 flex items-center gap-1.5">
+            <p className="text-xs font-bold text-slate-500 tracking-normal px-1 flex items-center gap-1.5">
               <Calendar size={11} />
               {isEn ? "Available Time Slots" : "신청 가능한 시간대"}
             </p>
@@ -598,22 +431,22 @@ function GroupedSlotCard({
               return (
                 <div
                   key={slot.id}
-                  className="bg-white rounded-[18px] border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-blue-200 hover:bg-blue-50/30 transition-all group"
+                  className="bg-white rounded-xl border border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-blue-200 hover:bg-blue-50/30 transition-all group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 font-black text-xs shrink-0 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+                    <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-xs shrink-0 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
                       {idx + 1}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-black text-sm text-slate-700">
+                      <p className="font-bold text-sm text-slate-700">
                         {formatDateWithDay(slot.startTime)}
                       </p>
-                      <p className="text-[11px] font-bold text-slate-400 mt-0.5">
+                      <p className="text-xs font-bold text-slate-500 mt-0.5">
                         {formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
                         <MapPin size={10} className="text-rose-400 shrink-0" />
-                        <span className="text-[10px] font-bold text-slate-500 truncate">
+                        <span className="text-xs font-bold text-slate-500 truncate">
                           {slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "행사장 내 안내 예정")}
                         </span>
                       </div>
@@ -622,14 +455,14 @@ function GroupedSlotCard({
 
                   <div className="flex flex-col items-end gap-2 shrink-0">
                     {slotColleagueMeeting && (
-                      <span className="text-[9px] font-black text-amber-600 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100 flex items-center gap-1">
+                      <span className="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100 flex items-center gap-1">
                         <Users size={10} /> {isEn ? "Colleague applied" : "동료 신청"}
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => onApply(slot)}
-                      className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-[11px] font-black hover:bg-blue-600 transition-colors shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="px-5 py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-blue-600 transition-colors shadow-sm flex items-center gap-1.5 whitespace-nowrap shrink-0"
                     >
                       <Send size={11} />
                       <span className="whitespace-nowrap">{t.seller.available.applyBtn}</span>
@@ -702,19 +535,11 @@ export default function SellerClient({
       const finalSlots = isAiSearch ? [...matchedSlots, directRequestSlot] : matchedSlots;
       setApplyingSlots(finalSlots);
 
-      // ✅ 만약 일반 탐색인데 선택한 슬롯이 -1(다이렉트)이라면 (비정상 케이스),
-      // 첫 번째 실제 슬롯으로 강제 변경하거나 모달을 닫아야 함.
-      // 하지만 여기서는 전달받은 slot이 이미 실제 슬롯이므로 그대로 사용.
-      setApplyingSlot(slot);
-      setSelectedSlotId(slot.id);
-
-      if (slot.id !== -1) {
-        setSelectedPicId(slot.buyerId);
-        setIsPicLocked(true);
-      } else {
-        setSelectedPicId(null);
-        setIsPicLocked(false);
-      }
+      const selected = finalSlots.find((item:any)=>item.id===slot.id) ?? finalSlots[0];
+      setApplyingSlot(selected);
+      setSelectedSlotId(selected.id);
+      setSelectedPicId(selected.id===-1?null:String(selected.buyerId || selected.buyer.id));
+      setIsPicLocked(selected.id!==-1);
     } else {
       // 슬롯이 없는 경우인데 AI 검색인 경우만 다이렉트 신청 허용
       if (isAiSearch) {
@@ -805,22 +630,22 @@ export default function SellerClient({
     cardLabel?: string,
     iconOnly?: boolean
   }) => (
-    <div className="flex bg-slate-100 p-1 rounded-[12px] shadow-inner shrink-0 scale-90 sm:scale-100 origin-right transition-all">
+    <div className="flex bg-slate-100 p-1 rounded-xl shadow-inner shrink-0 scale-90 sm:scale-100 origin-right transition-all">
       <button
         type="button"
         onClick={() => setMode('card')}
-        title={cardLabel || (isEn ? "Card View" : "카드 뷰")}
-        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] transition-all ${mode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+        aria-pressed={mode==="card"} title={cardLabel || (isEn ? "Card View" : "카드 뷰")}
+        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl transition-all ${mode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
       >
-        <LayoutGrid size={16} /> {!iconOnly && <span className="hidden md:inline text-[11px] font-black">{cardLabel || (isEn ? "Card" : "카드")}</span>}
+        <LayoutGrid size={16} /> {!iconOnly && <span className="hidden md:inline text-xs font-bold">{cardLabel || (isEn ? "Card" : "카드")}</span>}
       </button>
       <button
         type="button"
         onClick={() => setMode('table')}
-        title={tableLabel || (isEn ? "Table View" : "테이블 뷰")}
-        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] transition-all ${mode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+        aria-pressed={mode==="table"} title={tableLabel || (isEn ? "Table View" : "테이블 뷰")}
+        className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl transition-all ${mode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
       >
-        <LayoutList size={16} /> {!iconOnly && <span className="hidden md:inline text-[11px] font-black">{tableLabel || (isEn ? "Table" : "테이블")}</span>}
+        <LayoutList size={16} /> {!iconOnly && <span className="hidden md:inline text-xs font-bold">{tableLabel || (isEn ? "Table" : "테이블")}</span>}
       </button>
     </div>
   );
@@ -908,9 +733,14 @@ export default function SellerClient({
     return true;
   }, [hasOnePager]);
 
+  const [buyerQuery,setBuyerQuery]=useState("");
+  const visibleSlots=useMemo(()=>{
+    const term=buyerQuery.trim().toLowerCase();
+    return term ? availableSlots.filter((slot:any)=>[slot.buyer?.companyName,slot.buyer?.companyNameEn,slot.buyer?.name,slot.buyer?.nameEn,slot.buyer?.preferredPartners,slot.location].some(v=>v?.toLowerCase().includes(term))):availableSlots;
+  },[availableSlots,buyerQuery]);
   const groupedSlots = useMemo(() => {
     const map = new Map<string, any[]>();
-    for (const slot of availableSlots) {
+    for (const slot of visibleSlots) {
       const key = slot.buyer?.companyName || "unknown";
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(slot);
@@ -924,7 +754,7 @@ export default function SellerClient({
       companyName,
       slots,
     }));
-  }, [availableSlots]);
+  }, [visibleSlots]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -973,30 +803,23 @@ export default function SellerClient({
   }, [expandedSection, availableSlots.length, confirmedMeetings.length, rejectedMeetings.length, mounted, user?.id]);
 
   useEffect(() => {
-    if (!applyingSlot) {
-      setSelectedPicId(null);
-      setBuyerMembers([]);
+    setBuyerMembers([]);
+    setBuyerMembersLoading(false);
+    if (!applyingSlot || isPicLocked) return;
+    if (Array.isArray(applyingSlot.buyer?.companyMembers)) {
+      setBuyerMembers(applyingSlot.buyer.companyMembers);
       return;
     }
-    const buyerId = applyingSlot.buyerId || applyingSlot.buyer?.id;
-    const companyName = applyingSlot.buyer?.companyName;
-
-    const membersFromSlot = applyingSlot.buyer?.companyMembers;
-    if (membersFromSlot && Array.isArray(membersFromSlot)) {
-      setBuyerMembers(membersFromSlot);
-      return;
-    }
-
+    const controller = new AbortController();
     setBuyerMembersLoading(true);
-    const query = (buyerId && buyerId !== -1) ? `buyerId=${buyerId}` : `companyName=${encodeURIComponent(companyName || "")}`;
-    fetch(`/api/buyer-members?${query}`)
-      .then((r) => r.ok ? r.json() : { members: [] })
-      .then((data) => {
-        setBuyerMembers(data.members || []);
-      })
-      .catch(() => setBuyerMembers([]))
-      .finally(() => setBuyerMembersLoading(false));
-  }, [applyingSlot]);
+    const query = new URLSearchParams({companyName: applyingSlot.buyer?.companyName || ""});
+    fetch("/api/buyer-members?" + query, {signal:controller.signal})
+      .then(r => r.ok ? r.json() : {members:[]})
+      .then(data => {if(!controller.signal.aborted) setBuyerMembers(data.members || [])})
+      .catch(()=>{})
+      .finally(()=>{if(!controller.signal.aborted) setBuyerMembersLoading(false)});
+    return ()=>controller.abort();
+  }, [applyingSlot, isPicLocked]);
 
   const displayConfirmed = useMemo(() => {
     if (!confirmedMeetings) return [];
@@ -1004,7 +827,6 @@ export default function SellerClient({
 
     // 필터 적용
     const today = new Date();
-
 
     if (confirmedFilter === 'UPCOMING') {
       list = list.filter((m: any) => !m.videoRoom?.endedAt && new Date(m.timeSlot.endTime) > today);
@@ -1092,11 +914,11 @@ export default function SellerClient({
   if (user.approvalStatus === "PENDING") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 md:p-6 text-left font-pretendard">
-        <div className="bg-white p-8 md:p-12 rounded-[40px] shadow-2xl text-center max-w-md border border-blue-100 w-full">
+        <div className="bg-white p-8 md:p-12 rounded-2xl shadow-sm text-center max-w-md border border-blue-100 w-full">
           <div className="w-16 h-16 md:w-20 md:h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
             <Clock className="w-8 h-8 md:w-10 md:h-10 animate-spin-slow" />
           </div>
-          <h2 className="text-xl md:text-2xl font-black text-slate-800 mb-4">{isEn ? "Awaiting Approval" : "가입 승인 대기중"}</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-slate-800 mb-4">{isEn ? "Awaiting Approval" : "가입 승인 대기중"}</h2>
           <p className="text-slate-500 text-xs md:text-sm leading-relaxed mb-8">
             {myDisplayCompanyName}{isEn ? " master account approval required." : "의 마스터 계정 승인이 필요합니다."}<br />
             {isEn ? "You can use the service after approval." : "승인 후 서비스를 이용하실 수 있습니다."}
@@ -1141,18 +963,7 @@ export default function SellerClient({
 
   const onApply = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const alertMsg = isEn
-      ? "One-Pager is empty. Buyers may reject because of lack of info. Continue?"
-      : "원페이퍼가 작성되지 않았습니다. 바이어가 기업 정보를 확인할 수 없어 거절할 확률이 높습니다. 그래도 신청하시겠습니까?";
-    const confirmMsg = isEn
-      ? "Would you like to apply for a meeting with this buyer?"
-      : "이 바이어에게 미팅을 신청하시겠습니까?";
-
-    if (!isOnePagerCompleted) {
-      if (!confirm(alertMsg)) return;
-    } else {
-      if (!confirm(confirmMsg)) return;
-    }
+    if (isPending) return;
 
     setIsPending(true);
     try {
@@ -1214,7 +1025,6 @@ export default function SellerClient({
     })(),
     rejected: Math.max(0, rejectedMeetings.length - seenCounts.rejected),
   };
-
 
   // 셀러 슬롯 생성
   const onCreateSellerSlot = async (formData: FormData) => {
@@ -1436,22 +1246,9 @@ export default function SellerClient({
 
   navItems.push({ id: 'profile', icon: <UserIcon size={22} />, label: t.seller.nav.profile, sub: 'PROFILE', count: null });
 
-
-  const buyerMasterUser = buyerMembers.find((m: any) => m.isMaster);
-
   // ─── 렌더 ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen relative overflow-x-clip bg-[#f4f7fa] font-sans text-slate-900 pb-20 text-left">
-      <style jsx global>{`
-        @keyframes pulse-red {
-          0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
-          70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
-          100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
-        }
-        .animate-pulse-red { animation: pulse-red 2s infinite; }
-      `}</style>
-
-      <div className="absolute top-[-10%] left-[-5%] w-[150%] md:w-[45%] h-[40%] bg-emerald-200/20 rounded-full blur-[120px] pointer-events-none" />
+    <div className="min-h-screen relative font-sans text-slate-900 pb-20 text-left">
 
       <div className={`workspace member-dashboard relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-5 space-y-6 md:space-y-6 ${isPending ? 'opacity-70 pointer-events-none' : ''}`}>
         <header className="account-banner">
@@ -1462,110 +1259,57 @@ export default function SellerClient({
 
         {/* ─ 팀 승인 대기 배너 ─ */}
         {user.isMaster && pendingMembers.length > 0 && expandedSection !== 'team' && (
-          <div className="bg-indigo-600 text-white px-5 py-4 md:px-6 md:py-4 rounded-[24px] shadow-lg flex flex-col md:flex-row justify-between items-center gap-4 animate-in slide-in-from-top-4 w-full">
+          <div className="bg-indigo-600 text-white px-5 py-4 md:px-6 md:py-4 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4 animate-in slide-in-from-top-4 w-full">
             <div className="flex items-center gap-3 w-full md:w-auto">
               <div className="bg-white/20 p-2.5 rounded-full shrink-0"><Users size={18} className="text-white" /></div>
               <span className="font-bold text-xs md:text-sm leading-snug">
                 {isEn
-                  ? <>Members awaiting approval <span className="text-indigo-200 font-black">{pendingMembers.length}</span></>
-                  : <>조직 가입 대기 인원 <span className="text-indigo-200 font-black">{pendingMembers.length}명</span></>
+                  ? <>Members awaiting approval <span className="text-indigo-200 font-bold">{pendingMembers.length}</span></>
+                  : <>조직 가입 대기 인원 <span className="text-indigo-200 font-bold">{pendingMembers.length}명</span></>
                 }
               </span>
             </div>
             <button
               onClick={() => setExpandedSection('team')}
-              className="w-full md:w-auto bg-white text-indigo-600 px-5 py-3 md:py-2.5 rounded-[16px] text-[13px] font-black hover:bg-indigo-50 transition-colors shadow-sm"
+              className="w-full md:w-auto bg-white text-indigo-600 px-5 py-3 md:py-2.5 rounded-xl text-[13px] font-bold hover:bg-indigo-50 transition-colors shadow-sm"
             >
               {isEn ? "Review & Approve" : "검토 및 승인하기"}
             </button>
           </div>
         )}
 
-        {/* ─ 원페이퍼 작성 유도 배너 ─ */}
-        {!isOnePagerCompleted && (
-          <div className="bg-white rounded-[30px] md:rounded-[40px] p-6 md:p-10 shadow-xl border border-blue-50 relative overflow-hidden animate-in fade-in slide-in-from-top-4 group transition-all duration-500 hover:shadow-2xl hover:border-blue-100 w-full">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-full blur-3xl -z-10 transform translate-x-1/3 -translate-y-1/3 group-hover:scale-110 transition-transform duration-700" />
-            <div className="absolute bottom-0 left-0 w-40 h-40 bg-emerald-50/50 rounded-full blur-2xl -z-10 transform -translate-x-1/2 translate-y-1/2" />
-
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-12">
-              <div className="w-full md:w-[65%] space-y-5 md:space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="bg-amber-100 p-2.5 rounded-xl text-amber-600 shrink-0 shadow-inner">
-                    <Trophy size={22} className="animate-bounce" style={{ animationDuration: '2s' }} />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-black text-slate-800 tracking-tight">
-                    {t.seller.onePager.bannerTitle} <span className="text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg border border-indigo-100">3.5{isEn ? "x" : "배"}</span> {t.seller.onePager.bannerSuffix}
-                  </h3>
-                </div>
-
-                <div className="space-y-2.5 bg-slate-50 p-4 md:p-5 rounded-2xl border border-slate-100">
-                  <div className="flex justify-between text-xs md:text-sm font-black text-slate-600">
-                    <span className="flex items-center gap-1.5"><Target size={14} /> {isEn ? "Profile Setup Status" : "프로필 설정 현황"}</span>
-                    <span className="text-indigo-600">50% {isEn ? "Done" : "완료"}</span>
-                  </div>
-                  <div className="w-full h-3 md:h-3.5 bg-slate-200 rounded-full overflow-hidden shadow-inner">
-                    <div className="w-1/2 h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-full h-full bg-white/20 animate-[shimmer_2s_infinite]" />
-                    </div>
-                  </div>
-                  <div className="flex justify-between text-[10px] md:text-[11px] font-bold text-slate-400 uppercase pt-1">
-                    <span>1. {isEn ? "Sign up (Done)" : "회원가입 (완료)"}</span>
-                    <span className="text-indigo-500">2. {isEn ? "One-Pager [Save & Post] pending" : "원페이퍼 [저장 및 게시] 완료 대기중"}</span>
-                  </div>
-                </div>
-
-                <p className="text-[13px] md:text-[15px] text-slate-500 font-bold leading-relaxed break-keep">
-                  {isEn
-                    ? "Buyers and VCs review the One-Pager before accepting a meeting. Appeal your core KPI, team, and vision attractively to confirm meetings faster than others."
-                    : "바이어와 VC는 미팅을 수락하기 전 반드시 기업의 원페이퍼(One-Pager)를 검토합니다. 핵심 KPI, 팀 소개, 비전을 매력적으로 어필하고 다른 기업보다 먼저 미팅을 확정지으세요."
-                  }
-                </p>
-              </div>
-
-              <Link href="/seller/one-pager" className="w-full md:w-[35%] shrink-0">
-                <div className="bg-slate-900 text-white p-5 md:p-6 rounded-[20px] md:rounded-[24px] flex flex-col items-center justify-center gap-3 hover:bg-indigo-600 transition-all duration-300 shadow-xl hover:shadow-indigo-200/50 hover:-translate-y-1">
-                  <Sparkles size={28} className="text-indigo-300 mb-1" />
-                  <span className="font-black text-base md:text-lg">{isEn ? "Create My One-Pager" : "✨ 원페이퍼 작성하기"}</span>
-                  <span className="text-[11px] md:text-xs text-indigo-200 font-bold flex items-center gap-1">{isEn ? "About 3 mins" : "약 3분 소요"} <ArrowRight size={12} /></span>
-                </div>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* ─ 네비게이션 헤더 (Image 2 - Original Compact Style) ─ */}
       <DashboardNav items={navItems} active={expandedSection} onSelect={setExpandedSection}>
           <Link href="/seller/one-pager"
-            className={isOnePagerCompleted ? "" : "text-rose-700!"}>
+            >
             <FileText size={20} />
-            {t.seller.nav.onePager}{!isOnePagerCompleted && (isEn ? " · Required" : " · 필수")}
+            {t.seller.nav.onePager}
           </Link>
         </DashboardNav>
 
         {/* ─ 메인 콘텐츠 영역 ─ */}
-        <main className="min-h-[500px]">
+        <div className="work-content">
 
           {/* ── [프로필 설정] 섹션 ── */}
           {expandedSection === 'profile' && (
             <section className="animate-in fade-in slide-in-from-bottom-4 px-1 md:px-0">
-              <div className="bg-white p-5 md:p-12 rounded-[30px] md:rounded-[45px] shadow-xl border border-white">
+              <div className="bg-white p-5 md:p-12 rounded-2xl shadow-sm border border-white">
 
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 md:mb-10 border-b border-slate-100 pb-6 md:pb-8">
                   <div className="flex items-center gap-4 w-full">
-                    <div className="w-14 h-14 md:w-16 md:h-16 shrink-0 bg-slate-900 rounded-[18px] md:rounded-3xl flex items-center justify-center text-white shadow-xl">
+                    <div className="w-14 h-14 md:w-16 md:h-16 shrink-0 bg-slate-900 rounded-xl md:rounded-3xl flex items-center justify-center text-white shadow-sm">
                       <UserIcon size={28} />
                     </div>
                     <div className="overflow-hidden">
                       <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-3">
-                        <h3 className="text-lg md:text-2xl font-black text-slate-800 truncate">
+                        <h3 className="text-lg md:text-2xl font-bold text-slate-800 truncate">
                           [{myDisplayCompanyName}] {myDisplayName}{isEn ? "" : " 님"}
                         </h3>
                         {user.isMaster
-                          ? <span className="w-fit px-2.5 py-1 bg-indigo-600 text-white text-[9px] md:text-[10px] font-black rounded-md flex items-center gap-1 shadow-md shadow-indigo-100"><ShieldCheck size={12} /> MASTER</span>
-                          : <span className="w-fit px-2.5 py-1 bg-slate-100 text-slate-500 text-[9px] md:text-[10px] font-black rounded-md flex items-center gap-1"><Users size={12} /> MEMBER</span>
+                          ? <span className="w-fit px-2.5 py-1 bg-indigo-600 text-white text-xs font-bold rounded-md flex items-center gap-1 shadow-sm"><ShieldCheck size={12} /> MASTER</span>
+                          : <span className="w-fit px-2.5 py-1 bg-slate-100 text-slate-500 text-xs font-bold rounded-md flex items-center gap-1"><Users size={12} /> MEMBER</span>
                         }
                       </div>
-                      <p className="text-[10px] md:text-xs font-bold text-slate-400 mt-1 md:mt-2 uppercase tracking-widest truncate">
+                      <p className="text-xs font-bold text-slate-500 mt-1 md:mt-2 tracking-normal truncate">
                         {myDisplayJobTitle} | Account Settings
                       </p>
                     </div>
@@ -1575,97 +1319,97 @@ export default function SellerClient({
                 <form onSubmit={handleProfileUpdate} className="space-y-10">
 
                   <div>
-                    <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-5 flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <h4 className="text-xs font-bold text-slate-500 tracking-normal mb-5 flex items-center gap-2 border-b border-slate-100 pb-3">
                       <UserIcon size={14} /> {isEn ? "Personal Info" : "개인 정보"}
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5 flex-wrap">
                           <Mail size={12} /> {isEn ? "Email" : "로그인 이메일"}
                           <span className="text-rose-400 font-bold">*{isEn ? "Read Only" : "수정불가"}</span>
                         </p>
                         <input defaultValue={user.email} disabled
-                          className="w-full p-3.5 md:p-4 rounded-[16px] md:rounded-2xl border text-sm font-bold bg-slate-100 border-transparent text-slate-400 cursor-not-allowed" />
+                          className="w-full p-3.5 md:p-4 rounded-xl md:rounded-2xl border text-sm font-bold bg-slate-100 border-transparent text-slate-500 cursor-not-allowed" />
                         <input type="hidden" name="email" value={user.email} />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <UserIcon size={12} /> {isEn ? "Full Name (KR)" : "이름 (국문)"}
                         </p>
                         <input name="name" defaultValue={user.name} required
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <UserIcon size={12} /> {isEn ? "Full Name (EN)" : "영문 이름"}
                         </p>
                         <input name="nameEn" defaultValue={user.nameEn}
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <Phone size={12} /> {isEn ? "Phone" : "연락처"}
                         </p>
                         <input name="phone" value={editPhone} onChange={handleSellerPhoneChange}
                           maxLength={13} required
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <Check size={12} /> {isEn ? "Job Title (KR)" : "직함 (국문)"}
                         </p>
                         <input name="jobTitle" defaultValue={user.jobTitle} required
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <Check size={12} /> {isEn ? "Job Title (EN)" : "직함 (영문)"}
                         </p>
                         <input name="jobTitleEn" defaultValue={user.jobTitleEn}
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal">
                           {isEn ? "New Password" : "새 비밀번호"}
                         </p>
                         <input name="password" type="password" placeholder="8+ characters"
                           value={editPassword} onChange={e => setEditPassword(e.target.value)}
-                          className={`w-full p-3.5 md:p-4 bg-slate-50 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all ${editPassword.length > 0 && editPassword.length < 8
+                          className={`w-full p-3.5 md:p-4 bg-slate-50 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all ${editPassword.length > 0 && editPassword.length < 8
                             ? 'border-rose-400 focus:border-rose-500'
                             : 'border-transparent focus:bg-white focus:border-indigo-500'
                             }`} />
                       </div>
 
                       <div className="flex flex-col space-y-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal">
                           {isEn ? "Confirm Password" : "비밀번호 확인"}
                         </p>
                         <input name="confirmPassword" type="password" placeholder="Re-enter password"
                           value={editConfirmPassword} onChange={e => setEditConfirmPassword(e.target.value)}
-                          className={`w-full p-3.5 md:p-4 bg-slate-50 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all ${editConfirmPassword && editPassword !== editConfirmPassword
+                          className={`w-full p-3.5 md:p-4 bg-slate-50 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all ${editConfirmPassword && editPassword !== editConfirmPassword
                             ? 'border-rose-500 bg-rose-50'
                             : 'border-transparent focus:bg-white focus:border-indigo-500'
                             }`} />
                       </div>
 
                       <div className="flex flex-col space-y-2 md:col-span-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                           <Globe size={12} /> LinkedIn
                         </p>
                         <input name="linkedinUrl" defaultValue={user.linkedinUrl}
                           placeholder="https://linkedin.com/in/..."
-                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
+                          className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all" />
                       </div>
 
                       <div className="flex flex-col space-y-2 md:col-span-2">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5 flex-wrap">
                           <Handshake size={12} /> {isEn ? "Preferred Partners & Industries" : "관심 파트너 및 업종"}
                           {!user.isMaster && (
                             <span className="text-rose-400 font-bold">*{isEn ? "Master Only" : "마스터 전용"}</span>
@@ -1674,14 +1418,14 @@ export default function SellerClient({
                         <textarea name="preferredPartners" defaultValue={user.preferredPartners || ""}
                           readOnly={!user.isMaster}
                           placeholder={isEn ? "Preferred partner conditions or industries" : "선호하는 파트너 조건이나 업종"}
-                          className={`w-full p-4 md:p-5 rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all resize-none h-24 ${user.isMaster
+                          className={`w-full p-4 md:p-5 rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all resize-none h-24 ${user.isMaster
                             ? 'bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none'
-                            : 'bg-slate-100 border-transparent text-slate-400 cursor-not-allowed outline-none'
+                            : 'bg-slate-100 border-transparent text-slate-500 cursor-not-allowed outline-none'
                             }`} />
                       </div>
 
                       <div className="flex flex-col space-y-3 md:col-span-2 pt-2 border-t border-slate-100">
-                        <p className="text-[10px] md:text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 flex-wrap">
+                        <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5 flex-wrap">
                           <Target size={12} /> {isEn ? "User Type" : "기업 분류"}
                           {!user.isMaster && (
                             <span className="text-rose-400 font-bold">*{isEn ? "Master Only" : "마스터 전용"}</span>
@@ -1693,10 +1437,10 @@ export default function SellerClient({
                             isEn ? "Startup" : "스타트업",
                             isEn ? "Other" : "기타"
                           ].map((v) => (
-                            <label key={v} className={`flex-1 min-w-[60px] text-center p-3 md:p-4 rounded-[16px] cursor-pointer text-xs md:text-sm font-black transition-all border ${!user.isMaster ? "opacity-50 cursor-not-allowed" : ""
+                            <label key={v} className={`flex-1 min-w-[60px] text-center p-3 md:p-4 rounded-xl cursor-pointer text-xs md:text-sm font-bold transition-all border ${!user.isMaster ? "opacity-50 cursor-not-allowed" : ""
                               } ${editSelectedType === v
-                                ? "bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-200"
-                                : "bg-white text-slate-400 border-slate-100 hover:bg-slate-50"
+                                ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
+                                : "bg-white text-slate-500 border-slate-100 hover:bg-slate-50"
                               }`}>
                               <input type="radio" name="userType" value={v} className="hidden"
                                 checked={editSelectedType === v}
@@ -1712,9 +1456,9 @@ export default function SellerClient({
                             required value={editUserTypeDetail}
                             onChange={(e) => { if (user.isMaster) setEditUserTypeDetail(e.target.value); }}
                             readOnly={!user.isMaster}
-                            className={`w-full p-4 mt-2 rounded-[16px] md:rounded-2xl border text-sm md:text-base font-bold transition-all ${user.isMaster
+                            className={`w-full p-4 mt-2 rounded-xl md:rounded-2xl border text-sm md:text-base font-bold transition-all ${user.isMaster
                               ? 'bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none'
-                              : 'bg-slate-100 border-transparent text-slate-400 cursor-not-allowed outline-none'
+                              : 'bg-slate-100 border-transparent text-slate-500 cursor-not-allowed outline-none'
                               }`} />
                         )}
                       </div>
@@ -1723,133 +1467,133 @@ export default function SellerClient({
 
                   {user.isMaster && (
                     <div>
-                      <h4 className="text-[11px] font-black text-indigo-500 uppercase tracking-widest mb-5 flex items-center gap-2 border-b border-indigo-50 pb-3">
+                      <h4 className="text-xs font-bold text-indigo-500 tracking-normal mb-5 flex items-center gap-2 border-b border-indigo-50 pb-3">
                         <Building2 size={14} /> {isEn ? "Company Info — Master Only" : "회사 공통 정보 (마스터 전용)"}
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Company (KR)" : "회사명 (국문)"}
                           </p>
                           <input name="companyName" defaultValue={user.companyName} required
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Company (EN)" : "회사명 (영문)"}
                           </p>
                           <input name="companyNameEn" defaultValue={user.companyNameEn}
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "CEO (KR)" : "대표자 (국문)"}
                           </p>
                           <input name="ceoNameKo" defaultValue={user.ceoNameKo}
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "CEO (EN)" : "대표자 (영문)"}
                           </p>
                           <input name="ceoNameEn" defaultValue={user.ceoNameEn}
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Industry Sector" : "업종 분야"}
                           </p>
                           <div className="relative group">
                             <select
                               name="industrySector"
                               defaultValue={user.industrySector || user.onePager?.industrySector || ""}
-                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-[16px] text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
+                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-xl text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
                               <option value="" disabled>{isEn ? "Select industry" : "산업 분야 선택"}</option>
                               {industryOptions.map(opt => (
                                 <option key={opt.ko} value={opt.ko}>{isEn ? opt.en : opt.ko}</option>
                               ))}
                             </select>
-                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-indigo-500 transition-colors" />
+                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none group-hover:text-indigo-500 transition-colors" />
                           </div>
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Year Founded" : "설립연도"}
                           </p>
                           <input name="yearFounded"
                             defaultValue={user.yearFounded || user.onePager?.yearFounded}
                             placeholder="e.g. 2020"
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Investment Stage" : "투자 단계"}
                           </p>
                           <input name="investmentStage"
                             defaultValue={user.investmentStage || user.onePager?.investmentStage}
                             placeholder="e.g. Series A"
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Primary Tech" : "핵심 기술"}
                           </p>
                           <input name="primaryTech"
                             defaultValue={user.primaryTech || user.onePager?.primaryTech}
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Primary Activity Region" : "기본 활동 권역"}
                           </p>
                           <div className="relative group">
                             <select
                               name="primaryRegion"
                               defaultValue={user.primaryRegion || ""}
-                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-[16px] text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
+                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-xl text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
                               <option value="" disabled>{isEn ? "Select region" : "권역 선택"}</option>
                               {regionOptions.map(opt => (
                                 <option key={opt.value} value={opt.value}>{isEn ? opt.en : opt.ko}</option>
                               ))}
                             </select>
-                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-indigo-500 transition-colors" />
+                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none group-hover:text-indigo-500 transition-colors" />
                           </div>
                         </div>
 
                         <div className="flex flex-col space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Secondary Activity Region" : "추가 활동 권역"}
                           </p>
                           <div className="relative group">
                             <select
                               name="secondaryRegion"
                               defaultValue={user.secondaryRegion || ""}
-                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-[16px] text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
+                              className="w-full p-3.5 md:p-4 pr-12 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none rounded-xl text-sm font-bold transition-all appearance-none cursor-pointer text-slate-700 hover:border-indigo-300">
                               <option value="">{isEn ? "None" : "추가 권역 없음"}</option>
                               {regionOptions.map(opt => (
                                 <option key={opt.value} value={opt.value}>{isEn ? opt.en : opt.ko}</option>
                               ))}
                             </select>
-                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-indigo-500 transition-colors" />
+                            <ChevronDown size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none group-hover:text-indigo-500 transition-colors" />
                           </div>
                         </div>
 
                         <div className="flex flex-col space-y-2 md:col-span-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">
                             {isEn ? "Business Number" : "사업자등록번호"}
                           </p>
                           <input name="businessNumber" defaultValue={user.businessNumber || ""}
                             placeholder="000-00-00000"
-                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-[16px] border text-sm font-bold transition-all" />
+                            className="w-full p-3.5 md:p-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 outline-none rounded-xl border text-sm font-bold transition-all" />
                         </div>
                       </div>
                     </div>
@@ -1862,7 +1606,7 @@ export default function SellerClient({
                       (editPassword.length > 0 && editPassword !== editConfirmPassword) ||
                       (editPassword.length > 0 && editPassword.length < 8)
                     }
-                    className="w-full py-4 md:py-6 bg-slate-900 text-white rounded-[20px] md:rounded-[30px] font-black text-base md:text-lg hover:bg-indigo-600 transition-all flex items-center justify-center gap-2 shadow-xl mt-2 disabled:opacity-50 disabled:hover:bg-slate-900"
+                    className="w-full py-4 md:py-6 bg-slate-900 text-white rounded-2xl font-bold text-base md:text-lg hover:bg-indigo-600 transition-all flex items-center justify-center gap-2 shadow-sm mt-2 disabled:opacity-50 disabled:hover:bg-slate-900"
                   >
                     {isPending ? <Clock className="animate-spin" size={20} /> : <Save size={20} />}
                     {t.seller.profile.saveBtn}
@@ -1874,14 +1618,14 @@ export default function SellerClient({
 
           {/* ── [팀 관리] 섹션 ── */}
           {expandedSection === 'team' && user.isMaster && (
-            <section className="bg-white p-5 md:p-12 rounded-[30px] md:rounded-[45px] shadow-xl border border-white animate-in fade-in duration-500 text-left w-full">
+            <section className="bg-white p-5 md:p-12 rounded-2xl shadow-sm border border-white animate-in fade-in duration-500 text-left w-full">
               <div className="flex flex-col mb-8 md:mb-10 border-b border-slate-50 pb-6 md:pb-8">
-                <h3 className="text-xl md:text-2xl font-black text-slate-800 flex items-center gap-2 md:gap-3 flex-wrap">
+                <h3 className="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2 md:gap-3 flex-wrap">
                   <ShieldCheck className="text-indigo-600" size={28} />
                   {t.seller.team.title}
-                  <span className="px-2 md:px-3 py-1 bg-indigo-50 text-indigo-600 text-[9px] md:text-[10px] font-black rounded-md md:rounded-lg">Master Console</span>
+                  <span className="px-2 md:px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-md md:rounded-lg">Master Console</span>
                 </h3>
-                <p className="text-xs md:text-sm font-bold text-slate-400 mt-2 ml-1 leading-relaxed break-keep">
+                <p className="text-xs md:text-sm font-bold text-slate-500 mt-2 ml-1 leading-relaxed break-keep">
                   {isEn ? "Approve or reject members requesting to join the organization." : "조직에 가입을 신청한 멤버를 승인하거나, 반려하여 접근을 제한할 수 있습니다."}
                 </p>
               </div>
@@ -1890,27 +1634,27 @@ export default function SellerClient({
                 <div className="space-y-4">
 
                   <div className="flex items-center justify-between mb-4 md:mb-6">
-                    <p className="text-[11px] md:text-xs font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-2">
                       <Clock size={16} /> {t.seller.team.pendingTitle} <span className="bg-rose-100 text-rose-600 px-2 py-0.5 rounded-md">{pendingMembers.length}</span>
                     </p>
                   </div>
 
                   {pendingMembers.length === 0 ? (
-                    <div className="bg-slate-50 rounded-[20px] md:rounded-[30px] p-8 md:p-10 text-center border border-slate-100 border-dashed">
-                      <p className="text-xs md:text-sm font-bold text-slate-400">{t.seller.team.noPending}</p>
+                    <div className="bg-slate-50 rounded-2xl p-8 md:p-7 text-center border border-slate-100 border-dashed">
+                      <p className="text-xs md:text-sm font-bold text-slate-500">{t.seller.team.noPending}</p>
                     </div>
                   ) : (
                     pendingMembers.map((m: any) => (
-                      <div key={m.id} className="bg-white p-4 md:p-5 rounded-[20px] md:rounded-[25px] flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-100 shadow-sm hover:border-indigo-200 transition-colors">
+                      <div key={m.id} className="bg-white p-4 md:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-100 shadow-sm hover:border-indigo-200 transition-colors">
                         <div className="flex items-center gap-3 md:gap-4 w-full sm:w-auto overflow-hidden">
-                          <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-black text-base md:text-lg">
+                          <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 font-bold text-base md:text-lg">
                             {(displayName(m)).charAt(0)}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-black text-sm text-slate-800 truncate">
+                            <p className="font-bold text-sm text-slate-800 truncate">
                               {displayName(m)} <span className="text-indigo-500 ml-1 text-xs">({displayJobTitle(m)})</span>
                             </p>
-                            <p className="text-[10px] font-bold text-slate-400 mt-0.5 truncate">{m.email}</p>
+                            <p className="text-xs font-bold text-slate-500 mt-0.5 truncate">{m.email}</p>
                           </div>
                         </div>
                         <div className="flex gap-2 w-full sm:w-auto">
@@ -1924,7 +1668,7 @@ export default function SellerClient({
                                 setProcessingMemberId(null);
                               }
                             }}
-                            className="flex-1 sm:flex-none px-4 py-2.5 bg-rose-50 text-rose-600 rounded-xl text-xs font-black hover:bg-rose-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                            className="flex-1 sm:flex-none px-4 py-2.5 bg-rose-50 text-rose-600 rounded-xl text-xs font-bold hover:bg-rose-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
                           >
                             {processingMemberId === m.id ? (isEn ? "Processing..." : "처리중") : t.seller.team.rejectBtn}
                           </button>
@@ -1936,7 +1680,7 @@ export default function SellerClient({
                               await handleMemberStatus(m.id, "APPROVED");
                               setProcessingMemberId(null);
                             }}
-                            className="flex-1 sm:flex-none px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-black hover:bg-slate-900 transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                            className="flex-1 sm:flex-none px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-slate-900 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1"
                           >
                             {processingMemberId === m.id && <RefreshCw size={14} className="animate-spin" />}
                             {processingMemberId === m.id ? (isEn ? "Processing..." : "승인 중...") : t.seller.team.approveBtn}
@@ -1949,28 +1693,28 @@ export default function SellerClient({
                   {rejectedTeamMembers.length > 0 && (
                     <div className="mt-8 pt-8 border-t border-slate-100">
                       <div className="flex items-center justify-between mb-4 md:mb-6">
-                        <p className="text-[11px] md:text-xs font-black text-rose-500 uppercase tracking-widest flex items-center gap-2">
+                        <p className="text-xs font-bold text-rose-500 tracking-normal flex items-center gap-2">
                           <Ban size={16} /> {t.seller.team.rejectedTitle} <span className="bg-rose-100 text-rose-600 px-2 py-0.5 rounded-md">{rejectedTeamMembers.length}</span>
                         </p>
                       </div>
 
                       <div className="space-y-4">
                         {rejectedTeamMembers.map((m: any) => (
-                          <div key={m.id} className="bg-white p-4 md:p-5 rounded-[20px] md:rounded-[25px] flex flex-col justify-between gap-3 border border-rose-100 shadow-sm opacity-80 hover:opacity-100 transition-opacity">
+                          <div key={m.id} className="bg-white p-4 md:p-5 rounded-2xl flex flex-col justify-between gap-3 border border-rose-100 shadow-sm opacity-80 hover:opacity-100 transition-opacity">
                             <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                              <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-rose-50 rounded-full flex items-center justify-center text-rose-600 font-black text-base md:text-lg">
+                              <div className="w-10 h-10 md:w-12 md:h-12 shrink-0 bg-rose-50 rounded-full flex items-center justify-center text-rose-600 font-bold text-base md:text-lg">
                                 {(displayName(m)).charAt(0)}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="font-black text-sm text-slate-800 flex items-center flex-wrap gap-1">
+                                <p className="font-bold text-sm text-slate-800 flex items-center flex-wrap gap-1">
                                   <span className="truncate max-w-[120px] md:max-w-full">{displayName(m)}</span>
                                 </p>
-                                <p className="text-[10px] font-bold text-slate-400 mt-0.5 truncate">{m.email}</p>
+                                <p className="text-xs font-bold text-slate-500 mt-0.5 truncate">{m.email}</p>
                               </div>
                             </div>
                             <div className="bg-rose-50/50 p-3 rounded-xl border border-rose-100/50">
-                              <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-1">{t.seller.team.rejectionReason}</p>
-                              <p className="text-[11px] font-bold text-rose-600 italic">"{m.rejectionReason || (isEn ? "No reason" : "사유 없음")}"</p>
+                              <p className="text-xs font-bold text-rose-400 tracking-normal mb-1">{t.seller.team.rejectionReason}</p>
+                              <p className="text-xs font-bold text-rose-600">"{m.rejectionReason || (isEn ? "No reason" : "사유 없음")}"</p>
                             </div>
                           </div>
                         ))}
@@ -1981,23 +1725,23 @@ export default function SellerClient({
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between mb-4 md:mb-6">
-                    <p className="text-[11px] md:text-xs font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                    <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-2">
                       <Users size={16} /> {t.seller.team.membersTitle} <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">{approvedMembers.length}</span>
                     </p>
                   </div>
 
                   {sortedApprovedMembers.map((m: any) => (
-                    <div key={m.id} className="bg-white p-4 md:p-5 rounded-[20px] md:rounded-[25px] flex items-center justify-between gap-3 border border-slate-100 shadow-sm">
+                    <div key={m.id} className="bg-white p-4 md:p-5 rounded-2xl flex items-center justify-between gap-3 border border-slate-100 shadow-sm">
                       <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                        <div className={`w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center font-black text-base md:text-lg ${m.id === user.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                        <div className={`w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full flex items-center justify-center font-bold text-base md:text-lg ${m.id === user.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}`}>
                           {(displayName(m)).charAt(0)}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-black text-sm text-slate-800 flex items-center flex-wrap gap-1">
+                          <p className="font-bold text-sm text-slate-800 flex items-center flex-wrap gap-1">
                             <span className="truncate max-w-[120px] md:max-w-full">{displayName(m)}</span>
-                            {m.id === user.id && <span className="text-indigo-500 text-[9px] md:text-[10px] font-black uppercase bg-indigo-50 px-1.5 py-0.5 rounded-md">(YOU)</span>}
+                            {m.id === user.id && <span className="text-indigo-500 text-xs font-bold uppercase bg-indigo-50 px-1.5 py-0.5 rounded-md">(YOU)</span>}
                           </p>
-                          <p className="text-[10px] font-bold text-slate-400 mt-0.5 truncate">{displayJobTitle(m)}</p>
+                          <p className="text-xs font-bold text-slate-500 mt-0.5 truncate">{displayJobTitle(m)}</p>
                         </div>
                       </div>
 
@@ -2013,7 +1757,7 @@ export default function SellerClient({
                               setIsPending(false);
                             }
                           }}
-                          className="shrink-0 px-3 md:px-4 py-2 border border-slate-200 text-slate-500 rounded-lg md:rounded-xl text-[9px] md:text-[10px] font-black hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
+                          className="shrink-0 px-3 md:px-4 py-2 border border-slate-200 text-slate-500 rounded-lg md:rounded-xl text-xs font-bold hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all"
                         >{t.seller.team.transferBtn}</button>
                       )}
                     </div>
@@ -2025,38 +1769,16 @@ export default function SellerClient({
 
           {/* ── [A] 매칭 검색 (AVAILABLE) 섹션 ── */}
           {expandedSection === 'available' && (
-            <section className="animate-in fade-in slide-in-from-bottom-4 space-y-6 md:space-y-10 px-1 md:px-2">
+            <section className="seller-directory">
 
-              {!isOnePagerCompleted && availableSlots.length > 0 && (
-                <div className="bg-rose-50 border-2 border-rose-100 rounded-[20px] md:rounded-[24px] p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6 shadow-sm">
-                  <div className="bg-white p-3 rounded-full shrink-0 shadow-sm border border-rose-100 hidden md:block">
-                    <AlertTriangle className="text-rose-500" size={26} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm md:text-base font-black text-rose-900 flex items-center gap-2">
-                      <AlertTriangle className="text-rose-500 md:hidden shrink-0" size={18} />
-                      {isEn ? "Wait! Please complete the One-Pager before applying." : "잠깐! 미팅을 신청하기 전에 원페이퍼를 먼저 작성해주세요."}
-                    </p>
-                    <p className="text-xs md:text-sm font-bold text-rose-700 mt-1.5 leading-relaxed break-keep">
-                      {isEn ? "Without company info, rejection risk is very high. Don't miss the chance." : "바이어 측에 공유할 기업 정보가 없어, 신청하더라도 검토 없이 거절될 확률이 매우 높습니다. 소중한 매칭 기회를 놓치지 마세요."}
-                    </p>
-                  </div>
-                  <Link href="/seller/one-pager" className="w-full md:w-auto whitespace-nowrap px-6 py-3.5 bg-rose-500 text-white text-sm font-black rounded-[16px] hover:bg-rose-600 transition-colors shadow-md text-center">
-                    {isEn ? "Fill out now" : "지금 작성하기"}
-                  </Link>
-                </div>
-              )}
-
-              <div className="flex flex-row items-center justify-between gap-4 border-b border-slate-100/50 pb-6 md:border-none md:pb-0">
-                <div className="flex flex-col">
-                  <h2 className="text-xl md:text-3xl font-black text-slate-800 leading-tight">
-                    {t.seller.available.title}
-                  </h2>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded-md text-[8px] md:text-[10px] font-black uppercase tracking-widest border border-indigo-100">Search</span>
-                    <span className="text-xs md:text-sm text-slate-400 font-bold tracking-tight">/ {availableSlots.length} {isEn ? "Slots" : "개 시간대"}</span>
-                  </div>
-                </div>
+              {!isOnePagerCompleted && <div className="work-hint">
+                <ServiceArt kind="journal"/>
+                <span>{isEn?"Share your company profile with buyers when you apply.":"기업 소개를 작성하면 미팅 신청 시 바이어가 함께 확인할 수 있어요."}</span>
+                <Link href="/seller/one-pager">{isEn?"Add profile":"기업 소개 작성"} →</Link>
+              </div>}
+              <div className="work-heading">
+                <h2>{t.seller.available.title}</h2>
+                <span>{visibleSlots.length}{isEn?" available times":"개 시간대"}</span>
 
                 {!aiSearchMode && (
                   <ViewToggle
@@ -2074,20 +1796,23 @@ export default function SellerClient({
               <div className="search-tabs flex items-center gap-3">
                 <button
                   aria-pressed={!aiSearchMode} onClick={() => setAiSearchMode(false)}
-                  className={`px-4 py-2 rounded-[12px] text-xs font-black transition-all ${!aiSearchMode ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${!aiSearchMode ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500 hover:text-slate-600'}`}
                 >
-                  {t.seller.available.viewAll}
+                  <Search size={15}/>{isEn?"Keyword search":"키워드 검색"}
                 </button>
                 {user.canSearch?(<button
                   aria-pressed={aiSearchMode} onClick={() => setAiSearchMode(true)}
-                  className={`px-4 py-2 rounded-[12px] text-xs font-black transition-all flex items-center gap-1.5 ${aiSearchMode ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${aiSearchMode ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500 hover:text-slate-600'}`}
                 >
                   <Sparkles size={13} /> {t.seller.available.aiSearch}
                 </button>): <a href="/billing" className="text-xs font-bold rounded-xl bg-indigo-50 text-indigo-800 px-3 py-2.5"><Sparkles size={14}/>{isEn?"AI pass details":"AI 이용권 안내"}</a>}
               </div>
 
+              {!aiSearchMode && <label className="buyer-search"><Search size={17}/>
+                <input type="search" aria-label={isEn?"Search buyers":"바이어 검색"} placeholder={isEn?"Company, contact or interest":"회사명, 담당자, 관심 분야 검색"} value={buyerQuery} onChange={e=>setBuyerQuery(e.target.value)}/>
+              </label>}
               {aiSearchMode && (
-                <div className="bg-white p-4 md:p-6 rounded-[24px] md:rounded-[30px] shadow-sm border border-emerald-100 flex flex-col gap-4">
+                <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-emerald-100 flex flex-col gap-4">
                   <div className="flex gap-3">
                     <div className="relative flex-1">
                       <Sparkles className="absolute left-5 top-1/2 -translate-y-1/2 text-emerald-400" size={18} />
@@ -2096,24 +1821,24 @@ export default function SellerClient({
                         onChange={(e) => setAiQuery(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAiSearch()}
                         placeholder={t.seller.available.aiPlaceholder}
-                        className="w-full pl-12 pr-5 py-4 bg-emerald-50 border-transparent focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 rounded-[18px] text-sm font-bold outline-none transition-all"
+                        className="w-full pl-12 pr-5 py-4 bg-emerald-50 border-transparent focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 rounded-xl text-sm font-bold outline-none transition-all"
                       />
                     </div>
                     <button
                       onClick={handleAiSearch}
                       disabled={aiLoading || !aiQuery.trim()}
-                      className="px-6 py-4 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-all disabled:opacity-50 flex items-center gap-2 shrink-0 shadow-lg shadow-emerald-200"
+                      className="px-6 py-4 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-all disabled:opacity-50 flex items-center gap-2 shrink-0 shadow-sm"
                     >
                       {aiLoading ? <Clock className="animate-spin" size={16} /> : <Sparkles size={16} />}
                       <span className="hidden md:inline">{aiLoading ? (isEn ? "Analyzing..." : "분석 중..") : t.seller.available.aiSearch}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-emerald-500 font-bold pl-1">{t.seller.available.aiHint}</p>
+                  <p className="text-xs text-emerald-500 font-bold pl-1">{t.seller.available.aiHint}</p>
                 </div>
               )}
 
               {aiSearchMode && aiLoading && (
-                <div className="bg-white rounded-[24px] p-10 flex flex-col items-center gap-5 border border-emerald-100 shadow-sm">
+                <div className="bg-white rounded-2xl p-10 flex flex-col items-center gap-5 border border-emerald-100 shadow-sm">
                   <div className="relative">
                     <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center">
                       <Sparkles size={28} className="text-emerald-500 animate-pulse" />
@@ -2121,10 +1846,10 @@ export default function SellerClient({
                     <div className="absolute inset-0 rounded-full border-2 border-emerald-200 border-t-emerald-500 animate-spin" />
                   </div>
                   <div className="text-center space-y-1">
-                    <p className="text-sm font-black text-slate-700">
+                    <p className="text-sm font-bold text-slate-700">
                       {isEn ? "AI is analyzing the best matches..." : "AI가 최적의 바이어/VC를 분석 중입니다..."}
                     </p>
-                    <p className="text-xs text-slate-400 font-bold">
+                    <p className="text-xs text-slate-500 font-bold">
                       {isEn ? "Synthesizing DB data + Web search" : "DB 데이터 + 웹 검색을 종합하고 있어요"}
                     </p>
                   </div>
@@ -2133,7 +1858,7 @@ export default function SellerClient({
                       ? ["DB Analysis", "Web Search", "Calculating Match Score"]
                       : ["DB 분석", "웹 검색", "매칭 스코어 계산"]
                     ).map((step, i) => (
-                      <span key={step} className="px-3 py-1.5 bg-emerald-50 text-emerald-400 text-[10px] font-black rounded-full animate-pulse" style={{ animationDelay: `${i * 0.3}s` }}>
+                      <span key={step} className="px-3 py-1.5 bg-emerald-50 text-emerald-400 text-xs font-bold rounded-full animate-pulse" style={{ animationDelay: `${i * 0.3}s` }}>
                         {step}
                       </span>
                     ))}
@@ -2161,11 +1886,11 @@ export default function SellerClient({
               {!aiSearchMode && groupedView && (
                 <div className="space-y-4">
                   {groupedSlots.length === 0 ? (
-                    <div className="bg-white p-12 md:p-20 rounded-[40px] border-2 border-dashed border-slate-200 text-center flex flex-col items-center">
+                    <div className="bg-white p-12 md:p-20 rounded-2xl border-2 border-dashed border-slate-200 text-center flex flex-col items-center">
                       <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-4">
                         <Search size={32} />
                       </div>
-                      <p className="text-slate-500 font-bold text-sm md:text-base">{t.seller.available.noSlots}</p>
+                      <p className="text-slate-500 font-bold text-sm md:text-base">{buyerQuery.trim()?(isEn?"No matching buyers. Try a different search.":"검색 결과가 없습니다. 다른 검색어를 입력해 주세요."):t.seller.available.noSlots}</p>
                     </div>
                   ) : (
                     groupedSlots.map(({ companyName: cName, slots }) => (
@@ -2190,86 +1915,86 @@ export default function SellerClient({
 
               {/* 테이블뷰 */}
               {!aiSearchMode && !groupedView && (
-                <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                   <div className="overflow-x-auto custom-scrollbar">
-                    <table className={directory.slots}>
+                    <table className="member-listing">
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-100">
-                          <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            {isEn ? "Buyer" : "바이어 (Buyer)"}
+                          <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                            {isEn ? "Buyer" : "바이어"}
                           </th>
-                          <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">
-                            {isEn ? "Interests" : "선호 파트너 (Interests)"}
+                          <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal">
+                            {isEn ? "Interests" : "선호 파트너"}
                           </th>
-                          <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            {isEn ? "Date & Time" : "희망 일시 (Date & Time)"}
+                          <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                            {isEn ? "Date & Time" : "희망 일시"}
                           </th>
-                          <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                            {isEn ? "Location" : "장소 (Location)"}
+                          <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                            {isEn ? "Location" : "장소"}
                           </th>
-                          <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap text-right min-w-[120px]">
-                            {isEn ? "Action" : "상태 / 액션"}
+                          <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap text-right min-w-[120px]">
+                            {isEn ? "Action" : "신청"}
                           </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {availableSlots.map((slot: any) => {
+                        {visibleSlots.map((slot: any) => {
                           const colleagueMeeting = slot.meetings?.find((m: any) =>
                             m.seller?.companyName === user.companyName && m.sellerId !== user.id
                           );
                           return (
                             <tr key={slot.id} className="hover:bg-slate-50 transition-colors group">
-                              <td className="px-6 py-6">
+                              <td data-label={isEn ? "Buyer" : "바이어"} className="px-6 py-6">
                                 <div className="flex items-center gap-4">
-                                  <div className="w-11 h-11 bg-slate-50 rounded-[14px] border border-slate-100 flex items-center justify-center text-slate-400 shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-all duration-300">
+                                  <div className="w-11 h-11 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center text-slate-500 shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-all duration-300">
                                     <ServiceArt kind="buyer"/>
                                   </div>
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                      <h4 className="font-black text-sm text-slate-800 truncate">
+                                      <h4 className="font-bold text-sm text-slate-800 truncate">
                                         {displayCompanyName(slot.buyer)}
                                       </h4>
-                                      <span className="text-[9px] px-2 py-0.5 bg-indigo-50 text-indigo-500 border border-indigo-100 rounded-md font-black uppercase tracking-tighter">{slot.buyer?.userType}</span>
+                                      {slot.buyer?.userType && <span className="partner-type">{slot.buyer?.userType}</span>}
                                     </div>
-                                    <p className="text-[11px] text-slate-400 font-bold mt-1.5 truncate flex items-center gap-1.5">
+                                    <p className="text-xs text-slate-500 font-bold mt-1.5 truncate flex items-center gap-1.5">
                                       <UserIcon size={12} className="text-slate-300" />
                                       {displayName(slot.buyer)}{displayJobTitle(slot.buyer) ? <span className="text-slate-300 font-medium">| {displayJobTitle(slot.buyer)}</span> : ""}
                                     </p>
                                   </div>
                                 </div>
                               </td>
-                              <td className="px-6 py-6 max-w-[280px]">
+                              <td data-label={isEn ? "Interests" : "선호 파트너"} className="px-6 py-6 max-w-[280px]">
                                 <div className="bg-slate-50/50 p-3 rounded-xl border border-slate-100 group-hover:bg-white transition-colors">
-                                  <p className="text-[11px] text-slate-500 font-bold leading-relaxed line-clamp-2">
+                                  <p className="text-xs text-slate-500 font-bold leading-relaxed line-clamp-2">
                                     "{slot.buyer?.preferredPartners || (isEn ? "Open to all industries" : "전 분야 가능")}"
                                   </p>
                                 </div>
                               </td>
-                              <td className="px-6 py-6">
+                              <td data-label={isEn ? "Date & Time" : "희망 일시"} className="px-6 py-6">
                                 <div className="space-y-1">
-                                  <p className="text-[11px] font-black text-slate-800 flex items-center gap-1.5">
+                                  <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                     <Calendar size={13} className="text-indigo-400" />
                                     {formatDateWithDay(slot.startTime)}
                                   </p>
-                                  <p className="text-[11px] font-bold text-slate-400 pl-5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                                  <p className="text-xs font-bold text-slate-500 pl-5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                 </div>
                               </td>
-                              <td className="px-6 py-6 font-bold text-xs text-slate-600">
+                              <td data-label={isEn ? "Location" : "장소"} className="px-6 py-6 font-bold text-xs text-slate-600">
                                 <div className="flex items-center gap-1.5">
                                   <MapPin size={14} className="text-rose-400 shrink-0" />
                                   <span className="truncate max-w-[140px]">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "행사장 안내")}</span>
                                 </div>
                               </td>
-                              <td className="px-6 py-6 text-right">
+                              <td data-label={isEn ? "Action" : "신청"} className="px-6 py-6 text-right">
                                 <div className="flex flex-col items-end gap-2.5">
                                   {colleagueMeeting && (
-                                    <span className="flex items-center gap-1.5 text-[9px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100 italic">
-                                      <Users size={12} /> ALREADY APPLIED
+                                    <span className="flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-100">
+                                      <Users size={12} /> {isEn?"Already requested":"이미 신청함"}
                                     </span>
                                   )}
                                   <button
                                     onClick={() => handleOpenApplyModal(slot, false)}
-                                    className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-[11px] font-black hover:bg-indigo-600 transition-all shadow-md shadow-slate-100 flex items-center gap-2 group-hover:scale-105"
+                                    className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-xs font-bold hover:bg-indigo-600 transition-all shadow-sm flex items-center gap-2 group-hover:scale-105"
                                   >
                                     <Send size={14} />
                                     {t.seller.available.applyBtn}
@@ -2279,10 +2004,10 @@ export default function SellerClient({
                             </tr>
                           );
                         })}
-                        {availableSlots.length === 0 && (
+                        {visibleSlots.length === 0 && (
                           <tr>
-                            <td colSpan={5} className="px-6 py-16 text-center text-slate-400 font-bold text-sm bg-slate-50/50">
-                              {t.seller.available.noSlots}
+                            <td colSpan={5} className="px-6 py-16 text-center text-slate-500 font-bold text-sm bg-slate-50/50">
+                              {buyerQuery.trim()?(isEn?"No matching buyers. Try a different search.":"검색 결과가 없습니다. 다른 검색어를 입력해 주세요."):t.seller.available.noSlots}
                             </td>
                           </tr>
                         )}
@@ -2296,13 +2021,13 @@ export default function SellerClient({
 
           {/* ── [B] 신청 현황 (PENDING) 섹션 ── */}
           {expandedSection === 'pending' && (
-            <section className="space-y-6 md:space-y-10 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
+            <section className="space-y-6 md:space-y-6 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200/50 pb-6 md:border-none md:pb-0">
                 <div>
-                  <h2 className="text-2xl md:text-3xl font-black text-slate-800 leading-tight">{t.seller.pending.title}</h2>
+                  <h2 className="text-2xl md:text-2xl font-bold text-slate-800 leading-tight">{t.seller.pending.title}</h2>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-md text-[10px] font-black uppercase tracking-widest border border-indigo-100">Status</span>
-                    <span className="text-sm text-slate-400 font-bold tracking-tight">/ {pendingMeetings.length} {isEn ? "Applications" : "건의 신청"}</span>
+
+                    <span className="text-sm text-slate-500 font-bold tracking-tight">{pendingMeetings.length} {isEn ? "Applications" : "건의 신청"}</span>
                   </div>
                 </div>
 
@@ -2312,7 +2037,7 @@ export default function SellerClient({
               </div>
 
               {pendingMeetings.length === 0 ? (
-                <div className="bg-white p-12 md:p-20 rounded-[40px] border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
+                <div className="bg-white p-12 md:p-20 rounded-2xl border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
                   <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-4">
                     <Clock size={32} />
                   </div>
@@ -2322,24 +2047,24 @@ export default function SellerClient({
                 <>
                   {/* ──── 테이블 뷰 (신청 현황) ──── */}
                   {pendingViewMode === 'table' && (
-                    <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
                       <div className="overflow-x-auto custom-scrollbar">
-                        <table className="w-full text-left border-collapse min-w-[900px]">
+                        <table className="member-listing">
                           <thead>
                             <tr className="bg-slate-50 border-b border-slate-100">
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                                {isEn ? "Partner" : "파트너사 (Partner)"}
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                                {isEn ? "Partner" : "파트너사"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">
-                                {isEn ? "PIC Info" : "담당자 정보"}
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal">
+                                {isEn ? "Contact" : "담당자 정보"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal">
                                 {isEn ? "My Proposal" : "제안 메시지"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal">
                                 {isEn ? "Applied Schedule" : "신청 일정"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest text-right">
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal text-right">
                                 {isEn ? "Status" : "상태 / 채팅"}
                               </th>
                             </tr>
@@ -2347,50 +2072,48 @@ export default function SellerClient({
                           <tbody className="divide-y divide-slate-100">
                             {pendingMeetings.map((m: any) => (
                               <tr key={m.id} className="hover:bg-slate-50/50 transition-colors group">
-                                <td className="px-6 py-5">
+                                <td data-label={isEn ? "Partner" : "파트너사"} className="px-6 py-5">
                                   <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 bg-slate-100 rounded-[10px] flex items-center justify-center text-slate-400 shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                      <Building2 size={18} />
-                                    </div>
+                                    <div className="partner-art"><ServiceArt kind="buyer"/></div>
                                     <div className="min-w-0">
-                                      <h4 className="font-black text-sm text-slate-800 truncate">
+                                      <h4 className="font-bold text-sm text-slate-800 truncate">
                                         {displayCompanyName(m.buyer)}
                                       </h4>
-                                      <span className="text-[9px] px-1.5 py-0.5 bg-blue-50 text-blue-500 border border-blue-100 rounded-md font-black mt-1 inline-block uppercase tracking-tighter">{m.buyer?.userType}</span>
+                                      {m.buyer?.userType && <span className="partner-type">{m.buyer?.userType}</span>}
                                     </div>
                                   </div>
                                 </td>
-                                <td className="px-6 py-5">
+                                <td data-label={isEn ? "Contact" : "담당자 정보"} className="px-6 py-5">
                                   <p className="text-xs font-bold text-slate-700">
                                     {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
                                   </p>
-                                  <p className="text-[10px] text-slate-400 font-bold mt-0.5">{displayJobTitle(m.buyer) || "N/A"}</p>
+                                  <p className="text-xs text-slate-500 font-bold mt-0.5">{displayJobTitle(m.buyer) || "N/A"}</p>
                                 </td>
-                                <td className="px-6 py-5 max-w-[240px]">
-                                  <div className="text-[11px] text-slate-500 line-clamp-2 italic font-medium">
+                                <td data-label={isEn ? "My Proposal" : "제안 메시지"} className="px-6 py-5 max-w-[240px]">
+                                  <div className="text-xs text-slate-500 line-clamp-2 font-medium">
                                     {m.proposal ? `"${m.proposal}"` : "-"}
                                   </div>
                                 </td>
-                                <td className="px-6 py-5">
-                                  <p className="text-xs font-black text-slate-700">{formatDateWithDay(m.timeSlot?.startTime)}</p>
-                                  <p className="text-[11px] font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot?.startTime)}</p>
+                                <td data-label={isEn ? "Applied Schedule" : "신청 일정"} className="px-6 py-5">
+                                  <p className="text-xs font-bold text-slate-700">{formatDateWithDay(m.timeSlot?.startTime)}</p>
+                                  <p className="text-xs font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot?.startTime)}</p>
                                 </td>
-                                <td className="px-6 py-5 text-right">
+                                <td data-label={isEn ? "Status" : "상태 / 채팅"} className="px-6 py-5 text-right">
                                   <div className="flex flex-col items-end gap-2">
                                     <div className="flex items-center gap-2">
                                       {m.meetingType === "DIRECT_REQUEST" && (
-                                        <span className="px-2 py-0.5 bg-amber-100 text-amber-600 rounded-md text-[8px] font-black uppercase tracking-widest border border-amber-200">DIRECT</span>
+                                        <span className="px-2 py-0.5 bg-amber-100 text-amber-600 rounded-md text-xs font-bold tracking-normal border border-amber-200">{isEn?"Direct":"직접 제안"}</span>
                                       )}
-                                      <span className="px-2 py-1 bg-blue-100 text-blue-600 rounded-lg text-[9px] font-black uppercase tracking-widest animate-pulse">
+                                      <span className="px-2 py-1 bg-blue-100 text-blue-600 rounded-lg text-xs font-bold tracking-normal animate-pulse">
                                         {t.seller.pending.reviewing}
                                       </span>
                                     </div>
                                     <button
                                       onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
-                                      className={`relative px-3 h-8 rounded-xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-pulse shadow-rose-200' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900'}`}
+                                      className={`relative px-3 h-8 rounded-xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-pulse shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900'}`}
                                     >
                                       <MessageCircle size={14} />
-                                      <span className="text-[10px] font-black uppercase tracking-widest">{isEn ? 'Chat' : '채팅'}</span>
+                                      <span className="text-xs font-bold tracking-normal">{isEn ? 'Chat' : '채팅'}</span>
                                     </button>
                                   </div>
                                 </td>
@@ -2406,30 +2129,28 @@ export default function SellerClient({
                   {pendingViewMode === 'card' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-2">
                       {pendingMeetings.map((m: any) => (
-                        <div key={m.id} className="bg-white rounded-[24px] border border-slate-100 shadow-sm overflow-hidden flex flex-col hover:shadow-xl hover:-translate-y-1 transition-all group">
+                        <div key={m.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col hover:shadow-sm transition-all group">
                           <div className="p-5 border-b border-blue-50 bg-blue-50/20 flex justify-between items-start transition-colors group-hover:bg-blue-50/40">
                             <div className="flex items-start gap-3 min-w-0">
-                              <div className="w-10 h-10 bg-white rounded-xl shadow-sm border border-blue-100 flex items-center justify-center text-blue-500 shrink-0">
-                                <Building2 size={20} />
-                              </div>
+                              <div className="partner-art"><ServiceArt kind="buyer"/></div>
                               <div className="min-w-0">
-                                <h4 className="font-black text-slate-800 text-base md:text-lg truncate">
+                                <h4 className="font-bold text-slate-800 text-base md:text-lg truncate">
                                   {displayCompanyName(m.buyer)}
                                 </h4>
-                                <p className="text-[10px] font-bold text-slate-500 mt-0.5 flex items-center gap-1">
+                                <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-1">
                                   <UserIcon size={12} /> {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
-                                  {m.pic && <span className="text-[9px] bg-blue-50 text-blue-500 px-1.5 py-0.5 rounded-md border border-blue-100 ml-1 font-black uppercase">PIC</span>}
+                                  {m.pic && <span className="text-xs bg-blue-50 text-blue-500 px-1.5 py-0.5 rounded-md border border-blue-100 ml-1 font-bold uppercase">{isEn?"Contact":"담당자"}</span>}
                                 </p>
                               </div>
                             </div>
                             <div className="flex flex-col items-end gap-2.5">
                               <button
                                 onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
-                                className={`h-9 px-3 rounded-2xl shadow-sm border transition-all flex items-center gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-[pulse_2s_infinite] shadow-rose-200' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
+                                className={`h-9 px-3 rounded-2xl shadow-sm border transition-all flex items-center gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-[pulse_2s_infinite] shadow-sm' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
                               >
                                 <MessageCircle size={18} />
                                 {unreadMeetings.includes(m.id) && (
-                                  <span className="text-[10px] font-black uppercase animate-pulse">{isEn ? 'New' : '새 메시지'}</span>
+                                  <span className="text-xs font-bold uppercase animate-pulse">{isEn ? 'New' : '새 메시지'}</span>
                                 )}
                               </button>
                             </div>
@@ -2437,29 +2158,29 @@ export default function SellerClient({
 
                           <div className="p-5 flex-1 flex flex-col gap-4">
                             <div className="flex items-center gap-2">
-                              <span className="px-2.5 py-1 bg-blue-100 text-blue-600 rounded-lg text-[9px] font-black uppercase tracking-widest animate-pulse">
+                              <span className="px-2.5 py-1 bg-blue-100 text-blue-600 rounded-lg text-xs font-bold tracking-normal animate-pulse">
                                 {t.seller.pending.reviewing}
                               </span>
                               {m.meetingType === "DIRECT_REQUEST" && (
-                                <span className="px-2.5 py-1 bg-amber-100 text-amber-600 rounded-lg text-[9px] font-black uppercase tracking-widest border border-amber-200">
-                                  DIRECT PROPOSE
+                                <span className="px-2.5 py-1 bg-amber-100 text-amber-600 rounded-lg text-xs font-bold tracking-normal border border-amber-200">
+                                  {isEn?"Direct proposal":"직접 제안"}
                                 </span>
                               )}
                             </div>
 
                             {m.proposal && (
                               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 mb-2">
+                                <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5 mb-2">
                                   <FileText size={12} /> {isEn ? "My Proposal" : "보낸 제안 메시지"}
                                 </p>
-                                <p className="text-xs text-slate-700 font-medium leading-relaxed line-clamp-3 italic">
+                                <p className="text-xs text-slate-700 font-medium leading-relaxed line-clamp-3">
                                   &ldquo;{m.proposal}&rdquo;
                                 </p>
                               </div>
                             )}
 
                             <div className="space-y-1.5 pt-2 border-t border-slate-50">
-                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                              <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                                 <Calendar size={12} /> {isEn ? "Applied Schedule" : "신청 일정"}
                               </p>
                               <div className="bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-100 shadow-inner">
@@ -2475,7 +2196,7 @@ export default function SellerClient({
                             </div>
                           </div>
                           <div className="px-5 pb-5">
-                            <div className="bg-slate-50 text-slate-500 text-[11px] font-bold p-3.5 rounded-[16px] leading-relaxed border border-slate-100 italic transition-colors group-hover:bg-indigo-50/50 group-hover:border-indigo-100 group-hover:text-indigo-600">
+                            <div className="bg-slate-50 text-slate-500 text-xs font-bold p-3.5 rounded-xl leading-relaxed border border-slate-100 transition-colors group-hover:bg-indigo-50/50 group-hover:border-indigo-100 group-hover:text-indigo-600">
                               {t.seller.pending.statusInfo}
                             </div>
                           </div>
@@ -2490,30 +2211,30 @@ export default function SellerClient({
 
           {/* ── [C] 확정 일정 (CONFIRMED) 섹션 ── */}
           {expandedSection === 'confirmed' && (
-            <section className="space-y-6 md:space-y-10 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
+            <section className="space-y-6 md:space-y-6 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200/50 pb-6 md:border-none md:pb-0">
                 <div className="flex-1">
-                  <h2 className="text-2xl md:text-3xl font-black text-slate-800 leading-tight">{t.seller.confirmed.title}</h2>
+                  <h2 className="text-2xl md:text-2xl font-bold text-slate-800 leading-tight">{t.seller.confirmed.title}</h2>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-md text-[10px] font-black uppercase tracking-widest border border-emerald-100">Schedule</span>
-                    <span className="text-sm text-slate-400 font-bold tracking-tight">/ {totalUpcomingConfirmedCount} {isEn ? "Meetings" : "건의 확정"}</span>
+
+                    <span className="text-sm text-slate-500 font-bold tracking-tight">{totalUpcomingConfirmedCount} {isEn ? "Meetings" : "건의 확정"}</span>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto mt-2 md:mt-0">
                   <div className="flex items-center justify-between gap-4">
-                    <button onClick={downloadExcel} className="shrink-0 bg-slate-900 text-white px-5 py-3 rounded-[16px] text-[12px] font-black shadow-md flex items-center justify-center gap-2 hover:bg-emerald-600 transition-colors">
+                    <button onClick={downloadExcel} className="shrink-0 bg-slate-900 text-white px-5 py-3 rounded-xl text-[12px] font-bold shadow-sm flex items-center justify-center gap-2 hover:bg-emerald-600 transition-colors">
                       <Download size={16} /> {t.seller.confirmed.downloadBtn}
                     </button>
                     <ViewToggle mode={confirmedViewMode} setMode={setConfirmedViewMode} iconOnly={true} />
                   </div>
 
-                  <div className="flex bg-slate-100 p-1 rounded-[16px] shadow-inner">
+                  <div className="flex bg-slate-100 p-1 rounded-xl shadow-inner">
                     {(['UPCOMING', 'PAST', 'ALL'] as const).map((f) => (
                       <button
                         key={f}
                         onClick={() => setConfirmedFilter(f)}
-                        className={`flex-1 md:flex-none px-5 py-2.5 rounded-[12px] text-xs font-black transition-all ${confirmedFilter === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                        className={`flex-1 md:flex-none px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${confirmedFilter === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
                       >
                         {f === 'UPCOMING' ? t.seller.confirmed.upcoming : f === 'PAST' ? t.seller.confirmed.past : t.seller.confirmed.all}
                       </button>
@@ -2523,7 +2244,7 @@ export default function SellerClient({
               </div>
 
               {displayConfirmed.length === 0 ? (
-                <div className="bg-white p-12 md:p-20 rounded-[40px] border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
+                <div className="bg-white p-12 md:p-20 rounded-2xl border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
                   <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-4">
                     <Handshake size={32} />
                   </div>
@@ -2533,24 +2254,24 @@ export default function SellerClient({
                 <>
                   {/* ──── 테이블 뷰 (확정 일정) ──── */}
                   {confirmedViewMode === 'table' && (
-                    <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
                       <div className="overflow-x-auto custom-scrollbar">
-                        <table className="w-full text-left border-collapse min-w-[950px]">
+                        <table className="member-listing">
                           <thead>
                             <tr className="bg-slate-50 border-b border-slate-100">
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                                {isEn ? "Partner" : "참여사 (Partner)"}
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                                {isEn ? "Partner" : "참여사"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                                {isEn ? "PIC Info" : "담당자 정보"}
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                                {isEn ? "Contact" : "담당자 정보"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
                                 {isEn ? "Schedule" : "확정 일정"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
-                                {isEn ? "Location" : "장소 (Location)"}
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">
+                                {isEn ? "Location" : "장소"}
                               </th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap text-right">
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap text-right">
                                 {isEn ? "Status" : "상태 / 채팅"}
                               </th>
                             </tr>
@@ -2563,56 +2284,54 @@ export default function SellerClient({
                               const isPast = m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= today;
                               return (
                                 <tr key={m.id} className={`hover:bg-emerald-50/30 transition-colors group ${isNewConfirmed ? 'bg-rose-50/20' : ''} ${isPast ? 'bg-slate-50' : ''}`}>
-                                  <td className="px-6 py-5">
+                                  <td data-label={isEn ? "Partner" : "참여사"} className="px-6 py-5">
                                     <div className="flex items-center gap-3">
-                                      <div className={`w-10 h-10 bg-white rounded-xl shadow-sm border flex items-center justify-center shrink-0 ${isNewConfirmed ? 'border-rose-200 text-rose-500' : 'border-emerald-100 text-emerald-600'}`}>
-                                        <Building2 size={20} />
-                                      </div>
+                                      <div className="partner-art"><ServiceArt kind="buyer"/></div>
                                       <div className="min-w-0">
-                                        <h4 className="font-black text-sm text-slate-800 truncate">
+                                        <h4 className="font-bold text-sm text-slate-800 truncate">
                                           {displayCompanyName(m.buyer)}
                                         </h4>
                                         <div className="flex items-center gap-2 mt-1">
-                                          <span className="text-[9px] px-1.5 py-0.5 bg-slate-50 text-slate-500 border border-slate-100 rounded-md font-black uppercase tracking-tighter">{m.buyer?.userType}</span>
-                                          {isNewConfirmed && <span className="text-[8px] px-1.5 py-0.5 bg-rose-500 text-white rounded-md font-black animate-pulse">NEW</span>}
+                                          {m.buyer?.userType && <span className="partner-type">{m.buyer?.userType}</span>}
+                                          {isNewConfirmed && <span className="text-xs px-1.5 py-0.5 bg-rose-500 text-white rounded-md font-bold animate-pulse">{isEn?"New":"신규"}</span>}
                                         </div>
                                       </div>
                                     </div>
                                   </td>
-                                  <td className="px-6 py-5">
+                                  <td data-label={isEn ? "Contact" : "담당자 정보"} className="px-6 py-5">
                                     <p className="text-xs font-bold text-slate-700">
                                       {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
                                     </p>
-                                    <p className="text-[10px] text-slate-400 font-bold mt-0.5 italic">{displayJobTitle(m.buyer) || "N/A"}</p>
+                                    <p className="text-xs text-slate-500 font-bold mt-0.5">{displayJobTitle(m.buyer) || "N/A"}</p>
                                   </td>
-                                  <td className="px-6 py-5">
+                                  <td data-label={isEn ? "Schedule" : "확정 일정"} className="px-6 py-5">
                                     {m.timeSlot?.status === "TBD" ? (
-                                      <span className="text-xs font-bold text-slate-400">{isEn ? "TBD" : "미정"}</span>
+                                      <span className="text-xs font-bold text-slate-500">{isEn ? "TBD" : "미정"}</span>
                                     ) : (
                                       <>
-                                        <p className="text-xs font-black text-slate-700">{formatDateWithDay(m.timeSlot.startTime)}</p>
-                                        <p className="text-[11px] font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
+                                        <p className="text-xs font-bold text-slate-700">{formatDateWithDay(m.timeSlot.startTime)}</p>
+                                        <p className="text-xs font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
                                       </>
                                     )}
                                   </td>
-                                  <td className="px-6 py-5">
+                                  <td data-label={isEn ? "Location" : "장소"} className="px-6 py-5">
                                     <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
                                       <MapPin size={14} className="text-rose-400 shrink-0" />
                                       <span className="truncate max-w-[150px]">{m.location || (isEn ? "TBD" : "행사장 안내")}</span>
                                     </div>
                                   </td>
-                                  <td className="px-6 py-5 text-right">
+                                  <td data-label={isEn ? "Status" : "상태 / 채팅"} className="px-6 py-5 text-right">
                                     <div className="flex flex-col items-end gap-2">
-                                      <span className="px-2.5 py-1 bg-emerald-100 text-emerald-600 rounded-lg text-[9px] font-black uppercase tracking-widest shadow-sm">
+                                      <span className="px-2.5 py-1 bg-emerald-100 text-emerald-600 rounded-lg text-xs font-bold tracking-normal shadow-sm">
                                         {t.seller.confirmed.matchConfirmed}
                                       </span>
                                       <MeetingLink meeting={m} user={user} ended={isPast} />
                                       <button
                                         onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
-                                        className={`relative px-3 h-9 rounded-2xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white shadow-rose-200 animate-[pulse_2s_infinite]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900'}`}
+                                        className={`relative px-3 h-9 rounded-2xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white shadow-sm animate-[pulse_2s_infinite]' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900'}`}
                                       >
                                         <MessageCircle size={16} />
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{isEn ? 'Message' : '메시지'}</span>
+                                        <span className="text-xs font-bold tracking-normal">{isEn ? 'Message' : '메시지'}</span>
                                         {unreadMeetings.includes(m.id) && (
                                           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-rose-500 border-2 border-white rounded-full"></span>
                                         )}
@@ -2637,38 +2356,36 @@ export default function SellerClient({
 
                         const isPast = m.videoRoom?.endedAt || new Date(m.timeSlot.endTime) <= today;
                         return (
-                          <div key={m.id} className={`bg-white rounded-[24px] border-2 shadow-sm overflow-hidden flex flex-col transition-all group ${isNewConfirmed ? "border-rose-400 ring-2 ring-rose-50 shadow-rose-100" : "border-slate-100 hover:border-emerald-200 hover:shadow-xl hover:-translate-y-1"} ${isPast ? 'bg-slate-50' : ''}`}>
+                          <div key={m.id} className={`bg-white rounded-2xl border-2 shadow-sm overflow-hidden flex flex-col transition-all group ${isNewConfirmed ? "border-rose-400 ring-2 ring-rose-50 shadow-sm" : "border-slate-100 hover:border-emerald-200 hover:shadow-sm "} ${isPast ? 'bg-slate-50' : ''}`}>
                             <div className={`p-6 border-b flex justify-between items-start transition-colors ${isNewConfirmed ? 'bg-rose-50/30' : 'bg-emerald-50/10 group-hover:bg-emerald-50/30'}`}>
                               <div className="flex items-start gap-3 min-w-0">
-                                <div className={`w-12 h-12 bg-white rounded-xl shadow-sm border flex items-center justify-center shrink-0 ${isNewConfirmed ? 'border-rose-200 text-rose-500' : 'border-emerald-100 text-emerald-600'}`}>
-                                  <Building2 size={24} />
-                                </div>
+                                <div className="partner-art"><ServiceArt kind="buyer"/></div>
                                 <div className="min-w-0">
-                                  <h4 className="font-black text-slate-800 text-lg md:text-xl truncate">
+                                  <h4 className="font-bold text-slate-800 text-lg md:text-xl truncate">
                                     {displayCompanyName(m.buyer)}
                                   </h4>
-                                  <p className="text-xs font-bold text-slate-500 mt-1 flex items-center gap-1 truncate italic">
+                                  <p className="text-xs font-bold text-slate-500 mt-1 flex items-center gap-1 truncate">
                                     <UserIcon size={12} /> {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
-                                    {m.pic && <span className="text-[10px] font-black bg-slate-50 text-slate-400 px-1.5 py-0.5 rounded-md border border-slate-100 ml-1 uppercase">PIC</span>}
+                                    {m.pic && <span className="text-xs font-bold bg-slate-50 text-slate-500 px-1.5 py-0.5 rounded-md border border-slate-100 ml-1 uppercase">{isEn?"Contact":"담당자"}</span>}
                                   </p>
                                 </div>
                               </div>
                               {isNewConfirmed && (
-                                <span className="px-2.5 py-1 bg-rose-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest animate-pulse shadow-md shadow-rose-200">NEW</span>
+                                <span className="px-2.5 py-1 bg-rose-500 text-white rounded-lg text-xs font-bold tracking-normal animate-pulse shadow-sm">{isEn?"New":"신규"}</span>
                               )}
                             </div>
 
                             <div className="p-6 flex-1 flex flex-col gap-5 bg-gradient-to-b from-transparent to-slate-50/30">
                               <div className="flex justify-between items-center w-full">
-                                <span className="px-3.5 py-1.5 bg-emerald-500 text-white rounded-xl text-[10px] md:text-[11px] font-black uppercase tracking-widest shadow-md shadow-emerald-100 flex items-center gap-2 w-fit">
+                                <span className="px-3.5 py-1.5 bg-emerald-500 text-white rounded-xl text-xs font-bold tracking-normal shadow-sm flex items-center gap-2 w-fit">
                                   <CheckCircle2 size={16} /> {t.seller.confirmed.matchConfirmed}
                                 </span>
                                 <button
                                   onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
-                                  className={`relative px-4 h-10 rounded-2xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-2 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white shadow-rose-200 animate-pulse' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
+                                  className={`relative px-4 h-10 rounded-2xl shadow-sm border transition-all flex items-center justify-center shrink-0 gap-2 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white shadow-sm animate-pulse' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
                                 >
                                   <MessageCircle size={20} />
-                                  <span className="text-[11px] font-black uppercase tracking-widest">{isEn ? 'Chat' : '채팅'}</span>
+                                  <span className="text-xs font-bold tracking-normal">{isEn ? 'Chat' : '채팅'}</span>
                                   {unreadMeetings.includes(m.id) && (
                                     <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 border-2 border-white rounded-full"></span>
                                   )}
@@ -2677,25 +2394,25 @@ export default function SellerClient({
 
                               <div className="space-y-3 bg-white p-5 rounded-3xl border border-slate-100 shadow-sm group-hover:border-emerald-100 transition-colors">
                                 {m.timeSlot?.status === "TBD" ? (
-                                  <div className="flex items-center gap-3 text-slate-400">
+                                  <div className="flex items-center gap-3 text-slate-500">
                                     <Calendar size={18} />
-                                    <span className="text-sm font-bold italic">{isEn ? "Schedule TBD" : "일정 협의 중"}</span>
+                                    <span className="text-sm font-bold">{isEn ? "Schedule TBD" : "일정 협의 중"}</span>
                                   </div>
                                 ) : (
                                   <>
                                     <div className="flex items-center gap-3 text-slate-700">
                                       <Calendar size={18} className="text-emerald-500" />
-                                      <span className="text-sm font-black tracking-tight">{formatDateWithDay(m.timeSlot.startTime)}</span>
+                                      <span className="text-sm font-bold tracking-tight">{formatDateWithDay(m.timeSlot.startTime)}</span>
                                     </div>
                                     <div className="flex items-center gap-3 text-slate-700">
                                       <Clock size={18} className="text-emerald-500" />
-                                      <span className="text-sm font-black tracking-tight">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</span>
+                                      <span className="text-sm font-bold tracking-tight">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</span>
                                     </div>
                                   </>
                                 )}
                                 <div className="flex items-center gap-3 text-slate-700 pt-3 mt-3 border-t border-slate-50">
                                   <MapPin size={18} className="text-rose-400" />
-                                  <span className="text-sm font-black tracking-tight">{m.location || (isEn ? "In-Person (TBD)" : "행사장 내 안내")}</span>
+                                  <span className="text-sm font-bold tracking-tight">{m.location || (isEn ? "In-Person (TBD)" : "행사장 내 안내")}</span>
                                 </div>
                                 <MeetingLink meeting={m} user={user} ended={isPast} />
                               </div>
@@ -2712,13 +2429,13 @@ export default function SellerClient({
 
           {/* ── [D] 거절 내역 (REJECTED) 섹션 ── */}
           {expandedSection === 'rejected' && (
-            <section className="space-y-6 md:space-y-10 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
+            <section className="space-y-6 md:space-y-6 px-1 md:px-2 animate-in fade-in slide-in-from-bottom-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-slate-200/50 pb-6 md:border-none md:pb-0">
                 <div>
-                  <h2 className="text-2xl md:text-3xl font-black text-slate-800 leading-tight">{isEn ? "Rejected History" : "거절 내역"}</h2>
+                  <h2 className="text-2xl md:text-2xl font-bold text-slate-800 leading-tight">{isEn ? "Rejected History" : "거절 내역"}</h2>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2 py-0.5 bg-rose-50 text-rose-600 rounded-md text-[10px] font-black uppercase tracking-widest border border-rose-100">Rejected</span>
-                    <span className="text-sm text-slate-400 font-bold tracking-tight">/ {rejectedMeetings.length} {isEn ? "Meetings" : "건"}</span>
+
+                    <span className="text-sm text-slate-500 font-bold tracking-tight">{rejectedMeetings.length} {isEn ? "Meetings" : "건"}</span>
                   </div>
                 </div>
 
@@ -2728,7 +2445,7 @@ export default function SellerClient({
               </div>
 
               {rejectedMeetings.length === 0 ? (
-                <div className="bg-white p-12 md:p-20 rounded-[40px] border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
+                <div className="bg-white p-12 md:p-20 rounded-2xl border-2 border-dashed border-slate-200 text-center flex flex-col items-center max-w-4xl mx-auto">
                   <div className="w-16 h-16 bg-slate-50 text-slate-300 rounded-full flex items-center justify-center mb-4">
                     <Ban size={32} />
                   </div>
@@ -2738,16 +2455,16 @@ export default function SellerClient({
                 <>
                   {/* ──── 테이블 뷰 (거절 내역) ──── */}
                   {rejectedViewMode === 'table' && (
-                    <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-2">
                       <div className="overflow-x-auto custom-scrollbar">
-                        <table className="w-full text-left border-collapse min-w-[950px]">
+                        <table className="member-listing">
                           <thead>
                             <tr className="bg-slate-50 border-b border-slate-100">
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Partner" : "파트너사"}</th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Applied PIC" : "신청 담당자"}</th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Applied Schedule" : "신청 일정"}</th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Reason" : "거절 사유"}</th>
-                              <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap text-right">{isEn ? "Chat" : "채팅"}</th>
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">{isEn ? "Partner" : "파트너사"}</th>
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">{isEn ? "Contact" : "신청 담당자"}</th>
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap">{isEn ? "Applied Schedule" : "신청 일정"}</th>
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal">{isEn ? "Reason" : "거절 사유"}</th>
+                              <th className="px-6 py-5 text-xs font-bold text-slate-500 tracking-normal whitespace-nowrap text-right">{isEn ? "Chat" : "채팅"}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100">
@@ -2760,52 +2477,50 @@ export default function SellerClient({
 
                               return (
                                 <tr key={m.id} className={`hover:bg-slate-50 transition-colors group ${isNewRejected ? 'bg-rose-50/20' : 'grayscale opacity-60'}`}>
-                                  <td className="px-6 py-6">
+                                  <td data-label={isEn ? "Partner" : "파트너사"} className="px-6 py-6">
                                     <div className="flex items-center gap-3">
-                                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${isExpired ? 'bg-amber-50 border-amber-100 text-amber-500' : 'bg-white border-rose-100 text-rose-500 shadow-sm'}`}>
-                                        <Building2 size={20} />
-                                      </div>
+                                      <div className="partner-art"><ServiceArt kind="buyer"/></div>
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2">
-                                          <p className="font-black text-sm text-slate-800 truncate">{displayCompanyName(m.buyer)}</p>
-                                          {isNewRejected && <span className="bg-rose-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter animate-pulse shadow-sm shadow-rose-200">NEW</span>}
+                                          <p className="font-bold text-sm text-slate-800 truncate">{displayCompanyName(m.buyer)}</p>
+                                          {isNewRejected && <span className="bg-rose-500 text-white text-xs font-bold px-1.5 py-0.5 rounded uppercase tracking-tighter animate-pulse shadow-sm">{isEn?"New":"신규"}</span>}
                                         </div>
-                                        <p className="text-[10px] text-slate-400 font-bold mt-0.5 flex items-center gap-1">
+                                        <p className="text-xs text-slate-500 font-bold mt-0.5 flex items-center gap-1">
                                           <UserIcon size={10} /> {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
                                         </p>
                                       </div>
                                     </div>
                                   </td>
-                                  <td className="px-6 py-6 whitespace-nowrap">
+                                  <td data-label={isEn ? "Contact" : "신청 담당자"} className="px-6 py-6 whitespace-nowrap">
                                     <div className="flex flex-col">
                                       <span className="text-xs font-bold text-slate-700">
                                         {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
                                       </span>
-                                      <span className="text-[10px] text-slate-400 font-bold mt-0.5">{displayJobTitle(m.buyer) || "N/A"}</span>
+                                      <span className="text-xs text-slate-500 font-bold mt-0.5">{displayJobTitle(m.buyer) || "N/A"}</span>
                                     </div>
                                   </td>
-                                  <td className="px-6 py-6 whitespace-nowrap">
-                                    <div className="text-[13px] font-black text-slate-700">{m.timeSlot?.status === "TBD" ? (isEn ? "TBD" : "미정") : formatDateWithDay(m.timeSlot?.startTime)}</div>
-                                    <div className="text-[11px] font-bold text-slate-500 mt-0.5">{m.timeSlot?.status === "TBD" ? "" : formatLocalTime(m.timeSlot?.startTime || "")}</div>
+                                  <td data-label={isEn ? "Applied Schedule" : "신청 일정"} className="px-6 py-6 whitespace-nowrap">
+                                    <div className="text-[13px] font-bold text-slate-700">{m.timeSlot?.status === "TBD" ? (isEn ? "TBD" : "미정") : formatDateWithDay(m.timeSlot?.startTime)}</div>
+                                    <div className="text-xs font-bold text-slate-500 mt-0.5">{m.timeSlot?.status === "TBD" ? "" : formatLocalTime(m.timeSlot?.startTime || "")}</div>
                                   </td>
-                                  <td className="px-6 py-6">
+                                  <td data-label={isEn ? "Reason" : "거절 사유"} className="px-6 py-6">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <span className={`text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded ${isExpired ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-600'}`}>
+                                      <span className={`text-xs font-bold tracking-normal px-1.5 py-0.5 rounded ${isExpired ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-600'}`}>
                                         {isExpired ? 'Expired' : 'Rejected'}
                                       </span>
                                     </div>
-                                    <p className="text-xs text-slate-400 font-bold leading-relaxed line-clamp-2 max-w-md italic">
+                                    <p className="text-xs text-slate-500 font-bold leading-relaxed line-clamp-2 max-w-md">
                                       "{rejectionText}"
                                     </p>
                                   </td>
-                                  <td className="px-6 py-6 text-right">
+                                  <td data-label={isEn ? "Chat" : "채팅"} className="px-6 py-6 text-right">
                                     {user.isMaster ? (
-                                      <button onClick={() => setSelectedChatMeeting(m)} className={`relative p-2.5 rounded-xl transition-all ${unreadMeetings.includes(m.id) ? 'bg-rose-500 text-white shadow-lg' : 'bg-white border border-slate-200 text-slate-400 hover:text-slate-600'}`}>
+                                      <button onClick={() => setSelectedChatMeeting(m)} className={`relative p-2.5 rounded-xl transition-all ${unreadMeetings.includes(m.id) ? 'bg-rose-500 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-500 hover:text-slate-600'}`}>
                                         <MessageCircle size={18} />
                                         {unreadMeetings.includes(m.id) && <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full border-2 border-white animate-pulse"></span>}
                                       </button>
                                     ) : (
-                                      <span className="text-[9px] font-black text-slate-300 uppercase italic tracking-widest whitespace-nowrap">{isEn ? "ReadOnly" : "조회 전용"}</span>
+                                      <span className="text-xs font-bold text-slate-300 uppercase tracking-normal whitespace-nowrap">{isEn ? "ReadOnly" : "조회 전용"}</span>
                                     )}
                                   </td>
                                 </tr>
@@ -2828,54 +2543,52 @@ export default function SellerClient({
                           : (m.rejectionReason || t.seller.rejected.noReason);
 
                         return (
-                          <div key={m.id} className={`bg-white rounded-[24px] border shadow-sm overflow-hidden flex flex-col transition-all ${isExpired ? 'border-amber-200' : 'border-rose-100'} ${isNewRejected ? 'ring-2 ring-rose-400 ring-offset-2 hover:shadow-lg' : 'hover:shadow-md grayscale opacity-60'}`}>
+                          <div key={m.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden flex flex-col transition-all ${isExpired ? 'border-amber-200' : 'border-rose-100'} ${isNewRejected ? 'ring-2 ring-rose-400 ring-offset-2 hover:shadow-sm' : 'hover:shadow-sm grayscale opacity-60'}`}>
                             <div className={`p-5 border-b flex justify-between items-start ${isExpired ? 'bg-amber-50/40 border-amber-50' : 'bg-rose-50/30 border-rose-50'}`}>
                               <div className="flex items-start gap-3 min-w-0">
-                                <div className={`w-10 h-10 bg-white rounded-xl shadow-sm border flex items-center justify-center shrink-0 ${isExpired ? 'border-amber-200 text-amber-500' : 'border-rose-100 text-rose-500'}`}>
-                                  <Building2 size={20} />
-                                </div>
+                                <div className="partner-art"><ServiceArt kind="buyer"/></div>
                                 <div className="min-w-0">
-                                  <h4 className="font-black text-slate-800 text-base md:text-lg truncate">
+                                  <h4 className="font-bold text-slate-800 text-base md:text-lg truncate">
                                     {displayCompanyName(m.buyer)}
                                   </h4>
-                                  <p className="text-[10px] font-bold text-slate-500 mt-0.5 flex items-center gap-1 truncate">
+                                  <p className="text-xs font-bold text-slate-500 mt-0.5 flex items-center gap-1 truncate">
                                     <UserIcon size={10} /> {m.pic ? ((isEn && m.pic.nameEn) ? m.pic.nameEn : m.pic.name) : (displayName(m.buyer) || "-")}
-                                    {m.pic && <span className="text-[9px] font-black bg-slate-50 text-slate-500 px-1.5 py-0.5 rounded-md border border-slate-100 ml-1 uppercase">PIC</span>}
+                                    {m.pic && <span className="text-xs font-bold bg-slate-50 text-slate-500 px-1.5 py-0.5 rounded-md border border-slate-100 ml-1 uppercase">{isEn?"Contact":"담당자"}</span>}
                                   </p>
                                 </div>
                               </div>
                               {user.isMaster ? (
                                 <button
                                   onClick={(e) => { e.stopPropagation(); setSelectedChatMeeting(m); }}
-                                  className={`h-9 px-3 rounded-2xl shadow-sm border transition-all flex items-center gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-[pulse_2s_infinite] shadow-rose-200' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
+                                  className={`h-9 px-3 rounded-2xl shadow-sm border transition-all flex items-center gap-1.5 ${unreadMeetings.includes(m.id) ? 'bg-rose-500 border-rose-600 text-white animate-[pulse_2s_infinite] shadow-sm' : 'bg-white border-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white'}`}
                                 >
                                   <MessageCircle size={18} />
                                   {unreadMeetings.includes(m.id) && (
-                                    <span className="text-[10px] font-black uppercase animate-pulse">{isEn ? 'New' : '새 메시지'}</span>
+                                    <span className="text-xs font-bold uppercase animate-pulse">{isEn ? 'New' : '새 메시지'}</span>
                                   )}
                                 </button>
                               ) : isExpired ? (
                                 <div className="flex items-center gap-2 ml-2">
                                   {isNewRejected && (
-                                    <span className="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest animate-pulse shadow-md shadow-amber-200 shrink-0">NEW</span>
+                                    <span className="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-xs font-bold tracking-normal animate-pulse shadow-sm shrink-0">{isEn?"New":"신규"}</span>
                                   )}
-                                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-lg text-[10px] font-black uppercase tracking-widest shrink-0 flex items-center gap-1">
+                                  <span className="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-lg text-xs font-bold tracking-normal shrink-0 flex items-center gap-1">
                                     <Clock size={10} /> EXPIRED
                                   </span>
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-2 ml-2">
                                   {isNewRejected && (
-                                    <span className="px-2.5 py-1 bg-rose-500 text-white rounded-lg text-[10px] font-black uppercase tracking-widest animate-pulse shadow-md shadow-rose-200 shrink-0">NEW</span>
+                                    <span className="px-2.5 py-1 bg-rose-500 text-white rounded-lg text-xs font-bold tracking-normal animate-pulse shadow-sm shrink-0">{isEn?"New":"신규"}</span>
                                   )}
-                                  <span className="px-2.5 py-1 bg-rose-100 text-rose-600 rounded-lg text-[10px] font-black uppercase tracking-widest shrink-0">REJECTED</span>
+                                  <span className="px-2.5 py-1 bg-rose-100 text-rose-600 rounded-lg text-xs font-bold tracking-normal shrink-0">{isEn?"Declined":"거절"}</span>
                                 </div>
                               )}
                             </div>
 
                             <div className="p-5 flex-1 flex flex-col gap-4">
                               <div className="space-y-1.5">
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <p className="text-xs font-bold text-slate-500 tracking-normal flex items-center gap-1.5">
                                   <Calendar size={12} /> {isEn ? "Schedule" : "일정"}
                                 </p>
                                 {m.timeSlot?.status === "TBD" ? (
@@ -2885,10 +2598,10 @@ export default function SellerClient({
                                 )}
                               </div>
                               <div className="mt-auto pt-4 border-t border-slate-100">
-                                <p className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 mb-2 ${isExpired ? 'text-amber-500' : 'text-rose-400'}`}>
+                                <p className={`text-xs font-bold tracking-normal flex items-center gap-1.5 mb-2 ${isExpired ? 'text-amber-500' : 'text-rose-400'}`}>
                                   <AlertCircle size={12} /> {t.seller.rejected.reason}
                                 </p>
-                                <div className={`text-[13px] font-semibold p-4 rounded-[16px] leading-relaxed italic border break-keep ${isExpired
+                                <div className={`text-[13px] font-semibold p-4 rounded-xl leading-relaxed border break-keep ${isExpired
                                   ? 'bg-amber-50/50 text-amber-700 border-amber-100/50'
                                   : 'bg-rose-50/50 text-rose-700 border-rose-100/50'
                                   }`}>
@@ -2908,215 +2621,70 @@ export default function SellerClient({
 
       {/* ── 미팅 신청 모달 (PIC 선택 포함) ── */}
       {applyingSlot && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in zoom-in-95">
-          <div className="bg-white w-full max-w-lg rounded-[40px] shadow-2xl relative overflow-hidden flex flex-col border border-white/20 max-h-[90vh]">
-            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 px-6 md:px-8 py-6 md:py-8 flex justify-between items-center text-white relative overflow-hidden shrink-0">
-              <div className="absolute -top-12 -right-12 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl" />
-
-              <div className="relative z-10 flex-1 min-w-0">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center backdrop-blur-md border border-white/10 shrink-0 shadow-lg">
-                    <Send size={24} className="text-blue-300" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-lg md:text-xl font-black tracking-tight leading-tight truncate">{t.seller.applyModal.title}</h3>
-                    <p className="text-[9px] md:text-[10px] text-blue-300 font-black tracking-[0.2em] uppercase mt-1 opacity-70">New Meeting Request</p>
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={() => { setApplyingSlot(null); setSelectedPicId(null); }}
-                className="ml-4 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all relative z-10 border border-white/10 hover:scale-105 active:scale-95 shrink-0"
-              >
-                <XIcon size={20} />
-              </button>
-            </div>
-
-            <div className="p-6 md:p-8 space-y-7 overflow-y-auto overflow-x-hidden custom-scrollbar">
-              {/* 바이어 정보 카드 */}
-              <div className="bg-gradient-to-br from-slate-50 to-white rounded-[32px] p-6 border border-slate-100 shadow-sm flex flex-col gap-4 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl" />
-                <div className="flex items-center gap-4 relative z-10">
-                  <div className="w-14 h-14 bg-white rounded-2xl shadow-md border border-slate-50 flex items-center justify-center text-blue-600 shrink-0">
-                    <Building2 size={28} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-[19px] font-black text-slate-900 mb-1 truncate tracking-tight">
-                      {displayCompanyName(applyingSlot.buyer)}
-                    </h4>
-                    <p className="text-[10px] font-black text-blue-600 bg-blue-50 px-3 py-1 rounded-full inline-flex border border-blue-100/50 whitespace-nowrap shrink-0 uppercase tracking-wider">{applyingSlot.buyer?.userType || "BUYER"}</p>
-                  </div>
-                </div>
-
-                {applyingSlots.length > 1 ? (
-                  <div className="mt-2 space-y-2.5">
-                    <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1 flex items-center gap-1.5">
-                      <Calendar size={13} /> <span className="whitespace-nowrap">{isEn ? "Select a slot" : "일정 선택"}</span>
-                    </p>
-                    <div className="flex flex-col gap-3 pb-8">
-                      {applyingSlots.map((slot) => (
-                        <label
-                          key={slot.id}
-                          className={`flex items-start gap-4 p-5 md:p-6 rounded-[32px] border-2 transition-all cursor-pointer relative group overflow-hidden ${selectedSlotId === slot.id
-                            ? "bg-blue-50/40 border-blue-600 shadow-xl shadow-blue-100/30"
-                            : "bg-white border-slate-100 hover:border-slate-300 hover:shadow-md"
-                            }`}
-                        >
-                          <div className="mt-[3px] flex items-center justify-center shrink-0">
-                            <input
-                              type="radio"
-                              name="slotSelect"
-                              checked={selectedSlotId === slot.id}
-                              onChange={() => {
-                                setSelectedSlotId(slot.id);
-                                setApplyingSlot(slot);
-                                if (slot.id !== -1) {
-                                  setSelectedPicId(slot.buyerId);
-                                  setIsPicLocked(true);
-                                } else {
-                                  setSelectedPicId(null);
-                                  setIsPicLocked(false);
-                                }
-                              }}
-                              className="peer absolute w-full h-full opacity-0 cursor-pointer z-10"
-                            />
-                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all shadow-sm ${selectedSlotId === slot.id ? "border-blue-600 bg-blue-600 scale-110" : "border-slate-200 bg-white group-hover:border-slate-300"
-                              }`}>
-                              {selectedSlotId === slot.id && <div className="w-2.5 h-2.5 bg-white rounded-full" />}
-                            </div>
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-col gap-1.5">
-                              <p className={`text-[14px] md:text-[15px] font-black leading-snug tracking-tight ${selectedSlotId === slot.id ? "text-slate-900" : "text-slate-700"}`}>
-                                {slot.startTime ? formatDateWithDay(slot.startTime) : (isEn ? "Flexible Timing" : "다이렉트 미팅 (시간 협의)")}
-                              </p>
-                              <div className="flex items-center gap-2 flex-wrap min-w-0">
-                                <p className="text-[11px] font-bold text-slate-400 flex items-center gap-1 shrink-0">
-                                  <Clock size={12} className="text-slate-300" />
-                                  {slot.startTime ? formatLocalTime(slot.startTime) : (isEn ? "Open schedule" : "일정 추후 결정")}
-                                </p>
-                                {slot.id !== -1 && (
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-500 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100/30 min-w-0">
-                                    <MapPin size={10} className="shrink-0" />
-                                    <span className="truncate">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "미정")}</span>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-3 pt-3 border-t border-slate-200/60">
-                    <p className="text-sm font-bold text-slate-700">
-                      {applyingSlot.startTime ? formatDateWithDay(applyingSlot.startTime) : (isEn ? "TBD (Time to be determined)" : "미정 (추후 시간 협의)")}
-                    </p>
-                    {applyingSlot.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600 [overflow-wrap:anywhere]">{applyingSlot.description}</p>}
-                    {applyingSlot.startTime && (
-                      <p className="text-xs font-bold text-slate-500">{formatLocalTime(applyingSlot.startTime)}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <form onSubmit={onApply} className="space-y-5">
-                <input type="hidden" name="slotId" value={selectedSlotId || -1} />
-                <input type="hidden" name="buyerId" value={applyingSlot.buyerId || applyingSlot.buyer?.id || -1} />
-                <input type="hidden" name="buyerCompanyName" value={applyingSlot.buyer?.companyName || ""} />
-                <input type="hidden" name="picId" value={selectedPicId || ""} />
-
-                <div className="bg-blue-50/50 rounded-[20px] p-5 border border-blue-100">
-                  {buyerMembersLoading ? (
-                    <div className="flex items-center gap-3 py-2">
-                      <Clock className="animate-spin text-blue-400" size={16} />
-                      <span className="text-sm font-bold text-slate-400">
-                        {isEn ? "Loading team members..." : "담당자 목록 불러오는 중.."}
-                      </span>
-                    </div>
-                  ) : (
-                    <PicSelector
-                      buyerMembers={buyerMembers}
-                      selectedPicId={selectedPicId}
-                      onSelect={setSelectedPicId}
-                      isEn={isEn}
-                      masterUser={buyerMasterUser}
-                      disabled={isPicLocked}
-                    />
-                  )}
-                  {buyerMembers.length === 0 && !buyerMembersLoading && (
-                    <div className="flex items-center gap-2.5 py-1">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-                        <UserIcon size={14} className="text-slate-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-slate-600">
-                          {isEn ? "Auto-assign to Master" : "마스터에게 자동 배정"}
-                        </p>
-                        <p className="text-[10px] font-bold text-slate-400">
-                          {isEn ? "No team member info available." : "담당자 정보를 불러올 수 없습니다."}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[11px] font-black text-blue-500 uppercase tracking-widest ml-1">{t.seller.applyModal.proposalLabel}</label>
-                  <textarea
-                    name="proposal"
-                    required
-                    placeholder={t.seller.applyModal.proposalPlaceholder}
-                    className="w-full p-5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-[20px] h-32 outline-none resize-none focus:bg-white focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all"
-                  />
-                </div>
-
-                <button disabled={isPending} className="w-full py-4 bg-blue-600 text-white font-black text-base rounded-[20px] shadow-lg shadow-blue-200 hover:bg-blue-700 transition-colors disabled:opacity-50 flex justify-center items-center gap-2 mt-2">
-                  {isPending ? <Clock className="animate-spin" size={20} /> : <Send size={20} />}
-                  {isPending ? t.seller.applyModal.submitting : t.seller.applyModal.submitBtn}
-                </button>
-              </form>
+        <WorkDialog title={t.seller.applyModal.title} close={() => {setApplyingSlot(null);setSelectedPicId(null)}} onSubmit={onApply} actions={<>
+            <button type="button" onClick={()=>{setApplyingSlot(null);setSelectedPicId(null)}}>{t.common.cancel}</button>
+            <button type="submit" disabled={isPending || buyerMembersLoading}>{isPending?t.seller.applyModal.submitting:t.seller.applyModal.submitBtn}</button>
+          </>}>
+          <div className="work-contact">
+            <ServiceArt kind="buyer"/>
+            <div><strong>{displayCompanyName(applyingSlot.buyer)}</strong>
+              {isPicLocked && <p>{isEn?"Contact":"담당자"} · {displayName(applyingSlot.buyer)} {displayJobTitle(applyingSlot.buyer)}</p>}
             </div>
           </div>
-        </div>
+          <input type="hidden" name="slotId" value={selectedSlotId || -1}/>
+          <input type="hidden" name="buyerId" value={applyingSlot.buyerId || applyingSlot.buyer?.id || -1}/>
+          <input type="hidden" name="buyerCompanyName" value={applyingSlot.buyer?.companyName || ""}/>
+          <input type="hidden" name="picId" value={selectedPicId || ""}/>
+          <fieldset className="work-times">
+            <legend>{applyingSlots.length>1 ? (isEn?"Choose a time":"시간 선택") : (isEn?"Meeting time":"미팅 일시")}</legend>
+            {applyingSlots.map(slot=>
+              <label key={slot.id} className="work-summary">
+                {applyingSlots.length>1 && <input type="radio" name="slotSelect" checked={selectedSlotId===slot.id} onChange={()=>{
+                  setSelectedSlotId(slot.id);
+                  setApplyingSlot(slot);
+                  setSelectedPicId(slot.id===-1?null:String(slot.buyerId || slot.buyer.id));
+                  setIsPicLocked(slot.id!==-1);
+                }}/>}
+                <span>
+                  <strong>{slot.startTime ? <>{formatDateWithDay(slot.startTime)} · {formatLocalTime(slot.startTime)} {slot.endTime && <>· {minutesBetween(slot.startTime,slot.endTime)}{isEn?" min":"분"}</>}</> : (isEn?"Arrange a time later":"시간은 수락 후 협의")}</strong>
+                  {slot.id!==-1 && <span>{slot.location==="__TBA__"?(isEn?"Link to follow":"링크 추후 안내"):slot.location}</span>}
+                </span>
+              </label>)}
+          </fieldset>
+          {applyingSlot.description && <p className="whitespace-pre-wrap">{applyingSlot.description}</p>}
+          {!isPicLocked && <label>{isEn?"Contact (optional)":"담당자 선택 (선택)"}
+            <select value={selectedPicId || ""} disabled={buyerMembersLoading} onChange={e=>setSelectedPicId(e.target.value||null)}>
+              <option value="">{buyerMembersLoading?(isEn?"Loading…":"불러오는 중…"):(isEn?"Company representative":"기업 대표 담당자")}</option>
+              {buyerMembers.map(m=><option key={m.id} value={m.id}>{displayName(m)} {displayJobTitle(m)}</option>)}
+            </select>
+          </label>}
+          <label>{isEn?"What would you like to discuss?":"어떤 이야기를 나누고 싶으세요?"}
+            <textarea name="proposal" required rows={3} placeholder={isEn?"Introduce your company and suggest a topic.":"예) 해외 유통 파트너십과 제품 공급 조건을 논의하고 싶습니다."}/>
+          </label>
+          {!isOnePagerCompleted && <p>{isEn?"Your company profile is incomplete. Include a short introduction in your message.":"기업 소개가 아직 작성되지 않았습니다. 제안 내용에 회사 소개를 함께 적어 주세요."}</p>}
+        </WorkDialog>
       )}
 
       {/* ── Meeting Chat Modal ── */}
       {selectedChatMeeting && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={closeChat} />
-          <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-[450px] overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-              <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-                <MessageCircle className="text-indigo-500" size={24} />
-                {isEn ? "Meeting Chat" : "미팅방"}
-              </h3>
-              <button onClick={closeChat} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors active:scale-95">
-                <XIcon size={20} />
-              </button>
-            </div>
-            <div className="p-6 bg-white">
+        <WorkDialog title={isEn ? "Meeting chat" : "미팅방"} close={closeChat} >
               <MeetingChat key={selectedChatMeeting.id} meetingId={selectedChatMeeting.id} currentUser={user} isEn={isEn} meeting={selectedChatMeeting} />
-            </div>
-          </div>
-        </div>
+        </WorkDialog>
       )}
 
       {/* ───────────────────────────────────────────────────────── */}
       {/* ─── 내 슬롯 관리 탭 ─── */}
       {expandedSection === 'my-slots' && (
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="w-full mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             {/* 헤더 */}
             <div className="p-6 md:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
+                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
                   <Calendar className="text-emerald-500" size={22} />
                   {t.seller.slotManagement.title}
                 </h2>
-                <p className="text-sm text-slate-400 font-bold mt-1">{t.seller.slotManagement.subtitle}</p>
+                <p className="text-sm text-slate-500 font-bold mt-1">{t.seller.slotManagement.subtitle}</p>
               </div>
               <div className="flex gap-2 flex-wrap shrink-0">
                 {(['PENDING', 'MATCHED', 'EXPIRED', 'ALL'] as const).map((f) => (
@@ -3124,7 +2692,7 @@ export default function SellerClient({
                     key={f}
                     type="button"
                     onClick={() => setSellerSlotFilter(f)}
-                    className={`px-4 py-2 rounded-[14px] text-[11px] font-black transition-all ${sellerSlotFilter === f ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${sellerSlotFilter === f ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
                   >
                     {(t.seller.slotManagement as any)[`${f.toLowerCase()}Filter`] || f}
                   </button>
@@ -3137,12 +2705,12 @@ export default function SellerClient({
               {filteredSellerSlots.length === 0 ? (
                 <div className="text-center py-16">
                   <Calendar className="mx-auto text-slate-300 mb-4" size={40} />
-                  <p className="text-slate-500 font-black">{t.seller.slotManagement.noSlots}</p>
-                  <p className="text-slate-400 text-sm mt-1">{t.seller.slotManagement.noSlotsDesc}</p>
+                  <p className="text-slate-500 font-bold">{t.seller.slotManagement.noSlots}</p>
+                  <p className="text-slate-500 text-sm mt-1">{t.seller.slotManagement.noSlotsDesc}</p>
                   <button
                     type="button"
                     onClick={() => setExpandedSection('slot-generator')}
-                    className="mt-4 px-6 py-2 bg-emerald-600 text-white rounded-2xl text-sm font-black hover:bg-emerald-700 transition-colors flex items-center gap-2 mx-auto"
+                    className="mt-4 px-6 py-2 bg-emerald-600 text-white rounded-2xl text-sm font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2 mx-auto"
                   >
                     <Plus size={16} /> {isEn ? "Add time" : "시간 등록하기"}
                   </button>
@@ -3153,23 +2721,23 @@ export default function SellerClient({
                   const slotDate = new Date(slot.startTime);
                   const isPast = slotDate < new Date();
                   return (
-                    <div key={slot.id} className={`border rounded-[20px] overflow-hidden transition-all ${slot.status === 'CLOSED' ? 'border-emerald-200 bg-emerald-50/30' : isPast ? 'border-slate-200 bg-slate-50/50 opacity-70' : 'border-slate-100 bg-white hover:border-emerald-200 hover:shadow-md'}`}>
+                    <div key={slot.id} className={`border rounded-2xl overflow-hidden transition-all ${slot.status === 'CLOSED' ? 'border-emerald-200 bg-emerald-50/30' : isPast ? 'border-slate-200 bg-slate-50/50 opacity-70' : 'border-slate-100 bg-white hover:border-emerald-200 hover:shadow-sm'}`}>
                       <div className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-4 min-w-0">
-                          <div className={`w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 ${slot.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-600' : isPast ? 'bg-slate-100 text-slate-400' : 'bg-blue-50 text-blue-600'}`}>
+                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${slot.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-600' : isPast ? 'bg-slate-100 text-slate-500' : 'bg-blue-50 text-blue-600'}`}>
                             <Calendar size={22} />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <p className="font-black text-base text-slate-800">{formatDateWithDay(slot.startTime)}</p>
-                              {slot.status === 'CLOSED' && <span className="text-[10px] font-black text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-md">{isEn ? "MATCHED" : "매칭완료"}</span>}
-                              {isPast && slot.status !== 'CLOSED' && <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">{isEn ? "EXPIRED" : "만료됨"}</span>}
-                              {pendingCount > 0 && <span className="text-[10px] font-black text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">{isEn ? `${pendingCount} Pending` : `${pendingCount}건 대기중`}</span>}
+                              <p className="font-bold text-base text-slate-800">{formatDateWithDay(slot.startTime)}</p>
+                              {slot.status === 'CLOSED' && <span className="text-xs font-bold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-md">{isEn ? "MATCHED" : "매칭완료"}</span>}
+                              {isPast && slot.status !== 'CLOSED' && <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{isEn ? "EXPIRED" : "만료됨"}</span>}
+                              {pendingCount > 0 && <span className="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">{isEn ? `${pendingCount} Pending` : `${pendingCount}건 대기중`}</span>}
                             </div>
-                            <p className="text-sm text-slate-400 font-bold mt-0.5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                            <p className="text-sm text-slate-500 font-bold mt-0.5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                             <div className="flex items-center gap-1 mt-1">
                               <MapPin size={11} className="text-rose-400 shrink-0" />
-                              <span className="text-[11px] font-bold text-slate-400 truncate">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "장소 미정")}</span>
+                              <span className="text-xs font-bold text-slate-500 truncate">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "장소 미정")}</span>
                             </div>
                           </div>
                         </div>
@@ -3178,7 +2746,7 @@ export default function SellerClient({
                             <button
                               type="button"
                               onClick={() => setReviewingSellerMeeting({ slot, meeting: slot.meetings.find((m: any) => m.status === 'PENDING') })}
-                              className="px-4 py-2 bg-amber-500 text-white rounded-xl text-[11px] font-black hover:bg-amber-600 transition-colors flex items-center gap-1.5"
+                              className="px-4 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold hover:bg-amber-600 transition-colors flex items-center gap-1.5"
                             >
                               <UserCheck size={13} />{t.seller.slotManagement.reviewBtn}
                             </button>
@@ -3198,26 +2766,26 @@ export default function SellerClient({
                       {/* 신청 목록 */}
                       {slot.meetings.length > 0 && (
                         <div className="border-t border-slate-100 bg-slate-50/50 p-4 space-y-2">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Applications" : "신청 목록"}</p>
+                          <p className="text-xs font-bold text-slate-500 tracking-normal">{isEn ? "Applications" : "신청 목록"}</p>
                           {slot.meetings.map((m: any) => (
-                            <div key={m.id} className="bg-white rounded-[14px] border border-slate-100 p-3 flex items-center justify-between gap-3">
+                            <div key={m.id} className="bg-white rounded-xl border border-slate-100 p-3 flex items-center justify-between gap-3">
                               <div className="flex items-center gap-3 min-w-0">
-                                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-black text-sm shrink-0">
+                                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0">
                                   {(m.buyer?.companyName || "B").charAt(0)}
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="font-black text-sm text-slate-800 truncate">{m.buyer?.companyName}</p>
-                                  <p className="text-[11px] text-slate-400 font-bold truncate">{m.buyer?.name}</p>
+                                  <p className="font-bold text-sm text-slate-800 truncate">{m.buyer?.companyName}</p>
+                                  <p className="text-xs text-slate-500 font-bold truncate">{m.buyer?.name}</p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 {m.status === 'PENDING' && (
                                   <>
-                                    <button type="button" onClick={() => setReviewingSellerMeeting({ slot, meeting: m })} className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-[10px] font-black hover:bg-blue-600 transition-colors">{t.seller.slotManagement.reviewBtn}</button>
+                                    <button type="button" onClick={() => setReviewingSellerMeeting({ slot, meeting: m })} className="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-blue-600 transition-colors">{t.seller.slotManagement.reviewBtn}</button>
                                   </>
                                 )}
-                                {m.status === 'CONFIRMED' && <span className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">✓ {isEn ? "Confirmed" : "확정"}</span>}
-                                {m.status === 'REJECTED' && <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-1 rounded-lg">{isEn ? "Rejected" : "거절됨"}</span>}
+                                {m.status === 'CONFIRMED' && <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">✓ {isEn ? "Confirmed" : "확정"}</span>}
+                                {m.status === 'REJECTED' && <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">{isEn ? "Rejected" : "거절됨"}</span>}
                                 {m.id && m.status === 'CONFIRMED' && (
                                   <button type="button" onClick={() => setSelectedChatMeeting(m)} className="p-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors">
                                     <MessageCircle size={14} />
@@ -3244,51 +2812,51 @@ export default function SellerClient({
 
       {/* ─── 받은 제안 탭 ─── */}
       {expandedSection === 'received-requests' && (
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="w-full mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             <div className="p-6 md:p-8 border-b border-slate-100">
-              <h2 className="text-xl font-black text-slate-800 flex items-center gap-2">
+              <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <Sparkles className="text-violet-500" size={22} />
                 {t.seller.receivedRequests.title}
               </h2>
-              <p className="text-sm text-slate-400 font-bold mt-1">{isEn ? "Direct meeting proposals from buyers appear here." : "바이어로부터 직접 받은 미팅 제안 목록입니다."}</p>
+              <p className="text-sm text-slate-500 font-bold mt-1">{isEn ? "Direct meeting proposals from buyers appear here." : "바이어로부터 직접 받은 미팅 제안 목록입니다."}</p>
             </div>
             <div className="p-4 md:p-6 space-y-4">
               {sellerDirectRequests.length === 0 ? (
                 <div className="text-center py-16">
                   <Sparkles className="mx-auto text-slate-300 mb-4" size={40} />
-                  <p className="text-slate-500 font-black">{t.seller.receivedRequests.noRequests}</p>
-                  <p className="text-slate-400 text-sm mt-1">{t.seller.receivedRequests.noRequestsDesc}</p>
+                  <p className="text-slate-500 font-bold">{t.seller.receivedRequests.noRequests}</p>
+                  <p className="text-slate-500 text-sm mt-1">{t.seller.receivedRequests.noRequestsDesc}</p>
                 </div>
               ) : (
                 sellerDirectRequests.map((req: any) => (
-                  <div key={req.id} className="bg-white border border-slate-100 rounded-[20px] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-violet-200 hover:shadow-md transition-all">
+                  <div key={req.id} className="bg-white border border-slate-100 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-violet-200 hover:shadow-sm transition-all">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-12 h-12 rounded-[14px] bg-violet-100 text-violet-700 flex items-center justify-center font-black text-lg shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-lg shrink-0">
                         {(req.buyer?.companyName || "B").charAt(0)}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="font-black text-base text-slate-800">{req.buyer?.companyName}</p>
-                          <span className="text-[9px] font-black text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-100">DIRECT</span>
+                          <p className="font-bold text-base text-slate-800">{req.buyer?.companyName}</p>
+                          <span className="text-xs font-bold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-100">{isEn?"Direct":"직접 제안"}</span>
                         </div>
-                        <p className="text-sm text-slate-400 font-bold mt-0.5">{req.buyer?.name} · {req.buyer?.jobTitle}</p>
-                        {req.proposal && <p className="text-sm text-slate-600 font-medium mt-1 line-clamp-2 italic">"{req.proposal}"</p>}
-                        <p className="text-[11px] text-slate-400 mt-1">{new Date(req.createdAt).toLocaleDateString(isEn ? 'en-US' : 'ko-KR')}</p>
+                        <p className="text-sm text-slate-500 font-bold mt-0.5">{req.buyer?.name} · {req.buyer?.jobTitle}</p>
+                        {req.proposal && <p className="text-sm text-slate-600 font-medium mt-1 line-clamp-2">"{req.proposal}"</p>}
+                        <p className="text-xs text-slate-500 mt-1">{new Date(req.createdAt).toLocaleDateString(isEn ? 'en-US' : 'ko-KR')}</p>
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => { setAcceptingSellerDirect(req); setAcceptSellerMappingSlotId(""); }}
-                        className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-[11px] font-black hover:bg-emerald-700 transition-colors flex items-center gap-1.5"
+                        className="px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-colors flex items-center gap-1.5"
                       >
                         <Check size={13} />{t.seller.receivedRequests.acceptBtn}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRejectSellerDirect(req)}
-                        className="px-4 py-2.5 bg-slate-100 text-slate-500 rounded-xl text-[11px] font-black hover:bg-rose-50 hover:text-rose-600 transition-colors flex items-center gap-1.5"
+                        className="px-4 py-2.5 bg-slate-100 text-slate-500 rounded-xl text-xs font-bold hover:bg-rose-50 hover:text-rose-600 transition-colors flex items-center gap-1.5"
                       >
                         <XIcon size={13} />{t.seller.receivedRequests.rejectBtn}
                       </button>
@@ -3301,85 +2869,37 @@ export default function SellerClient({
         </div>
       )}
 
-        </main>{/* ← </main> 정상 닫힘 */}
+        </div>
       </div>{/* ← relative z-10 wrapper 정상 닫힘 */}
 
       {/* ─── 셀러 슬롯 신청 검토 모달 ─── */}
       {reviewingSellerMeeting && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setReviewingSellerMeeting(null)} />
-          <div className="bg-white rounded-[28px] sm:rounded-[32px] shadow-2xl relative w-full max-w-lg max-h-[92vh] sm:max-h-[88vh] flex flex-col z-10 overflow-hidden animate-in zoom-in-95 duration-200">
-            {/* 고정 상단 헤더 */}
-            <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
-              <h3 className="text-lg font-black text-slate-800">{t.seller.slotManagement.reviewModalTitle}</h3>
-              <button onClick={() => setReviewingSellerMeeting(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><XIcon size={20} /></button>
-            </div>
-
-            {/* 스크롤 가능한 본문 영역 */}
-            <div className="p-5 sm:p-6 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto custom-scrollbar">
-              {/* 슬롯 정보 */}
-              <div className="bg-slate-50 rounded-[20px] p-4 space-y-2">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Slot Info" : "미팅 시간 정보"}</p>
-                <p className="font-black text-slate-700">{formatDateWithDay(reviewingSellerMeeting.slot.startTime)}</p>
-                <p className="text-sm text-slate-500 font-bold">{formatLocalTime(reviewingSellerMeeting.slot.startTime)}</p>
-                {reviewingSellerMeeting.slot.location && (
-                  <div className="flex items-center gap-1 text-sm text-slate-500">
-                    <MapPin size={12} /> {reviewingSellerMeeting.slot.location}
-                  </div>
-                )}
-              </div>
-              {/* 신청자 정보 */}
-              <div className="bg-blue-50 rounded-[20px] p-4 space-y-2">
-                <p className="text-[10px] font-black text-blue-400 uppercase tracking-widest">{isEn ? "Applicant" : "신청 바이어"}</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shrink-0">
-                    {(reviewingSellerMeeting.meeting.buyer?.companyName || "B").charAt(0)}
-                  </div>
-                  <div>
-                    <p className="font-black text-base text-slate-800">{reviewingSellerMeeting.meeting.buyer?.companyName}</p>
-                    <p className="text-sm text-slate-500 font-bold">{reviewingSellerMeeting.meeting.buyer?.name} · {reviewingSellerMeeting.meeting.buyer?.jobTitle}</p>
-                  </div>
-                </div>
-                {reviewingSellerMeeting.meeting.proposal && (
-                  <div className="mt-2 bg-white/70 rounded-xl p-3">
-                    <p className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">{isEn ? "Proposal" : "제안 내용"}</p>
-                    <div className="max-h-48 overflow-y-auto custom-scrollbar pr-1">
-                      <p className="text-sm text-slate-700 font-medium italic whitespace-pre-wrap break-words">"{reviewingSellerMeeting.meeting.proposal}"</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* 하단 고정 액션 버튼 바 */}
-            <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex gap-3 shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.03)]">
-              <button type="button" onClick={() => handleApproveSellerMatch(reviewingSellerMeeting.slot, reviewingSellerMeeting.meeting)} disabled={isPending} className="flex-1 py-3 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+        <WorkDialog title={t.seller.slotManagement.reviewModalTitle} close={() => setReviewingSellerMeeting(null)}  actions={<>
+              <button type="button" onClick={() => handleApproveSellerMatch(reviewingSellerMeeting.slot, reviewingSellerMeeting.meeting)} disabled={isPending} >
                 <Check size={16} />{t.seller.slotManagement.acceptBtn}
               </button>
-              <button type="button" onClick={() => handleRejectSellerMatch(reviewingSellerMeeting.meeting)} disabled={isPending} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-[18px] font-black text-sm hover:bg-rose-50 hover:text-rose-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+              <button type="button" onClick={() => handleRejectSellerMatch(reviewingSellerMeeting.meeting)} disabled={isPending} className="decline">
                 <XIcon size={16} />{t.seller.slotManagement.rejectBtn}
               </button>
-            </div>
-          </div>
-        </div>
+          </>}>
+          <RequestSummary request={reviewingSellerMeeting} partner="buyer"/>
+        </WorkDialog>
       )}
 
       {/* ─── 셀러 슬롯 수정 모달 ─── */}
       {editingSellerSlot && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setEditingSellerSlot(null)} />
-          <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-lg z-10 overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-lg font-black text-slate-800">{isEn ? "Edit Slot" : "미팅 시간 수정"}</h3>
-              <button onClick={() => setEditingSellerSlot(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><XIcon size={20} /></button>
-            </div>
-            <form onSubmit={handleUpdateSellerSlot} className="p-6 space-y-5">
+        <WorkDialog title={isEn ? "Edit meeting" : "미팅 시간과 장소 수정"} close={() => setEditingSellerSlot(null)} onSubmit={handleUpdateSellerSlot} actions={<>
+                <button type="button" onClick={() => setEditingSellerSlot(null)} >{isEn ? "Cancel" : "취소"}</button>
+                <button type="submit" disabled={isPending} >
+                  {isPending ? <Clock  size={16} /> : <Check size={16} />}{isEn ? "Save" : "저장"}
+                </button>
+          </>}>
               {(() => {
                 const hasMatch = editingSellerSlot.meetings?.some((m: any) => m.status === 'ACCEPTED' || m.status === 'CONFIRMED');
                 return (
                   <>
                     {hasMatch && (
-                      <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl text-[11px] text-amber-700 flex gap-2 items-start leading-relaxed animate-in fade-in">
+                      <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl text-xs text-amber-700 flex gap-2 items-start leading-relaxed animate-in fade-in">
                         <AlertCircle size={14} className="shrink-0 mt-0.5" />
                         <p>{isEn ? "Date and time cannot be changed for confirmed meetings." : "확정된 미팅이 있어 시간과 날짜는 수정할 수 없습니다."}</p>
                       </div>
@@ -3389,53 +2909,43 @@ export default function SellerClient({
                 );
               })()}
               <div className="space-y-2">
-                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Location" : "장소"}</label>
+                <label className="text-xs font-bold text-slate-500 tracking-normal">{isEn ? "Location" : "장소"}</label>
                 <input type="text" name="location" defaultValue={editingSellerSlot.location || ""} placeholder={isEn ? "Location or meeting link" : "장소 또는 온라인 링크"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
               </div>
               <div className="space-y-2">
-                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Notes" : "추가 안내"}</label>
+                <label className="text-xs font-bold text-slate-500 tracking-normal">{isEn ? "Notes" : "추가 안내"}</label>
                 <textarea name="description" defaultValue={editingSellerSlot.description || ""} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all resize-none h-20" />
               </div>
-              <div className="flex gap-3">
-                <button type="button" onClick={() => setEditingSellerSlot(null)} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-[18px] font-black text-sm hover:bg-slate-200 transition-colors">{isEn ? "Cancel" : "취소"}</button>
-                <button type="submit" disabled={isPending} className="flex-1 py-3 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                  {isPending ? <Clock className="animate-spin" size={16} /> : <Check size={16} />}{isEn ? "Save" : "저장"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        </WorkDialog>
       )}
 
       {/* ─── 셀러가 받은 다이렉트 제안 수락 모달 (슬롯 선택) ─── */}
       {acceptingSellerDirect && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setAcceptingSellerDirect(null)} />
-          <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-lg z-10 max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-lg font-black text-slate-800">{isEn ? "Accept Proposal" : "제안 수락"}</h3>
-              <button onClick={() => setAcceptingSellerDirect(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><XIcon size={20} /></button>
-            </div>
-            <form onSubmit={handleConfirmSellerDirectMapping} className="p-6 space-y-5">
-              <div className="bg-violet-50 rounded-[20px] p-4">
-                <p className="text-[10px] font-black text-violet-400 uppercase tracking-widest mb-2">{isEn ? "Proposal from" : "제안 바이어"}</p>
-                <p className="font-black text-slate-800">{acceptingSellerDirect.buyer?.companyName}</p>
+        <WorkDialog title={isEn ? "Accept proposal" : "제안 수락 및 일정 선택"} close={() => setAcceptingSellerDirect(null)} onSubmit={handleConfirmSellerDirectMapping} actions={<>
+                <button type="button" onClick={() => setAcceptingSellerDirect(null)} >{isEn ? "Cancel" : "취소"}</button>
+                <button type="submit" disabled={isPending || (!isCreatingNewSlotForAccept && !acceptSellerMappingSlotId)} >
+                  {isPending ? <Clock  size={16} /> : <Check size={16} />}{t.seller.receivedRequests.confirmMapping}
+                </button>
+          </>}>
+              <div className="bg-violet-50 rounded-2xl p-4">
+                <p className="text-xs font-bold text-violet-400 tracking-normal mb-2">{isEn ? "Proposal from" : "제안 바이어"}</p>
+                <p className="font-bold text-slate-800">{acceptingSellerDirect.buyer?.companyName}</p>
                 <p className="text-sm text-slate-500 font-bold">{acceptingSellerDirect.buyer?.name}</p>
-                {acceptingSellerDirect.proposal && <p className="text-sm text-slate-600 mt-2 italic">"{acceptingSellerDirect.proposal}"</p>}
+                {acceptingSellerDirect.proposal && <p className="text-sm text-slate-600 mt-2">"{acceptingSellerDirect.proposal}"</p>}
               </div>
               <div className="space-y-4">
                 <div className="flex bg-slate-100 p-1 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewSlotForAccept(false)}
-                    className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${!isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${!isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
                   >
                     {isEn ? "Select Existing" : "기존 미팅 시간 선택"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewSlotForAccept(true)}
-                    className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${isCreatingNewSlotForAccept ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-600'}`}
                   >
                     {isEn ? "Create New" : "새 시간 등록"}
                   </button>
@@ -3443,9 +2953,9 @@ export default function SellerClient({
 
                 {!isCreatingNewSlotForAccept ? (
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{t.seller.receivedRequests.selectSlot}</label>
+                    <label className="text-xs font-bold text-slate-500 tracking-normal ml-1">{t.seller.receivedRequests.selectSlot}</label>
                     {mySellerSlots.filter((s: any) => s.status === 'OPEN' && new Date(s.startTime) > new Date()).length === 0 ? (
-                      <div className="bg-amber-50 rounded-[16px] p-4 text-center border border-amber-100">
+                      <div className="bg-amber-50 rounded-xl p-4 text-center border border-amber-100">
                         <p className="text-xs font-bold text-amber-700">{t.seller.receivedRequests.noSlotAvailable}</p>
                       </div>
                     ) : (
@@ -3465,7 +2975,7 @@ export default function SellerClient({
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
                     <LocalTime en={isEn} place={newSlotAcceptLocation.trim() || "BizConnect Video"}/>
                     <div className="space-y-2">
-                      <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Location" : "장소"}</label>
+                      <label className="text-xs font-bold text-slate-500 tracking-normal ml-1">{isEn ? "Location" : "장소"}</label>
                       <input
                         type="text"
                         value={newSlotAcceptLocation}
@@ -3477,26 +2987,8 @@ export default function SellerClient({
                   </div>
                 )}
               </div>
-              <div className="flex gap-3">
-                <button type="button" onClick={() => setAcceptingSellerDirect(null)} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-[18px] font-black text-sm hover:bg-slate-200 transition-colors">{isEn ? "Cancel" : "취소"}</button>
-                <button type="submit" disabled={isPending || (!isCreatingNewSlotForAccept && !acceptSellerMappingSlotId)} className="flex-1 py-3 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                  {isPending ? <Clock className="animate-spin" size={16} /> : <Check size={16} />}{t.seller.receivedRequests.confirmMapping}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        </WorkDialog>
       )}
-
-
-      {/* 스크롤바 CSS */}
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.02); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.2); }
-      `}} />
 
     </div>
   );

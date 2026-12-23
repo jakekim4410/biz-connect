@@ -237,6 +237,68 @@ let browser;
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
   const nav = p.getByRole("navigation", { name: "업무 메뉴" });
+  async function checkWorkspace(role) {
+    for (const group of ["파트너 찾기", "미팅 요청", "내 일정", "내 정보"]) {
+      await nav.getByRole("button", { name: group, exact: true }).click();
+      const buttons = nav.locator(".work-actions button");
+      const count = await buttons.count();
+      for (let i = 0; i < count; i++) {
+        if (i >= (await buttons.count())) break;
+        await buttons.nth(i).click();
+        for (const width of [320, 1280]) {
+          await p.setViewportSize({ width, height: 800 });
+          const overflow = await p.evaluate(() =>
+            [
+              ...document.querySelectorAll(
+                ".work-content,.work-menu,.member-listing",
+              ),
+            ]
+              .filter((n) => n.scrollWidth > n.clientWidth + 2)
+              .map((n) => [n.className, n.scrollWidth, n.clientWidth]),
+          );
+          assert.deepEqual(
+            overflow,
+            [],
+            role +
+              " " +
+              group +
+              " " +
+              i +
+              " " +
+              width +
+              " " +
+              JSON.stringify(overflow),
+          );
+        }
+      }
+    }
+    await nav.getByRole("button", { name: "파트너 찾기", exact: true }).click();
+    if (role === "seller") {
+      const query = p.getByRole("searchbox", { name: "바이어 검색" });
+      await query.fill("no-match-999");
+      await p
+        .getByText(/검색 결과가 없습니다/)
+        .first()
+        .waitFor();
+      await query.fill("브릿지");
+      await p.getByTitle("전체 미팅", { exact: true }).click();
+      await p
+        .locator("table.member-listing")
+        .getByText("브릿지벤처스")
+        .first()
+        .waitFor();
+      await p.setViewportSize({ width: 320, height: 800 });
+      assert(
+        await p
+          .locator("table.member-listing")
+          .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+      );
+      await p.getByTitle("회사별", { exact: true }).click();
+      await query.clear();
+    }
+    console.log("PASS workspace", role);
+  }
+  await checkWorkspace("seller");
   for (const width of [390, 1366]) {
     await p.setViewportSize({ width, height: 890 });
     for (const label of [
@@ -283,6 +345,7 @@ let browser;
     if (width === 390) {
       await press("바이어 · 멘토");
       await p.waitForURL("**/buyer");
+      await checkWorkspace("buyer");
     }
   }
   console.log("PASS nav");

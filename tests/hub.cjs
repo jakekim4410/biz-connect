@@ -170,7 +170,7 @@ let browser;
   }
   for (const [label, title] of [
     ["회원 관리", "가입 회원 관리"],
-    ["슬롯 관리", "상담 슬롯 관리"],
+    ["시간 관리", "미팅 시간 관리"],
     ["매칭 관리", "미팅 매칭 관리"],
   ]) {
     await adminNav.getByText(label, { exact: true }).click();

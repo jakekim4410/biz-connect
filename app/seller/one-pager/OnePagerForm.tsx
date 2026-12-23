@@ -222,11 +222,11 @@ function FloatingInput({
       <label
         onClick={() => inputRef.current?.focus()}
         className={`
-          absolute left-4 font-bold uppercase tracking-widest pointer-events-none
+          absolute left-4 font-bold tracking-normal pointer-events-none
           transition-all duration-200 ease-out z-10 whitespace-nowrap truncate max-w-[calc(100%-2rem)]
           ${isFloated
-            ? "top-2 text-[9px] text-blue-500"
-            : "top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
+            ? "top-2 text-xs text-blue-500"
+            : "top-1/2 -translate-y-1/2 text-xs text-slate-500"
           }
         `}
       >
@@ -244,12 +244,12 @@ function FloatingInput({
         onBlur={() => { setFocused(false); if (value.length > 0) setTouched(true); }}
         placeholder={isFloated ? placeholder : ""}
         className={`
-          w-full bg-slate-50 border px-4 pb-3 rounded-[16px] md:rounded-2xl
+          w-full bg-slate-50 border px-4 pb-3 rounded-xl md:rounded-2xl
           text-sm font-bold text-slate-800 outline-none
           transition-all duration-200
           ${isFloated ? "pt-6" : "pt-4"}
           ${focused
-            ? "bg-white ring-2 ring-blue-100 border-blue-500 shadow-sm shadow-blue-50"
+            ? "bg-white ring-2 ring-blue-100 border-blue-500 shadow-sm"
             : hasValue
               ? "border-slate-200 bg-white"
               : "border-slate-100"
@@ -307,7 +307,7 @@ function FloatingTextarea({
   return (
     <div className={`relative ${className}`}>
       {label && (
-        <h3 className="text-xs md:text-sm font-bold text-slate-800 uppercase tracking-widest mb-4 flex items-start sm:items-center gap-2">
+        <h3 className="text-xs md:text-sm font-bold text-slate-800 tracking-normal mb-4 flex items-start sm:items-center gap-2">
           <div className="w-1.5 h-4 md:h-5 bg-blue-500 rounded-full shrink-0 mt-0.5 sm:mt-0"></div>
           <span className="leading-tight break-keep">{label}</span>
         </h3>
@@ -321,9 +321,9 @@ function FloatingTextarea({
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); if (value.length > 0) setTouched(true); }}
           className={`
-            w-full ${minHeight} bg-slate-50 border p-5 md:p-6 rounded-[20px] md:rounded-3xl
+            w-full ${minHeight} bg-slate-50 border p-5 md:p-6 rounded-2xl md:rounded-3xl
             text-sm leading-relaxed text-slate-700 outline-none resize-none
-            placeholder:text-slate-400 font-bold whitespace-pre-line
+            placeholder:text-slate-500 font-bold whitespace-pre-line
             transition-all duration-200
             ${focused
               ? "bg-white ring-2 ring-blue-100 border-blue-500 shadow-sm"
@@ -342,7 +342,7 @@ function FloatingTextarea({
         )}
         {/* 글자 수 카운터 (100자 이상 입력 시 표시) */}
         {focused && value.length > 50 && (
-          <div className="absolute right-4 bottom-3 text-[10px] font-bold text-slate-400 animate-in fade-in duration-200">
+          <div className="absolute right-4 bottom-3 text-xs font-bold text-slate-500 animate-in fade-in duration-200">
             {value.length}
           </div>
         )}
@@ -386,11 +386,11 @@ function DarkFloatingInput({
       <div className="relative group">
         <label
           className={`
-            absolute left-4 font-bold uppercase tracking-widest pointer-events-none
+            absolute left-4 font-bold tracking-normal pointer-events-none
             transition-all duration-200 ease-out z-10 whitespace-nowrap truncate max-w-[calc(100%-2rem)]
             ${isFloated
-              ? "top-2 text-[9px] text-blue-400"
-              : "top-1/2 -translate-y-1/2 text-[10px] text-slate-400"
+              ? "top-2 text-xs text-blue-400"
+              : "top-1/2 -translate-y-1/2 text-xs text-slate-500"
             }
           `}
         >
@@ -424,7 +424,7 @@ function DarkFloatingInput({
           </div>
         )}
       </div>
-      {note && <p className="text-[9px] md:text-[10px] text-blue-400 font-bold ml-1 mt-1.5">{note}</p>}
+      {note && <p className="text-xs md:text-xs text-blue-400 font-bold ml-1 mt-1.5">{note}</p>}
     </div>
   );
 }
@@ -651,13 +651,13 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
         <div className="xl:col-span-8 space-y-6 md:space-y-8">
 
           {/* ─── 기업 및 담당자 정보 ─── */}
-          <div className="bg-white rounded-[24px] md:rounded-[18px] p-6 md:p-10 shadow-sm border border-slate-100 space-y-6 md:space-y-8">
+          <div className="bg-white rounded-2xl md:rounded-xl p-6 md:p-10 shadow-sm border border-slate-100 space-y-6 md:space-y-8">
             <div className="flex items-center gap-3 mb-2 border-b border-slate-50 pb-4">
               <div className={brief.art}><ServiceArt kind="startup"/></div>
               <h3 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
                 {tx.companyInfoTitle}
                 {tx.companyInfoSub && (
-                  <span className="text-[10px] md:text-xs text-slate-400 font-bold uppercase tracking-widest hidden sm:inline-block ml-1">
+                  <span className="text-xs md:text-xs text-slate-500 font-bold tracking-normal hidden sm:inline-block ml-1">
                     {tx.companyInfoSub}
                   </span>
                 )}
@@ -757,7 +757,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
           </div>
 
           {/* 솔루션 요약 */}
-          <div className="bg-white rounded-[24px] md:rounded-[18px] p-6 md:p-10 shadow-sm border border-slate-100">
+          <div className="bg-white rounded-2xl md:rounded-xl p-6 md:p-10 shadow-sm border border-slate-100">
             <FloatingTextarea
               name="solutionSummary"
               defaultValue={initialData?.solutionSummary || ""}
@@ -782,8 +782,8 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
               return (
                 <div
                   key={section.id}
-                  className={`bg-white rounded-[24px] md:rounded-[18px] p-5 md:p-8 shadow-sm border transition-all hover:shadow-md ${
-                    isFocused ? "border-blue-200 shadow-md ring-2 ring-blue-50" : hasVal ? "border-slate-200" : "border-slate-100 hover:border-blue-100"
+                  className={`bg-white rounded-2xl md:rounded-xl p-5 md:p-8 shadow-sm border transition-all hover:shadow-sm ${
+                    isFocused ? "border-blue-200 shadow-sm ring-2 ring-blue-50" : hasVal ? "border-slate-200" : "border-slate-100 hover:border-blue-100"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 mb-4 border-b border-slate-50 pb-3">
@@ -806,11 +806,11 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                         setSectionFocus(null);
                         if (sectionValues[sId].length > 0) setSectionTouched(prev => ({ ...prev, [sId]: true }));
                       }}
-                      className="w-full min-h-[140px] md:min-h-[160px] text-xs md:text-sm font-medium leading-relaxed text-slate-600 outline-none resize-none focus:text-slate-900 transition-colors placeholder:text-slate-300 whitespace-pre-line bg-transparent"
+                      className="w-full min-h-[140px] md:min-h-[160px] text-xs md:text-sm font-medium leading-relaxed text-slate-600 outline-none resize-none focus:text-slate-900 transition-colors placeholder:text-slate-500 whitespace-pre-line bg-transparent"
                       placeholder={section.guide}
                     />
                     {isFocused && sectionValues[sId].length > 50 && (
-                      <div className="absolute right-0 bottom-0 text-[10px] font-bold text-slate-300 animate-in fade-in duration-200">
+                      <div className="absolute right-0 bottom-0 text-xs font-bold text-slate-300 animate-in fade-in duration-200">
                         {sectionValues[sId].length}
                       </div>
                     )}
@@ -823,7 +823,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
         {/* ─── 오른쪽 사이드바 (4열) ─── */}
         <aside className="xl:col-span-4 space-y-6 md:space-y-8">
-          <div className="bg-[#081c40] text-white rounded-[18px] md:rounded-[18px] p-6 md:p-8 shadow-xl relative overflow-hidden w-full">
+          <div className="bg-[#081c40] text-white rounded-xl md:rounded-xl p-6 md:p-8 shadow-sm relative overflow-hidden w-full">
             <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl"></div>
 
             <h3 className="text-xs md:text-sm font-bold tracking-tight mb-6 md:mb-8 border-b border-slate-800 pb-4 flex items-center gap-2 relative z-10">
@@ -843,7 +843,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 산업 분야 */}
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">{tx.industrySector}</label>
+                <label className="text-xs font-bold tracking-normal text-slate-500 block">{tx.industrySector}</label>
                 <div className="relative">
                   <select
                     value={selectedIndustry}
@@ -859,7 +859,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                       <option key={cat} value={cat} className="bg-slate-900 text-white">{cat}</option>
                     ))}
                   </select>
-                  <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-slate-500">
                     <ChevronDown size={14} />
                   </div>
                 </div>
@@ -906,7 +906,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 피치덱 업로드 */}
               <div className="pt-6 border-t border-slate-800">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-3">{tx.pitchDeck}</label>
+                <label className="text-xs font-bold tracking-normal text-slate-500 block mb-3">{tx.pitchDeck}</label>
                 <div className="relative group overflow-hidden">
                   <input type="hidden" name="pitchDeckUrl" value={initialData?.pitchDeckUrl || ""} />
                   <input
@@ -920,20 +920,20 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
                     {selectedFileName ? (
                       <>
                         <FileText size={24} className="text-blue-400 animate-pulse" />
-                        <span className="text-[11px] md:text-xs font-bold text-blue-300 text-center break-all px-2">{selectedFileName}</span>
-                        <span className="text-[9px] text-slate-500 uppercase font-bold">Selected</span>
+                        <span className="text-xs md:text-xs font-bold text-blue-300 text-center break-all px-2">{selectedFileName}</span>
+                        <span className="text-xs text-slate-500 uppercase font-bold">Selected</span>
                       </>
                     ) : (
                       <>
-                        <Upload size={22} className="text-slate-400" />
-                        <span className="text-[10px] md:text-[11px] font-bold text-slate-300 uppercase">{tx.pitchDeckUpload}</span>
-                        <p className="text-[9px] md:text-[10px] text-slate-500 text-center leading-tight whitespace-pre-line mt-1">{tx.pitchDeckNote}</p>
+                        <Upload size={22} className="text-slate-500" />
+                        <span className="text-xs md:text-xs font-bold text-slate-300 uppercase">{tx.pitchDeckUpload}</span>
+                        <p className="text-xs md:text-xs text-slate-500 text-center leading-tight whitespace-pre-line mt-1">{tx.pitchDeckNote}</p>
                       </>
                     )}
                   </div>
                 </div>
                 {initialData?.pitchDeckUrl && !selectedFileName && (
-                  <Link href={initialData.pitchDeckUrl} target="_blank" className="mt-3 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white font-bold text-[11px] hover:bg-blue-500 active:scale-95 transition-all border border-blue-500">
+                  <Link href={initialData.pitchDeckUrl} target="_blank" className="mt-3 flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-500 active:scale-95 transition-all border border-blue-500">
                     <FileCheck size={14} /> {tx.pitchDeckView}
                   </Link>
                 )}
@@ -941,7 +941,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
 
               {/* 연락처 이메일 */}
               <div className="pt-4">
-                <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">{tx.contactEmail}</label>
+                <label className="text-xs font-bold tracking-normal text-slate-500 block mb-2">{tx.contactEmail}</label>
                 <div className="bg-slate-800/80 rounded-2xl p-4 flex items-center gap-3 border border-slate-700 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all">
                   <Mail size={16} className="text-blue-400 shrink-0" />
                   <input
@@ -957,9 +957,9 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
           </div>
 
           {/* 안내 문구 */}
-          <div className="p-5 md:p-6 bg-white rounded-[24px] md:rounded-[18px] border border-slate-200 flex items-start gap-3 shadow-sm w-full">
+          <div className="p-5 md:p-6 bg-white rounded-2xl md:rounded-xl border border-slate-200 flex items-start gap-3 shadow-sm w-full">
             <AlertCircle size={18} className="text-blue-500 shrink-0 mt-0.5" />
-            <p className="text-[11px] md:text-xs font-bold text-slate-500 leading-relaxed break-keep">
+            <p className="text-xs md:text-xs font-bold text-slate-500 leading-relaxed break-keep">
               {tx.notice}
               {tx.noticeSub && (
                 <>{" "}<br className="hidden sm:block" />{tx.noticeSub}</>
