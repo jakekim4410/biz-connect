@@ -15,7 +15,7 @@ import LocaleSwitcher from "../components/LocaleSwitcher";
 import Link from "next/link";
 import NavUserInfo from "../components/NavUserInfo";
 
-const title = "BizConnect";
+const title = "BizConnect | All-in-One Business Matching";
 const description = "상담회와 상시 멘토링에 필요한 파트너 매칭, 일정 조율, 화상 미팅, 상담 일지까지 한곳에서 관리하세요.";
 export const metadata = {
   metadataBase: new URL("https://bizconnect.team"),
