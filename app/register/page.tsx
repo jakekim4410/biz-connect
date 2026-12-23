@@ -172,11 +172,42 @@ function RegisterForm() {
   // 이메일
   const [email, setEmail] = useState("");
   const social = params.get("social") === "1";
+  const [saved,setSaved]=useState("");
   const [provider, setProvider] = useState("");
   useEffect(() => {
     if (!social) return;
     void fetch("/api/social").then(r => r.json()).then(data => {
       if (!data || data.purpose!=="member") { window.location.replace("/login?error=SocialExpired"); return; }
+      if(data.draft){
+ const d=data.draft
+ if(["BUYER","SELLER"].includes(d.role))setRole(d.role)
+ if(typeof d.countryCode==="string") setCountryCode(d.countryCode)
+ if(typeof d.phoneLocal==="string") setPhoneLocal(d.phoneLocal)
+ if(typeof d.name==="string") setName(d.name)
+ if(typeof d.nameEn==="string") setNameEn(d.nameEn)
+ if(typeof d.jobTitle==="string") setJobTitle(d.jobTitle)
+ if(typeof d.jobTitleEn==="string") setJobTitleEn(d.jobTitleEn)
+ if(typeof d.companyName==="string") setCompanyName(d.companyName)
+ if(typeof d.companyNameEn==="string") setCompanyNameEn(d.companyNameEn)
+ if(typeof d.ceoNameKo==="string") setCeoNameKo(d.ceoNameKo)
+ if(typeof d.ceoNameEn==="string") setCeoNameEn(d.ceoNameEn)
+ if(typeof d.businessNumber==="string") setBusinessNumber(d.businessNumber)
+ if(typeof d.industrySector==="string") setIndustrySector(d.industrySector)
+ if(typeof d.customIndustry==="string") setCustomIndustry(d.customIndustry)
+ if(typeof d.primaryTech==="string") setPrimaryTech(d.primaryTech)
+ if(typeof d.investmentStage==="string") setInvestmentStage(d.investmentStage)
+ if(typeof d.yearFounded==="string") setYearFounded(d.yearFounded)
+ if(typeof d.primaryRegion==="string") setPrimaryRegion(d.primaryRegion)
+ if(typeof d.secondaryRegion==="string") setSecondaryRegion(d.secondaryRegion)
+ if(typeof d.selectedType==="string") setSelectedType(d.selectedType)
+ if(typeof d.userTypeDetail==="string") setUserTypeDetail(d.userTypeDetail)
+ if(typeof d.preferredPartners==="string") setPreferredPartners(d.preferredPartners)
+ if(typeof d.linkedinUrl==="string") setLinkedinUrl(d.linkedinUrl)
+ const count=(d.phoneLocal??"").replace(/[^0-9]/g,"").length
+ const rule=getPhoneRule(d.countryCode??"+82",d.countryCode==="+82")
+ setPhoneStatus(!count?"idle":count>=rule.min&&count<=rule.max?"valid":"invalid")
+ setSaved("restored")
+ }
       setPrivacyConsent(true);
       setEmail(data.email);
       setProvider(data.provider === "google" ? "Google" : "NAVER");
@@ -236,6 +267,17 @@ function RegisterForm() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [companyChecked, setCompanyChecked] = useState(false);
 
+  const draft = social&&provider ? JSON.stringify({role,countryCode,phoneLocal,name,nameEn,jobTitle,jobTitleEn,companyName,companyNameEn,ceoNameKo,ceoNameEn,businessNumber,industrySector,customIndustry,primaryTech,investmentStage,yearFounded,primaryRegion,secondaryRegion,selectedType,userTypeDetail,preferredPartners,linkedinUrl}) : ""
+  useEffect(()=>{
+    if(!draft||isPending)return
+    let alive=true
+    const timer=setTimeout(async()=>{
+      if(!alive)return
+      const r=await fetch("/api/social",{method:"POST",headers:{"Content-Type":"application/json"},body:draft}).catch(()=>null)
+      if(alive)setSaved(r?.ok?"saved":"failed")
+    },850)
+    return ()=>{alive=false;clearTimeout(timer)}
+  },[draft,isPending])
   const selectedCountry = COUNTRY_CODES.find(c => c.code === countryCode) ?? COUNTRY_CODES[0];
   const getCountryName = (c: typeof COUNTRY_CODES[0]) => locale === "en" ? c.nameEn : c.name;
 
@@ -541,6 +583,7 @@ function RegisterForm() {
         {social && <p className="bg-blue-50 rounded-xl p-4 text-sm mb-4">
           {provider} · {locale === "ko" ? "계정 가입 완료 · 프로필 제출 후 참여 유형에 따라 승인이 필요할 수 있습니다." : "Account created. Matching may require approval after profile submission."}
         </p>}
+        {social&&<div className="text-sm mb-3 text-blue-700 flex justify-between gap-2"><span role="status">{saved==="failed"?(ko?"임시저장 실패":"Save failed"):saved==="restored"?(ko?"임시저장 복원":"Draft restored"):saved==="saved"?(ko?"자동 저장됨":"Saved"):(ko?"프로필 자동 저장":"Autosave")}</span><button type="button" onClick={async()=>{if(!draft)return;const r=await fetch("/api/social",{method:"POST",headers:{"Content-Type":"application/json"},body:draft}).catch(()=>null);if(r?.ok)window.location.href="/welcome";else setSaved("failed")}}>{ko?"저장 후 나가기":"Save and exit"}</button></div>}
         <div className="flex justify-end mb-4">
           <p className="text-[10px] font-bold text-slate-400">
             {r.requiredNote}

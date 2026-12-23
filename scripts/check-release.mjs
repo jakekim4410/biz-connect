@@ -52,6 +52,7 @@ if (env.DATABASE_URL && env.DIRECT_URL) {
         "message",
         "socialIdentity",
         "signupAccount",
+        "memberAccess","interest","program","enrollment","slotOffer","outcome",
         "appNotice",
         "pushDevice",
         "videoRoom",

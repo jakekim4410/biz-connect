@@ -1591,7 +1591,8 @@ export default function SellerClient({
         )}
 
         {/* ─ 네비게이션 헤더 (Image 2 - Original Compact Style) ─ */}
-        <DashboardNav items={navItems} active={expandedSection} onSelect={setExpandedSection}>
+        <a href="/hub" className="mb-4 flex items-center justify-between rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white hover:bg-blue-700"><span>{isEn?"My hub · Recommended partners":"내 활동 · 맞춤 파트너 추천"}</span><span>{isEn?"Proposals & follow-up →":"일정 제안 · 후속 관리 →"}</span></a>
+      <DashboardNav items={navItems} active={expandedSection} onSelect={setExpandedSection}>
           <Link href="/seller/one-pager"
             className={`flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold ${isOnePagerCompleted ? "bg-indigo-50 text-indigo-700" : "bg-rose-50 text-rose-700"}`}>
             <FileText size={20} />
@@ -2135,12 +2136,12 @@ export default function SellerClient({
                 >
                   {t.seller.available.viewAll}
                 </button>
-                <button
+                {user.canSearch?(<button
                   onClick={() => setAiSearchMode(true)}
                   className={`px-4 py-2 rounded-[12px] text-xs font-black transition-all flex items-center gap-1.5 ${aiSearchMode ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
                 >
                   <Sparkles size={13} /> {t.seller.available.aiSearch}
-                </button>
+                </button>): <a href="/hub?view=access" className="text-xs font-bold rounded-xl bg-indigo-50 text-indigo-800 px-3 py-2.5">{isEn?"AI Search · Paid":"AI 검색 · 유료"}</a>}
               </div>
 
               {aiSearchMode && (

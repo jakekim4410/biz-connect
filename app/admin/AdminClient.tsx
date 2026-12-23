@@ -237,8 +237,9 @@ const navItems = [
         <Link href="/admin/journals" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-blue-50 text-blue-700">
           <FileText size={20} /> 멘토링 일지
         </Link>
+        <Link href="/hub" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-blue-50 text-blue-700"><FileText size={20}/>성과 · 회원권</Link>
         <Link href="/admin/ai-search" className="flex flex-1 flex-col items-center justify-center whitespace-nowrap gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold bg-indigo-50 text-indigo-700">
-          <Sparkles size={20} /> AI 검색
+          <Sparkles size={20} /> AI 검색 · 유료
         </Link>
       </DashboardNav>
 
@@ -365,7 +366,7 @@ const navItems = [
                 </div>
                 <div className="mt-12 pt-8 border-t border-white/10 flex justify-between items-center relative z-10">
                    <div>
-                     <p className="text-[10px] md:text-xs font-black text-slate-500 uppercase tracking-widest">실시간 매칭 성사율</p>
+                     <p className="text-[10px] md:text-xs font-black text-slate-500 uppercase tracking-widest">전체 슬롯 대비 확정 비율</p>
                      <p className="text-2xl md:text-3xl font-black text-emerald-400 mt-1">{( (stats.activeMatches / stats.slotCount) * 100 || 0 ).toFixed(1)}%</p>
                    </div>
                    <div className="flex -space-x-2">

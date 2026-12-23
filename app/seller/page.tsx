@@ -1,3 +1,4 @@
+import {paidMember} from "@/lib/plan";
 import InvitedMeetings from "@/components/InvitedMeetings";
 import { db } from "../../lib/db";
 import { getServerSession } from "next-auth";
@@ -146,7 +147,7 @@ export default async function SellerPage() {
     <>
       <InvitedMeetings userId={sellerId}/>
       <SellerClient
-        user={user}
+        user={{...user,canSearch:!!(await paidMember(user.id))}}
         sellerId={sellerId}
         confirmedMeetings={confirmedMeetings}
         pendingMeetings={pendingMeetings}

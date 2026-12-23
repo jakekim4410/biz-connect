@@ -1,4 +1,5 @@
 "use server";
+import {notify} from "@/lib/notify";
 import { db } from "@/lib/db";
 
 /**
@@ -27,7 +28,7 @@ export async function autoExpirePastMeetings() {
     const expiredIds = expiredMeetings.map((m: any) => m.id);
 
     // 일괄 REJECTED 처리
-    await db.meeting.updateMany({
+    const expired=await db.meeting.updateManyAndReturn({
       where: { id: { in: expiredIds }, status:"PENDING", timeSlot:{ startTime:{lt:now} } },
       data: {
         status: "REJECTED",
@@ -35,7 +36,8 @@ export async function autoExpirePastMeetings() {
       }
     });
 
-    return { expired: expiredIds.length };
+    if(expired.length)notify("retry",[...new Set(expired.flatMap(m=>[m.buyerId,m.sellerId]))]);
+    return { expired: expired.length };
   } catch (e) {
     console.error("[autoExpirePastMeetings] Error:", e);
     return { expired: 0 };

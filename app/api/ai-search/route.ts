@@ -1,3 +1,4 @@
+import {paidMember} from "@/lib/plan";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -49,8 +50,12 @@ export async function POST(req: Request) {
   if (!session?.user)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { query, searchRole } = await req.json();
-  const userRole = (session.user as any).role;
+  const member=await paidMember(Number((session.user as {id?:string}).id));
+  if(!member)return NextResponse.json({error:"PAID_MEMBERSHIP_REQUIRED"},{status:403});
+  const {query,searchRole}=await req.json().catch(()=>null)??{};
+  if(typeof query!=="string"||!query.trim()||query.length>500||!["BUYER","SELLER"].includes(searchRole))return NextResponse.json({error:"Invalid query"},{status:400});
+  const userRole=member.role;
+  if(!["ADMIN","BUYER","SELLER"].includes(userRole))return NextResponse.json({error:"Forbidden"},{status:403});
 
   if (userRole === "BUYER" && searchRole !== "SELLER") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -108,7 +113,7 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
         user: { select: { companyName: true, role: true } },
       },
       where: {
-        user: { role: "SELLER" },
+        user: { role: "SELLER", approvalStatus:"APPROVED" },
       },
     });
     
@@ -137,7 +142,7 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
     candidates = Array.from(uniqueMap.values());
   } else if (searchRole === "BUYER") {
     const buyers = await db.user.findMany({
-      where: { role: "BUYER" },
+      where: { role: "BUYER", approvalStatus:"APPROVED" },
       select: {
         id: true,
         companyName: true,
@@ -180,7 +185,7 @@ Do NOT use Korean in any field value. This is non-negotiable.`;
           tools: [
             {
               type: "web_search_20250305" as any,
-              name: "web_search",
+              name: "web_search", max_uses: 1,
             },
           ],
         }),

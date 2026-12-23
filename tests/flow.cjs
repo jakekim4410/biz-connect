@@ -215,6 +215,13 @@ let browser;
   await b.getByText("매칭 프로필 작성").click();
   await b.waitForURL("**/register?social=1");
   console.log("Deferred signup, sign out, return and access checks passed");
+  await b.locator('[name=companyName]').fill('Draft'+trial);
+  await b.getByText("저장 후 나가기").click();
+  await b.waitForURL("**/welcome");
+  await b.getByText("매칭 프로필 작성").click();
+  await b.locator('[name=companyName]').waitFor()
+  await b.waitForFunction(v=>document.querySelector('[name=companyName]')?.value===v,'Draft'+trial)
+  console.log("social draft restored")
   await signup(b, "BUYER", "QAInvestor" + trial);
   assert.equal(await db.signupAccount.count({ where: signupKey }), 0);
   await signup(s, "SELLER", "QAStartup" + trial);

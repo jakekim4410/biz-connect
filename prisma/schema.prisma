@@ -37,6 +37,13 @@ model User {
   sentMessages      Message[]  @relation("SentMessages")
   journals          MentoringJournal[]
   videoInvites      VideoInvite[]
+  access MemberAccess?
+  bookmarks Interest[] @relation("Owner")
+  markedBy Interest[] @relation("Target")
+  proposals SlotOffer[] @relation("Sender")
+  received SlotOffer[] @relation("Recipient")
+  observations Outcome[]
+  memberships Enrollment[]
   identities        SocialIdentity[]
   notifications     AppNotice[]
   pushDevices       PushDevice[]
@@ -92,6 +99,8 @@ model Meeting {
   messages             Message[]
   videoRoom            VideoRoom?
   videoInvites         VideoInvite[]
+  outcomes Outcome[]
+  offer SlotOffer?
   journal              MentoringJournal?
   createdAt            DateTime  @default(now())
 }
@@ -217,7 +226,76 @@ model SignupAccount {
   subject String
   email String @unique
   role String?
+  draft Json?
   consentAt DateTime @default(now())
 
   @@id([provider, subject])
+}
+
+model MemberAccess {
+ userId Int @id
+ user User @relation(fields:[userId], references:[id],onDelete:Cascade)
+ paidUntil DateTime?
+ verified Boolean @default(false)
+ changedBy Int
+ changedAt DateTime @updatedAt
+}
+model Interest {
+ ownerId Int
+ targetId Int
+ owner User @relation("Owner",fields:[ownerId],references:[id],onDelete:Cascade)
+ target User @relation("Target",fields:[targetId],references:[id],onDelete:Cascade)
+ state String
+ @@id([ownerId,targetId])
+}
+model Program {
+ id Int @id @default(autoincrement())
+ title String
+ description String
+ color String
+ code String @unique
+ archived Boolean @default(false)
+ members Enrollment[]
+ offers SlotOffer[]
+}
+model Enrollment {
+ programId Int
+ userId Int
+ program Program @relation(fields:[programId],references:[id],onDelete:Cascade)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ status String @default("PENDING")
+ @@id([programId,userId])
+}
+model SlotOffer {
+ id Int @id @default(autoincrement())
+ senderId Int
+ recipientId Int
+ sender User @relation("Sender",fields:[senderId],references:[id],onDelete:Cascade)
+ recipient User @relation("Recipient",fields:[recipientId],references:[id],onDelete:Cascade)
+ slotIds Int[]
+ options Json
+ note String
+ sourceId Int?
+ programId Int?
+ program Program? @relation(fields:[programId],references:[id],onDelete:Restrict)
+ state String @default("OPEN")
+ createdAt DateTime @default(now())
+ meetingId Int? @unique
+ meeting Meeting? @relation(fields:[meetingId],references:[id],onDelete:SetNull)
+ @@index([senderId,state])
+ @@index([recipientId,state])
+}
+model Outcome {
+ meetingId Int
+ userId Int
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ meeting Meeting @relation(fields:[meetingId],references:[id],onDelete:Cascade)
+ attended Boolean
+ rating Int?
+ stage String
+ nextStep String
+ due DateTime?
+ done Boolean @default(false)
+ updatedAt DateTime @updatedAt
+ @@id([meetingId,userId])
 }

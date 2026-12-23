@@ -5,7 +5,7 @@
 기존 회원과 예약이 있는 PostgreSQL 서비스 기준이다. 운영 DB에 테스트 데이터를 생성하지 않는다.
 
 1. Vercel에서 저장소와 도메인, 운영 DB 연결 대상을 대조하고 현재 배포 ID와 복구 가능한 DB 백업을 확보한다. 기존 배포는 유지한 채 별도 검증 DB와 HTTPS 미리보기에서 먼저 확인한다.
-2. 기존 스키마와 비교해서 미적용 SQL만 순서대로 한 번씩 실행한다. prisma/mentoring.sql → prisma/group-video.sql → prisma/social-notifications.sql → prisma/signup.sql 순이다. signup.sql은 소셜 가입 후 프로필 제출 전까지 계정을 보관할 SignupAccount 테이블과 이메일 고유 인덱스를 추가한다. social-notifications.sql 파일은 Meeting.requestedByRole 열과 SocialIdentity, AppNotice, PushDevice 테이블을 추가한다. 과거 직접 제안의 발신자는 추정하지 않는다. 해당 값이 비어 있는 기존 대기 건은 이전처럼 양측에 표시될 수 있다. 새 제안은 수신 측에서만 수락한다. 운영 환경에서 db push, reset, 개발용 데이터 생성 명령을 실행하지 않는다.
+2. 기존 스키마와 비교해서 미적용 SQL만 순서대로 한 번씩 실행한다. prisma/mentoring.sql → prisma/group-video.sql → prisma/social-notifications.sql → prisma/signup.sql → prisma/hub.sql 순이다. signup.sql은 소셜 가입 후 프로필 제출 전까지 계정을 보관할 SignupAccount 테이블과 이메일 고유 인덱스를 추가한다. social-notifications.sql 파일은 Meeting.requestedByRole 열과 SocialIdentity, AppNotice, PushDevice 테이블을 추가한다. 과거 직접 제안의 발신자는 추정하지 않는다. 해당 값이 비어 있는 기존 대기 건은 이전처럼 양측에 표시될 수 있다. 새 제안은 수신 측에서만 수락한다. 운영 환경에서 db push, reset, 개발용 데이터 생성 명령을 실행하지 않는다.
 3. 환경별로 아래 항목을 설정한다. 미리보기와 운영 도메인은 각각 등록한다. 비밀 값은 서버에만 보관한다.
 4. npm ci 실행 후 npm run release:check로 환경변수 누락과 DB 조회 오류를 점검하고 npm run build로 빌드한다. 이 점검은 제공자의 실제 인증 성공을 보장하지 않는다.
 5. 미리보기에서 실제 제공자 계정으로 신규 가입, 기존 계정 연결, 로그인 거절 및 재시도, 이메일 수신, 매칭, 별도 네트워크의 6인 음성·영상과 공유, 종료 후 일지 제출을 확인한다. iPhone과 Android에서 설치 후 앱을 닫고 푸시 수신과 이동, 알림 해지, 로그아웃을 확인한다. 모두 통과하면 같은 버전을 운영에 배포하고 운영 도메인에서 재확인한다.
@@ -48,3 +48,14 @@ node tests/flow.cjs
 ~~~
 
 6인 검증은 TEST_LIVEKIT에 LiveKit 서버 실행 파일의 절대 경로를, TEST_NODE_IP에 로컬 테스트 장비의 미디어용 IPv4 주소를 설정하고 node tests/group.cjs를 실행한다. 검증 버전은 LiveKit Server 1.14.1이다. 테스트가 서버와 임시 키를 생성한다. 로컬 포트 3431, 7880, 7882를 사용하며 두 테스트는 순차 실행한다. TEST_BROWSER로 별도 Chromium 실행 파일을 지정할 수 있다.
+
+
+## 무료 기능과 유료 AI 검색 운영
+
+- 새 배포 전 prisma/hub.sql을 한 번만 실행한다. 기존 테이블에는 SignupAccount.draft만 추가하며, 새 테이블 여섯 개는 RLS를 활성화한다. 기존 앱으로 되돌려도 이 테이블은 보존한다. 예전 앱은 AI 접근 제한이 없으므로 롤백 시에는 AI 검색 공급자의 키를 비활성화하거나 AI 제한이 적용된 빌드로 복귀한다.
+- /hub?view=access 에서 관리자가 결제 확인 후 회원별 만료일을 UTC 기준으로 지정한다. 날짜를 비우고 저장하면 해지된다. 자동 결제, 구독 갱신 및 환불은 연동하지 않는다. 관리자와 기업 인증 회원도 유료 기간이 없으면 AI를 호출할 수 없다. 조회 시 DB를 확인하며 캐시보다 먼저 검사한다. 한 번의 AI 요청에서 웹 검색 도구는 최대 1회 사용한다.
+- /hub에서 기업 담당자별 공개 프로필의 조건을 비교한다. 선호 표시와 숨김은 개인별로 저장한다. 공개 일정을 고르거나 새 시간을 제안한다. 새 시간은 수락할 때만 기존 미팅 및 슬롯으로 전환한다. 일정 변경 후에는 다운로드한 캘린더 일정을 다시 등록해야 한다.
+- 매일 기존 인증된 /api/health 작업에서 향후 24시간 중 확정된 미팅과 UTC 당일 기한의 후속 과제를 알린다. 일정 등록 시점에 따라 당일 급히 잡힌 회의는 일괄 알림 대상에서 빠질 수 있다. ICS 파일에는 15분 전 알림을 포함한다.
+- /hub?view=programs 에서 프로그램을 만들고 링크나 QR로 초대한다. 참여 승인은 관리자만 처리한다. 승인자끼리 프로그램 화면에서 제안한 일정을 확정해야 해당 프로그램 보고서에 반영된다. 회원은 기존 공용 기업 디렉터리를 계속 이용한다. 프로그램 종료 시 미확정 제안만 닫는다.
+- /hub?view=report 에서 회의 기록과 프로그램 제안 건수를 구분한다. 종료는 일정 경과 또는 회의 종료를 뜻하며 실제 진행 여부는 참가자 자기보고다. 설문과 후속 과제는 작성자와 총관리자만 읽는다. Excel은 미팅별 실적, 인쇄 및 PDF 저장은 보고서 화면을 사용한다.
+- 기존 통합 테스트와 같은 로컬 DB에서 node tests/hub.cjs를 실행한다. 테스트 전용 서버 포트는 3435와 3436이다. 외부 AI 및 검색 캐시는 루프백에서 모의 응답한다.

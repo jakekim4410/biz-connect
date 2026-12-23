@@ -1,4 +1,12 @@
 export const labels = {
+  reminder: ["24시간 이내 미팅이 있습니다", "A meeting starts within 24 hours"],
+  followup: [
+    "오늘까지 진행할 후속 조치가 있습니다",
+    "You have a follow-up due today",
+  ],
+  offer: ["일정 제안이 도착했습니다", "New schedule proposal"],
+  declined: ["일정 제안이 종료됐습니다", "Schedule proposal closed"],
+  retry: ["다른 미팅 시간을 확인해 보세요", "Find another meeting time"],
   registration: ["새 회원 승인 요청", "New member approval request"],
   approved: ["가입이 승인되었습니다", "Account approved"],
   request: ["새 미팅 요청이 도착했습니다", "New meeting request"],
@@ -16,6 +24,10 @@ export function destination(
   meetingId: number | null,
   role: string,
 ) {
+  if (kind === "followup") return "/hub?view=results";
+  if (kind === "reminder") return "/hub?view=offers";
+  if (kind === "offer" || kind === "declined" || kind === "retry")
+    return "/hub?view=offers";
   if (kind === "registration") return "/admin?tab=users";
   if (kind === "journal") return "/admin/journals";
   if (meetingId && ["confirmed", "invitation", "extended"].includes(kind))

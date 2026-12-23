@@ -1,3 +1,4 @@
+import {notify} from "./notify";
 import { currentId } from "./currentId";
 import { db } from "./db";
 
@@ -60,10 +61,11 @@ export async function confirmSlot(
       data: { status: "CONFIRMED", location: slot.location, picId },
       include: { buyer: true, seller: true, timeSlot: true },
     });
-    await tx.meeting.updateMany({
+    const lost=await tx.meeting.updateManyAndReturn({
       where: { timeSlotId: slotId, status: "PENDING" },
       data: { status: "REJECTED", picId, rejectionReason },
     });
+    if(lost.length) notify("retry",lost.map(m=>slot.slotOwner==="SELLER"?m.buyerId:m.sellerId));
     return meeting;
   });
 }
