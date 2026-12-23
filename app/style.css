@@ -407,6 +407,7 @@ body > nav {
   }
 }
 .service-art {
+  mix-blend-mode: multiply;
   flex: none;
   display: block;
 }
@@ -479,10 +480,12 @@ body > nav {
     width: min(36vw, 405px);
     word-break: keep-all;
   }
-  .auth-story svg {
-    width: 140px;
-    height: auto;
-    margin-left: -14px;
+  .auth-story img {
+    width: 100%;
+    height: clamp(190px, 31vh, 310px);
+    object-fit: contain;
+    object-position: left center;
+    mix-blend-mode: multiply;
   }
   .auth-story h2 {
     font-size: clamp(35px, 3.5vw, 49px);

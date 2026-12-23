@@ -12,3 +12,9 @@
 
 ## 검수
 한글과 영문, 모바일과 데스크톱, 키보드 포커스와 동작 줄이기, 기존 회원 승인·예약·일지·결제 권한을 확인한다. 외부 구독 원본은 프로젝트 공개 경로에 저장하지 않는다.
+
+## 구독 소재 사용 범위
+셔터스톡 선불 무제한 구독의 표준 라이선스로 받은 소재를 사용한다. 원본 EPS와 아이콘 묶음은 배포에서 제외한다.
+
+- [비즈니스 아이콘 2619251837](https://www.shutterstock.com/ko/image-vector/business-development-two-color-line-icons-2619251837) 중 7종을 역할 선택, 매칭, 일정, 화상 미팅, 일지, 이용권에 사용한다. 작은 조작 버튼에는 단색 아이콘을 유지한다.
+- [온라인 미팅 2503945757](https://www.shutterstock.com/ko/image-vector/isometric-remote-business-meeting-team-work-2503945757)과 [전시 상담 2667397351](https://www.shutterstock.com/ko/image-vector/isometric-illustration-futuristic-exhibition-conference-perfect-2667397351)은 각각 로그인과 가입에 사용한다. 960px 미만에서는 입력과 소셜 버튼에 집중하도록 장면을 숨긴다.
