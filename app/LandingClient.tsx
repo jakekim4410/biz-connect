@@ -6,6 +6,7 @@ import ServiceArt from "@/components/ServiceArt";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  ChartColumn,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
@@ -41,41 +42,41 @@ export default function LandingClient({
     ? [
         [
           "B2B 상담회",
-          "수십 개 기업의 상담 일정을 한눈에",
-          "바이어별로 가능한 시간을 열면 참가 기업이 원하는 시간을 신청합니다. 운영자는 대기 중인 요청과 확정된 상담을 구분해 확인합니다.",
-          "현장에서 일정이 바뀌어도 담당자마다 엑셀 시간표를 다시 취합할 필요가 줄어듭니다.",
+          "여러 기업의 상담 일정을 한눈에",
+          "수출 상담회를 앞두고 바이어가 가능한 시간을 등록하면 참가 기업이 제품과 기업 소개를 공유하고 미팅을 신청합니다.",
+          "운영자는 시간대별 신청과 확정 내역을 한곳에서 확인합니다. 일정이 바뀔 때마다 기업별 시간표를 다시 합칠 일이 줄어듭니다.",
         ],
         [
           "B2C 개별 상담",
-          "참여자가 직접 고르는 1대1 상담",
-          "창업지원센터에서 전문가 상담을 운영한다면, 프로그램에 등록한 창업자가 가능한 시간을 골라 신청합니다. 확정된 일정에서 바로 화상 상담에 참여합니다.",
-          "담당자가 전화로 시간을 맞추거나 화상회의 링크를 따로 보낼 일을 줄일 수 있습니다.",
+          "참여자가 시간을 고르는 1대1 상담",
+          "창업지원센터에서 전문가가 상담 시간을 공개하면 창업자가 원하는 시간을 골라 신청합니다. 확정된 일정에서 바로 화상 상담에 들어갑니다.",
+          "센터는 예약 전화를 주고받거나 사람마다 화상회의 링크를 따로 보내는 시간을 줄일 수 있습니다.",
         ],
         [
           "상시 멘토링",
-          "다음 상담까지 이어지는 멘토링",
-          "멘토가 상담 가능한 시간을 정기적으로 열고, 참여 기업은 필요한 시점에 미팅을 신청합니다. 상담을 마치면 멘토가 논의 내용과 다음 과제를 일지에 기록해 제출합니다.",
-          "운영자는 미팅별로 제출 현황을 확인할 수 있어 이메일로 일지 파일을 모으는 수고가 줄어듭니다.",
+          "지난 상담의 과제부터 다음 미팅까지",
+          "멘토는 상담을 마친 자리에서 논의 내용과 다음 과제를 일지에 적어 제출합니다. 참여 기업은 자료 전달이나 후속 상담 같은 할 일을 기록합니다.",
+          "운영자는 상담별로 일지 제출 여부를 확인할 수 있어, 멘토마다 파일을 요청하고 정리하는 시간을 아낄 수 있습니다.",
         ],
       ]
     : [
         [
           "B2B events",
-          "Coordinate meetings across dozens of companies",
-          "Buyers publish availability and exhibitors request time slots. Organizers see pending requests and confirmed meetings separately.",
-          "When plans change, teams can consult one schedule instead of merging spreadsheets.",
+          "One schedule for exhibitors and buyers",
+          "Buyers publish their availability before a trade event. Exhibitors share company and product information and request a meeting.",
+          "Organizers see requests and confirmed times together, so a change doesn’t mean merging another round of spreadsheets.",
         ],
         [
-          "B2C sessions",
-          "Let participants choose a one-on-one session",
-          "At a startup support center, enrolled founders can request an expert’s open slot and join the video call from the confirmed booking.",
-          "Staff spend less time coordinating by phone and sending meeting links.",
+          "1:1 sessions",
+          "Let clients choose a time",
+          "At a startup center, advisers publish their availability. Founders request a time and join the video call from the confirmed booking.",
+          "Staff spend less time coordinating by phone and sending individual meeting links.",
         ],
         [
           "Mentoring",
-          "Keep mentoring on track between sessions",
-          "Mentors open slots throughout the program. Teams book as needed. After each call, mentors submit notes and next steps.",
-          "Organizers can check submissions by meeting without collecting files by email.",
+          "Carry action items into the next session",
+          "Mentors submit notes and next steps as the session ends. Founders can track follow-ups such as sending materials or booking another conversation.",
+          "Program leads can check which sessions have notes without chasing individual attachments.",
         ],
       ];
   const roles = [
@@ -99,35 +100,39 @@ export default function LandingClient({
   const steps = [
     [
       "match",
-      ko ? "파트너 탐색" : "Find partners",
+      ko ? "맞는 기업 찾기" : "Find a partner",
       ko
-        ? "기업 소개를 등록하고 관심 분야와 협업 목표가 맞는 파트너를 찾아보세요."
-        : "Create your profile and find companies that share your goals.",
+        ? "기업 소개와 IR 자료를 한곳에서 비교하세요. 관심 산업과 기술, 투자 단계가 맞는 기업을 추천받을 수 있습니다."
+        : "Compare profiles and pitch decks. Get recommendations based on industry, technology and investment stage.",
     ],
     [
       "date",
-      ko ? "일정 조율" : "Schedule",
+      ko ? "미팅 시간 정하기" : "Agree on a time",
       ko
-        ? "공개된 시간을 선택하거나 직접 미팅을 제안하고, 확정 후 채팅으로 세부 사항을 정하세요."
-        : "Choose an open time or send a proposal. Confirm details in chat.",
+        ? "상대가 공개한 시간 중 하나를 골라 신청하세요. 일정이 바뀌면 알림을 받고 채팅으로 세부 사항을 조율할 수 있습니다."
+        : "Request an available time, get updates when plans change and agree on the details in chat.",
     ],
     [
       "video",
-      ko ? "화상 미팅" : "Meet online",
+      ko ? "현장·화상 상담" : "Meet in person or online",
       ko
-        ? "확정 일정에서 마이크와 스피커를 확인하고, 화면을 공유하며 대화하세요."
-        : "Check your audio, join from your schedule and share your screen.",
+        ? "확정 일정에서 상담 장소를 확인하거나 바로 화상 미팅에 참여하세요. 별도로 회의 링크를 만들 필요가 없습니다."
+        : "Check the venue or join a video call from the booking. There’s no need to create a separate meeting link.",
     ],
     [
       "journal",
-      ko ? "멘토링 일지" : "Mentoring journal",
+      ko ? "결과 기록과 후속 관리" : "Track outcomes",
       ko
-        ? "멘토는 미팅 종료 후 논의한 내용과 다음 과제를 기록하고 관리자에게 제출할 수 있습니다."
-        : "After the meeting, mentors can record next steps and submit a journal to the organizer.",
+        ? "상담을 마치면 일지를 제출하고, 견적서 전달이나 샘플 발송 같은 후속 업무의 기한과 완료 여부를 관리하세요."
+        : "Submit meeting notes and track deadlines for follow-ups such as sending a quote or shipping samples.",
     ],
   ] as const;
   const faq = ko
     ? [
+        [
+          "상담회가 끝난 뒤 실적은 어떻게 정리하나요?",
+          "관리자는 성과 보고에서 프로그램을 선택해 미팅 확정률과 일지 제출률, 참가자가 기록한 상담 결과를 확인하고 엑셀로 내려받을 수 있습니다. 멘토가 제출한 일지는 멘토링 일지 메뉴에서 확인하세요.",
+        ],
         [
           "가입 후 바로 이용할 수 있나요?",
           "소셜 계정으로 먼저 가입하고 기업 정보는 나중에 등록하세요. 스타트업의 첫 등록자는 프로필 제출 후 바로 매칭할 수 있습니다. 투자자와 바이어는 승인 후 이용할 수 있으며, 기존 기업에 합류하려면 담당자의 승인이 필요합니다.",
@@ -150,6 +155,10 @@ export default function LandingClient({
         ],
       ]
     : [
+        [
+          "How do I report on an event?",
+          "Admins can select a program in Reports, review requests, confirmed meetings and participant-reported outcomes, and export results to Excel. Submitted notes are available in Mentoring journals.",
+        ],
         [
           "Can I start right away?",
           "Sign up with a social account and add your business profile later. The first startup member can start matching after submitting their profile. Buyers and investors need approval. Existing teams approve new members.",
@@ -200,30 +209,31 @@ export default function LandingClient({
           <h1>
             {ko ? (
               <>
-                상담 일정부터
+                상담회와 멘토링을
                 <br />
-                <em>멘토링 일지까지</em>
+                <em>한곳에서 운영하세요</em>
               </>
             ) : (
               <>
                 One place for
                 <br />
-                <em>every meeting</em>
+                <em>events and mentoring</em>
               </>
             )}
           </h1>
           <p>
             {ko ? (
               <>
-                글로벌 전시 상담회부터 상시 멘토링까지,
+                참가자는 직접 파트너를 찾고 원하는 시간에 미팅을 신청합니다.
                 <br />
-                예약하거나 지금 바로 화상 미팅을 열어보세요.
+                운영자는 엑셀 없이도 상담 일정과 결과를 한눈에 확인합니다.
               </>
             ) : (
               <>
-                Run trade meetings and ongoing mentoring.
+                Spend less time merging schedules and chasing reports.
                 <br />
-                Schedule ahead or start a video meeting now.
+                Match partners, host video calls and track outcomes in
+                BizConnect.
               </>
             )}
           </p>
@@ -268,6 +278,39 @@ export default function LandingClient({
           </ul>
         </div>
       </section>
+      <section id="guide" className={styles.guide}>
+        <div className={styles.label}>HOW IT WORKS</div>
+        <h2>
+          {ko ? "첫 만남부터 후속 상담까지" : "From introductions to follow-up"}
+        </h2>
+        <ol>
+          {steps.map(([icon, title, detail], index) => (
+            <li key={title}>
+              <div>
+                <ServiceArt kind={icon} />
+                <b>0{index + 1}</b>
+              </div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </li>
+          ))}
+        </ol>
+        <div className={styles.results}>
+          <ChartColumn size={24} aria-hidden />
+          <div>
+            <h3>
+              {ko
+                ? "행사가 끝나면 바로 확인하는 상담 실적"
+                : "Reporting starts with the meetings you already booked"}
+            </h3>
+            <p>
+              {ko
+                ? "이메일로 일지를 모아 다시 집계할 필요가 없습니다. 프로그램별 미팅 확정률과 일지 제출률을 확인하고, 상담 실적을 엑셀로 내려받으세요."
+                : "See confirmation and journal submission rates for each program. Export results to Excel without tallying emailed reports."}
+            </p>
+          </div>
+        </div>
+      </section>
       <section id="uses" className={styles.story}>
         <div className={styles.storyInner}>
           <figure>
@@ -282,9 +325,7 @@ export default function LandingClient({
           <div>
             <div className={styles.label}>USE CASES</div>
             <h2>
-              {ko
-                ? "상담 운영, 어떻게 달라질까요?"
-                : "How teams use BizConnect"}
+              {ko ? "어떤 상담을 운영하시나요?" : "How teams use BizConnect"}
             </h2>
             <div
               className={styles.options}
@@ -309,23 +350,6 @@ export default function LandingClient({
             </div>
           </div>
         </div>
-      </section>
-      <section id="guide" className={styles.guide}>
-        <h2>
-          {ko ? "한 번 잡은 일정에서 미팅과 일지 제출까지" : "How it works"}
-        </h2>
-        <ol>
-          {steps.map(([icon, title, detail], index) => (
-            <li key={title}>
-              <div>
-                <ServiceArt kind={icon} />
-                <b>0{index + 1}</b>
-              </div>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </li>
-          ))}
-        </ol>
       </section>
       <section id="partners" className={styles.roles}>
         <div className={styles.label}>BUSINESS MATCHING</div>

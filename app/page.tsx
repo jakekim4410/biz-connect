@@ -7,7 +7,7 @@ import LandingClient from "./LandingClient";
 export const metadata = {
   title: "BizConnect | 글로벌 전시·비즈니스 매칭과 온라인 멘토링",
   description:
-    "국내외 전시와 수출 상담회에서 스타트업, 투자자, 바이어를 연결합니다. 파트너 탐색부터 일정 조율, 화상 미팅과 멘토링 일지까지 BizConnect에서 관리하세요.",
+    "대규모 수출 상담회부터 상시 멘토링까지, 참가자가 직접 파트너와 시간을 선택하고 운영자는 미팅 일정과 상담일지, 성과 보고를 한곳에서 관리합니다.",
 };
 export default async function LandingPage() {
   const session = await getServerSession(authOptions);
