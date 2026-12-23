@@ -905,6 +905,9 @@ export default function Hub({ data, join }: { data: Data; join?: string }) {
                 </Link>
               </article>
             )}
+            <Link className="inline-block py-3 text-sm underline" href="/privacy#delete-account">
+              {t("계정 및 개인정보 삭제 요청", "Request account and data deletion")}
+            </Link>
             {admin && (
               <>
                 <h2>{t("회원별 권한", "Member access")}</h2>

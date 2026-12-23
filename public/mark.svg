@@ -1,17 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 555 555">
-<linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="275" y1="12" x2="545" y2="172"><stop stop-color="#00b3be"/><stop offset="1" stop-color="#00bfa3"/></linearGradient>
-<polygon fill="url(#g0)" points="275,12 545,172 443,291 357,112"/>
-<polygon fill="#031960" opacity=".18" points="275,12 357,112 443,291"/>
-<linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="545" y1="172" x2="460" y2="472"><stop stop-color="#00bfa3"/><stop offset="1" stop-color="#068bcf"/></linearGradient>
-<polygon fill="url(#g1)" points="545,172 460,472 252,401 443,291"/>
-<polygon fill="#031960" opacity=".18" points="545,172 443,291 252,401"/>
-<linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="460" y1="472" x2="111" y2="501"><stop stop-color="#068bcf"/><stop offset="1" stop-color="#213ed6"/></linearGradient>
-<polygon fill="url(#g2)" points="460,472 111,501 98,263 252,401"/>
-<polygon fill="#031960" opacity=".18" points="460,472 252,401 98,263"/>
-<linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="111" y1="501" x2="9" y2="191"><stop stop-color="#213ed6"/><stop offset="1" stop-color="#1168f4"/></linearGradient>
-<polygon fill="url(#g3)" points="111,501 9,191 157,130 98,263"/>
-<polygon fill="#031960" opacity=".18" points="111,501 98,263 157,130"/>
-<linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="9" y1="191" x2="275" y2="12"><stop stop-color="#1168f4"/><stop offset="1" stop-color="#00b3be"/></linearGradient>
-<polygon fill="url(#g4)" points="9,191 275,12 357,112 157,130"/>
-<polygon fill="#031960" opacity=".18" points="9,191 157,130 357,112"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#10104B"/>
+  <g fill="#fff">
+    <path fill-rule="evenodd" d="M84 161H175C218 161 241 179 241 210C241 230 232 243 216 250C237 256 248 272 248 294C248 332 219 351 176 351H84ZM132 199V235H171C185 235 193 228 193 217C193 205 185 199 170 199ZM132 271V313H173C190 313 199 306 199 292C199 279 190 271 173 271Z"/>
+    <path d="M365 158V202C330 199 307 222 307 256C307 289 327 310 357 310C376 310 390 302 402 286L438 312C421 339 393 355 355 355C298 355 257 314 257 256C257 198 301 154 365 158Z"/>
+  </g>
+  <path fill="#4DF5D3" d="M381 160Q418 167 438 199L402 226Q393 212 381 207Z"/>
 </svg>
