@@ -17,8 +17,9 @@ const baseURL = "http://127.0.0.1:3440";
 const trial = Date.now(),
   vapid = require("web-push").generateVAPIDKeys();
 
-const mode = process.argv[2] || "test";
-const secret = mode + "_gsk_qa";
+const individual = process.argv[2] === "individual";
+const mode = individual ? "test" : process.argv[2] || "test";
+const secret = mode + (individual ? "_sk_qa" : "_gsk_qa");
 const server = spawn(
   process.execPath,
   [
@@ -36,7 +37,7 @@ const server = spawn(
       ...process.env,
       TRIAL: trial,
       TOSS_MODE: mode,
-      TOSS_CLIENT_KEY: mode + "_gck_qa",
+      TOSS_CLIENT_KEY: mode + (individual ? "_ck_qa" : "_gck_qa"),
       TOSS_SECRET_KEY: secret,
       VERCEL_ENV: "production",
       VAPID_SUBJECT: "mailto:local@example.com",
@@ -162,7 +163,9 @@ let browser;
   await p.route("https://js.tosspayments.com/**", (r) =>
     r.fulfill({
       contentType: "application/javascript",
-      body: 'window.TossPayments=()=>({widgets:()=>({setAmount:async()=>{},renderPaymentWindow:async()=>({on:(k,f)=>{if(k==="paymentRequest")f({paymentInfo:{method:"CARD"}})}}),requestPayment:async o=>{location.href=o.successUrl+"&paymentKey=refund"+o.orderId+"&orderId="+o.orderId+"&amount=19900"}})})',
+      body: individual
+        ? 'window.TossPayments=()=>({payment:()=>({requestPayment:async o=>{if(o.method==="CARD"&&o.amount.value===19900)location.href=o.successUrl+"&paymentKey=refund"+o.orderId+"&orderId="+o.orderId+"&amount=19900"}})})'
+        : 'window.TossPayments=()=>({widgets:()=>({setAmount:async()=>{},renderPaymentWindow:async()=>({on:(k,f)=>{if(k==="paymentRequest")f({paymentInfo:{method:"CARD"}})}}),requestPayment:async o=>{location.href=o.successUrl+"&paymentKey=refund"+o.orderId+"&orderId="+o.orderId+"&amount=19900"}})})',
     }),
   );
   await p.goto("/billing");
@@ -176,7 +179,8 @@ let browser;
     .filter({ hasText: test ? "테스트 결제 확인 완료" : "결제 완료" })
     .first()
     .waitFor({ timeout: 10000 });
-  await p.waitForURL(baseURL+"/billing");assert.ok(!p.url().includes("paymentKey"));
+  await p.waitForURL(baseURL + "/billing");
+  assert.ok(!p.url().includes("paymentKey"));
   const id = purchase.orderId,
     key = "refund" + id;
   const get = () => db.purchase.findUniqueOrThrow({ where: { id } });

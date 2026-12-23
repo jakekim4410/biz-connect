@@ -83,17 +83,23 @@ export default function Checkout({
   };
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if(attempted.current)return
-    const verified=orders.find(o=>o.mine&&o.id===params.get("verified"))
-    if(verified){
-      attempted.current=true
-      show(verified.sandbox&&verified.status==="DONE"?"TEST":verified.status)
-      window.history.replaceState(null,"","/billing")
-      return
+    if (attempted.current) return;
+    const verified = orders.find(
+      (o) => o.mine && o.id === params.get("verified"),
+    );
+    if (verified) {
+      attempted.current = true;
+      show(
+        verified.sandbox && verified.status === "DONE"
+          ? "TEST"
+          : verified.status,
+      );
+      window.history.replaceState(null, "", "/billing");
+      return;
     }
-    if(!params.has("result"))return
+    if (!params.has("result")) return;
     attempted.current = true;
-    window.history.replaceState(null,"","/billing");
+    window.history.replaceState(null, "", "/billing");
     if (params.get("result") !== "success") {
       show("CLOSE");
       return;
@@ -106,9 +112,18 @@ export default function Checkout({
       amount: Number(params.get("amount")),
       paymentKey: params.get("paymentKey"),
     })
-      .then(()=>window.location.replace("/billing?verified="+encodeURIComponent(params.get("orderId")??"")))
-      .catch(()=>{show("ERROR");setBusy(false);router.refresh()});
-  }, [router,orders]);
+      .then(() =>
+        window.location.replace(
+          "/billing?verified=" +
+            encodeURIComponent(params.get("orderId") ?? ""),
+        ),
+      )
+      .catch(() => {
+        show("ERROR");
+        setBusy(false);
+        router.refresh();
+      });
+  }, [router, orders]);
   async function refresh(o: Order) {
     setBusy(true);
     try {
@@ -137,6 +152,22 @@ export default function Checkout({
       )
         throw Error();
       const toss = await loadTossPayments(o.clientKey);
+      const urls = {
+        orderId: o.orderId,
+        orderName: o.orderName,
+        successUrl: location.origin + "/billing?result=success",
+        failUrl: location.origin + "/billing?result=fail",
+      };
+      if (o.sandbox && o.clientKey.startsWith("test_ck_")) {
+        await toss
+          .payment({ customerKey: ANONYMOUS })
+          .requestPayment({
+            ...urls,
+            method: "CARD",
+            amount: { currency: "KRW", value: o.amount },
+          });
+        return;
+      }
       const widgets = toss.widgets({ customerKey: ANONYMOUS });
       await widgets.setAmount({ currency: "KRW", value: o.amount });
       const win = await widgets.renderPaymentWindow({ orderName: o.orderName });
@@ -152,12 +183,7 @@ export default function Checkout({
           return;
         }
         try {
-          await widgets.requestPayment({
-            orderId: o.orderId,
-            orderName: o.orderName,
-            successUrl: location.origin + "/billing?result=success",
-            failUrl: location.origin + "/billing?result=fail",
-          });
+          await widgets.requestPayment(urls);
         } catch {
           show("CLOSE");
           setBusy(false);

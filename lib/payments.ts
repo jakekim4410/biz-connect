@@ -10,6 +10,13 @@ export function paymentConfig() {
     TOSS_CLIENT_KEY: client,
     TOSS_SECRET_KEY: secret,
   } = process.env;
+  // The trial store issues individual API keys before merchant approval.
+  if (
+    mode === "test" &&
+    client?.startsWith("test_ck_") &&
+    secret?.startsWith("test_sk_")
+  )
+    return { client, secret, sandbox: true };
   if (
     (mode !== "test" && mode !== "live") ||
     !client?.startsWith(mode + "_gck_") ||
@@ -134,7 +141,7 @@ async function settle(order: Purchase, remote: TossResult) {
       data: {
         status: "DONE",
         approvedAt,
-        validUntil: order.sandbox?null:new Date(+approvedAt + days * day),
+        validUntil: order.sandbox ? null : new Date(+approvedAt + days * day),
         pendingFor: null,
         checkedAt,
       },

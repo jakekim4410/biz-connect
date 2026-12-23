@@ -62,11 +62,11 @@ node tests/flow.cjs
 
 ## 토스페이먼츠 30일권
 
-- 운영자는 [토스페이먼츠](https://app.tosspayments.com/signup) 가입 후 [개발자센터](https://developers.tosspayments.com/my/api-keys)에서 주문서형·결제창형 연동 키를 선택한다. 일반 결제 구버전 키와 호환되지 않는다.
+- 운영자는 [토스페이먼츠](https://app.tosspayments.com/signup) 가입 후 [개발자센터](https://developers.tosspayments.com/my/api-keys)에서 주문서형·결제창형 연동 키를 선택한다. 전자결제 신청 전에는 개발 연동 체험 상점에서 일반결제 API 개별 연동 키를 사용해 카드 결제를 테스트할 수 있다.
 - prisma/payments.sql을 한 번 실행하고 Vercel에서 TOSS_MODE, TOSS_CLIENT_KEY, TOSS_SECRET_KEY를 설정한다. 키 값은 채팅이나 소스에 넣지 않는다. 시크릿은 민감한 환경변수로 저장한다. 미설정 시 신규 결제는 닫히며 기존 이용권은 계속 유효하다.
-- test 모드에는 test_gck_ 및 test_gsk_ 키가 필요하다. 관리자만 결제창을 열 수 있다. 테스트 주문은 유료 검색 권한을 부여하지 않는다. 카드 결제만 표시하도록 위젯을 설정한다. 무통장입금 및 가상계좌는 지원하지 않는다.
+- test 모드는 test_ck_ 및 test_sk_ 조합 또는 test_gck_ 및 test_gsk_ 조합을 사용한다. 관리자만 결제창을 열 수 있다. 테스트 주문은 유료 검색 권한을 부여하지 않는다. 카드 결제만 표시하도록 위젯을 설정한다. 무통장입금 및 가상계좌는 지원하지 않는다.
 - 웹훅은 https://biz-connect-two.vercel.app/api/payments/webhook 에 PAYMENT_STATUS_CHANGED 이벤트를 연결한다. 수신 데이터로 직접 상태를 바꾸지 않고 토스 주문 조회를 거친다. 결제 모드와 키를 변경하면 이전 모드 거래는 재조회되지 않는다.
 - 승인 완료, 취소, 승인 보류, 결제 거절을 테스트 상점에서 확인한다. 실제 결제는 전자결제 계약 및 심사, 서비스의 판매자 표시와 취소·환불 조건 확인 후 live 모드와 live_gck_, live_gsk_ 키로 운영 환경에서 활성화한다. 배포 후에만 환경변수가 반영된다. NEXTAUTH_URL의 기본 도메인에서 결제한다.
 - 판매 금액은 19,900원이며 1인 30일 단건이다. 승인 시점부터 720시간 유효하다. 이용 기간이 남아 있으면 새 주문을 받지 않는다. /billing 페이지는 본인의 최근 주문 100개를 표시한다. 관리자는 전체 최근 100개를 본다. 관리자 수동 권한은 별도다.
 - 환불 실행은 토스 상점관리자에서 처리한다. 웹훅 또는 결제 상태 다시 확인으로 전체·부분 취소가 확인되면 해당 거래의 이용권을 중지한다. 부분 환불 처리는 운영자가 검토한다. 승인 결과가 불명확한 경우 추가 주문을 잠그고 재조회한다. 매일 인증된 상태 확인 작업에서는 최대 20개를 보조 점검한다.
-- 로컬 격리 DB 테스트는 node tests/payments.cjs test, node tests/payments.cjs live, node tests/payments.cjs off 순으로 실행한다. 세 모드 모두 SDK 결제창과 PG API를 가상 응답으로 대체한다.
+- 로컬 격리 DB 테스트는 node tests/payments.cjs individual, node tests/payments.cjs test, node tests/payments.cjs live, node tests/payments.cjs off 순으로 실행한다. 네 가지 테스트 모두 SDK 결제창과 PG API를 가상 응답으로 대체한다.
