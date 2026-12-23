@@ -4,13 +4,14 @@ import { changed, activeMeetings, participants } from "@/lib/meetingChanges";
 import { notify } from "@/lib/notify";
 import { isCurrentAdmin } from "@/lib/adminAccess";
 import { slotEnd, minutesBetween } from "@/lib/meetingTime";
-import { activeDb,isPractice,actors } from "@/lib/practice";
+import { activeDb,isPractice,actors,reviewActors,isReviewer } from "@/lib/practice";
 import { revalidatePath } from "next/cache";
 import { sendMeetingConfirmationEmails, sendApprovalCompletedEmail, sendJoinRejectedEmail } from "@/lib/email";
 
 // --- 1. 유저 관련 액션 ---
 
 export async function updateUserAdmin(id: number, data: any) {
+  if (await isReviewer() && Object.values(reviewActors).some(actor=>actor===id)) return {success:false,error:"Demo accounts are protected."};
   const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   if(isPractice(db) && Object.values(actors).some(actor=>actor===id && (actors[data.role as keyof typeof actors]!==id||data.approvalStatus!=="APPROVED"||!data.isMaster)))return {success:false,error:"테스트 역할의 권한은 유지해야 합니다."};
@@ -86,6 +87,7 @@ export async function approveUserQuickly(id: number) {
 }
 
 export async function deleteUser(userId: number) {
+  if (await isReviewer() && Object.values(reviewActors).some(actor=>actor===userId)) return {success:false,error:"Demo accounts are protected."};
   const db = await activeDb();
   if (!await isCurrentAdmin()) return { success: false, error: "관리자 권한이 필요합니다." };
   if(isPractice(db)&&Object.values(actors).some(actor=>actor===userId))return {success:false,error:"테스트 역할은 삭제할 수 없습니다."};

@@ -4,7 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { FlaskConical, Video, ChevronDown } from "lucide-react";
 import type { Persona } from "@/lib/practice";
 
-export default function MasterTools({ role }: { role: Persona | null }) {
+export default function MasterTools({ role, review = false }: { role: Persona | null; review?: boolean }) {
   const ko = useI18n().locale === "ko";
   const t = (a: string, b: string) => (ko ? a : b);
   const [busy, setBusy] = useState(false);
@@ -103,7 +103,7 @@ export default function MasterTools({ role }: { role: Persona | null }) {
               : t("역할 전환", "Switch roles")}
             <ChevronDown size={16} />
           </button>
-          {role && (
+          {role && !review && (
             <button
               className={btn + " border border-white/40"}
               disabled={busy}
@@ -156,13 +156,13 @@ export default function MasterTools({ role }: { role: Persona | null }) {
                   >
                     {t("19,900원 모의 결제", "Simulate payment")}
                   </button>
-                  <button
+                  {!review && <button
                     disabled={busy}
                     className={btn + " text-rose-200"}
                     onClick={() => run("reset")}
                   >
                     {t("테스트 초기화", "Reset practice")}
-                  </button>
+                  </button>}
                 </>
               )}
             </div>

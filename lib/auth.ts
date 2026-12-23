@@ -1,4 +1,4 @@
-import { practiceRole, actors, practiceClient, reviewClient, reviewEmail, reviewId, isReviewer } from "./practice";
+import { practiceRole, actors, practiceClient, reviewClient, reviewEmail, reviewId, isReviewer, reviewActors } from "./practice";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -185,7 +185,14 @@ export const authOptions: NextAuthOptions = {
           role: token.role,
           companyName: token.companyName,
         });
-      if(session.user && token.role==="ADMIN"){
+      if(session.user && token.review) {
+        const role = await practiceRole();
+        if (!role) throw new Error("Invalid review role");
+        const actor = await reviewClient().user.findUniqueOrThrow({
+          where: { id: reviewActors[role], role }, select: fields,
+        });
+        Object.assign(session.user,actor,{id:String(actor.id),practice:true,review:true});
+      } else if(session.user && token.role==="ADMIN"){
         const role=await practiceRole();
         if(role){
           const actor=await practiceClient().user.findUniqueOrThrow({where:{id:actors[role],role},select:fields});

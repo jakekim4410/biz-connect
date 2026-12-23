@@ -6,6 +6,7 @@ import {
   selection,
   practiceRole,
   practiceClient,
+  isReviewer, reviewClient, reviewActors, reviewSelection,
   isPersona,
   type Persona,
 } from "@/lib/practice";
@@ -99,11 +100,13 @@ export async function POST(req: Request) {
     return fail(403);
   const { action, role, path } = (await req.json().catch(() => null)) ?? {};
   const jar = await cookies();
+  const review = await isReviewer();
+  if (review && (action === "exit" || action === "reset")) return fail(403);
   if (action === "exit") {
     jar.delete(selection);
     return Response.json({ url: "/admin" });
   }
-  if (!(await master())) return fail(403);
+  if (!review && !(await master())) return fail(403);
   const current = await practiceRole();
   if (!["switch", "solo", "meeting", "payment", "reset"].includes(action))
     return fail(400);
@@ -120,16 +123,18 @@ export async function POST(req: Request) {
       : action === "meeting"
         ? "BUYER"
         : (current ?? "ADMIN");
-  const uid = actors[next];
-  const db = practiceClient();
+  const demo = review ? reviewActors : actors;
+  const uid = demo[next];
+  const db = review ? reviewClient() : practiceClient();
   const url = await db.$transaction(
     async (tx) => {
-      await tx.$queryRaw`SELECT id FROM practice."Owner" FOR UPDATE`;
-      if (action === "reset") {
+      if (review) await tx.$queryRaw`SELECT id FROM play_review."User" WHERE id=1500000001 FOR UPDATE`;
+      else await tx.$queryRaw`SELECT id FROM practice."Owner" FOR UPDATE`;
+      if (!review && action === "reset") {
         // Deliberately no CASCADE or RESTART IDENTITY. Old meeting links must stay invalid.
         await tx.$executeRaw`TRUNCATE practice."User",practice."TimeSlot",practice."Meeting",practice."OnePager",practice."Message",practice."VideoRoom",practice."MentoringJournal",practice."VideoInvite",practice."SocialIdentity",practice."AppNotice",practice."PushDevice",practice."SignupAccount",practice."MemberAccess",practice."Interest",practice."Program",practice."Enrollment",practice."SlotOffer",practice."Outcome",practice."Purchase",practice."Presence",practice."InstantRoom",practice."InstantSeat",practice."Deck"`;
       }
-      if (!current || action === "reset") await seed(tx);
+      if (!review && (!current || action === "reset")) await seed(tx);
       const now = new Date();
       if (action === "solo") {
         const existing = await tx.instantRoom.findFirst({
@@ -145,8 +150,8 @@ export async function POST(req: Request) {
       if (action === "meeting") {
         const existing = await tx.meeting.findFirst({
           where: {
-            buyerId: actors.BUYER,
-            sellerId: actors.SELLER,
+            buyerId: demo.BUYER,
+            sellerId: demo.SELLER,
             status: "CONFIRMED",
             timeSlot: { startTime: { lte: now }, endTime: { gt: now } },
             OR: [{ videoRoom: null }, { videoRoom: { endedAt: null } }],
@@ -156,15 +161,15 @@ export async function POST(req: Request) {
           existing ??
           (await tx.meeting.create({
             data: {
-              buyerId: actors.BUYER,
-              sellerId: actors.SELLER,
-              picId: actors.BUYER,
+              buyerId: demo.BUYER,
+              sellerId: demo.SELLER,
+              picId: demo.BUYER,
               status: "CONFIRMED",
               location: "온라인",
               timeSlotId: (
                 await tx.timeSlot.create({
                   data: {
-                    buyerId: actors.BUYER,
+                    buyerId: demo.BUYER,
                     status: "CLOSED",
                     startTime: now,
                     endTime: new Date(+now + 1800000),
@@ -190,7 +195,7 @@ export async function POST(req: Request) {
         });
         await tx.memberAccess.upsert({
           where: { userId: uid },
-          create: { userId: uid, paidUntil, changedBy: actors.ADMIN },
+          create: { userId: uid, paidUntil, changedBy: demo.ADMIN },
           update: { paidUntil },
         });
         return "/billing";
@@ -224,7 +229,7 @@ export async function POST(req: Request) {
     },
     { timeout: 15000 },
   );
-  jar.set(selection, next, {
+  jar.set(review ? reviewSelection : selection, next, {
     httpOnly: true,
     sameSite: "lax",
     secure: req.url.startsWith("https:"),

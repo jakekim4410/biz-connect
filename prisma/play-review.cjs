@@ -32,7 +32,19 @@ async function provision() {
         date_trunc('day',now()) + interval '90 days 4 hours', interval '3 days') d`;
   }, {timeout: 30000});
 }
-provision().then(() => console.log("Review schema initialized")).catch(e => {
+async function addRoles() {
+  await db.$transaction(async (tx) => {
+    await tx.$executeRaw`CREATE TABLE IF NOT EXISTS play_review."Deck"(id INTEGER PRIMARY KEY,content BYTEA NOT NULL)`;
+    await tx.$executeRaw`ALTER TABLE play_review."Deck" ENABLE ROW LEVEL SECURITY`;
+    await tx.$executeRaw`INSERT INTO play_review."User"
+      (id,email,password,name,role,"companyName","jobTitle",phone,"privacyConsent")
+      VALUES (1500000003,'admin@example.invalid','!test','Demo Organizer','ADMIN','Example Events','Manager','01000000000',true) ON CONFLICT DO NOTHING`;
+    await tx.$executeRaw`INSERT INTO play_review."MemberAccess" ("userId","paidUntil",verified,"changedBy","changedAt")
+      SELECT id,now()+interval '1 year',true,1500000003,now() FROM play_review."User"
+      WHERE id IN (1500000001,1500000002,1500000003) ON CONFLICT DO NOTHING`;
+  });
+}
+(process.argv.includes("--roles-only") ? addRoles() : provision().then(addRoles)).then(() => console.log("Review schema initialized")).catch(e => {
   console.error("Provisioning stopped", e.code || e.message.slice(0,48), e.meta?.code);
   process.exitCode = 1;
 }).finally(() => db.$disconnect());

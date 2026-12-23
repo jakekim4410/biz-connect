@@ -21,6 +21,8 @@ const shared = globalThis as typeof globalThis & {
 };
 export const reviewEmail = "play-review@bizconnect.team";
 export const reviewId = 1500000001;
+export const reviewActors = { BUYER: reviewId, SELLER: 1500000002, ADMIN: 1500000003 } as const;
+export const reviewSelection = "biz-review-role";
 export function reviewClient() {
   if (!shared.reviewClient) {
     const url = new URL(process.env.DATABASE_URL!);
@@ -89,7 +91,10 @@ export const master = cache(async () => {
   return owner?.id ?? null;
 });
 export const practiceRole = cache(async () => {
-  if (await isReviewer()) return "BUYER" as const;
+  if (await isReviewer()) {
+    const role = (await cookies()).get(reviewSelection)?.value;
+    return role && isPersona(role) ? role : "BUYER" as const;
+  }
   const value = (await cookies()).get(selection)?.value;
   if (!value || !isPersona(value)) return null;
   return (await master()) ? value : null;

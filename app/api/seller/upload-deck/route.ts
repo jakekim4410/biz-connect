@@ -1,4 +1,4 @@
-import {practiceRole,practiceClient,isReviewer} from "@/lib/practice";
+import {practiceRole,practiceClient,isReviewer,reviewClient} from "@/lib/practice";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
       if(file.size>4*1024*1024)return NextResponse.json({error:"테스트 PDF는 4MB 이하로 선택하세요."},{status:413});
       const bytes=Buffer.from(await file.arrayBuffer());
       if(!bytes.subarray(0,5).equals(Buffer.from("%PDF-")))return NextResponse.json({error:"PDF only"},{status:400});
-      await practiceClient().$executeRaw`INSERT INTO practice."Deck"(id,content) VALUES (1,${bytes}) ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content`;
+      if(await isReviewer()) await reviewClient().$executeRaw`INSERT INTO play_review."Deck"(id,content) VALUES (1,${bytes}) ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content`;
+      else await practiceClient().$executeRaw`INSERT INTO practice."Deck"(id,content) VALUES (1,${bytes}) ON CONFLICT (id) DO UPDATE SET content=EXCLUDED.content`;
       return NextResponse.json({success:true,publicUrl:"/api/seller/upload-deck"});
     }
     const lastDotIndex = file.name.lastIndexOf(".");
@@ -69,8 +70,10 @@ export async function POST(req: NextRequest) {
 
 
 export async function GET(){
-  if(await isReviewer() || !await practiceRole())return new Response(null,{status:403});
-  const [row]=await practiceClient().$queryRaw<{content:Uint8Array}[]>`SELECT content FROM practice."Deck" WHERE id=1`;
+  if(!await practiceRole())return new Response(null,{status:403});
+  const [row]=await isReviewer()
+    ? await reviewClient().$queryRaw<{content:Uint8Array}[]>`SELECT content FROM play_review."Deck" WHERE id=1`
+    : await practiceClient().$queryRaw<{content:Uint8Array}[]>`SELECT content FROM practice."Deck" WHERE id=1`;
   if(!row)return new Response(null,{status:404});
   return new Response(new Uint8Array(row.content),{headers:{"Content-Type":"application/pdf","Content-Disposition":"attachment; filename=practice.pdf","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
 }

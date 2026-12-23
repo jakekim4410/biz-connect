@@ -90,7 +90,7 @@ export default async function RootLayout({
 
             {/* 메인 콘텐츠 영역 */}
             <main className="min-h-[calc(100dvh-4rem)]">
-              {canPractice && <MasterTools role={role}/>}
+              {canPractice && <MasterTools role={role} review={!!user?.review}/>}
               {session&&<QuickMeeting/>}
               {children}
             </main>
