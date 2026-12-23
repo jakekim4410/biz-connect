@@ -1,6 +1,6 @@
 "use client";
 import { createPortal } from "react-dom";
-import { Bell, Download, X } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { labels, type Kind } from "@/lib/noticeText";
@@ -14,7 +14,6 @@ type Notice = {
   url: string;
   read: boolean;
 };
-type InstallEvent = Event & { prompt(): Promise<void> };
 type AlertMode = "all" | "invites" | "quiet";
 const alertCache = "bizconnect-alerts-v1";
 const settingPath = "/.bizconnect/alerts";
@@ -39,7 +38,6 @@ export async function stopPush() {
 export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const { locale } = useI18n();
   const ko = locale === "ko";
-  const [install, setInstall] = useState<InstallEvent>();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notice[]>([]);
   const [unread, setUnread] = useState(0);
@@ -49,7 +47,6 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [saving, setSaving] = useState(false);
   const [key, setKey] = useState("");
   const [subscribed, setSubscribed] = useState(false);
-  const [standalone, setStandalone] = useState(false);
   const [appleTab, setAppleTab] = useState(false);
   const [test, setTest] = useState<{
     testAt: string;
@@ -102,21 +99,19 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   }
 
   useEffect(() => {
-    function offer(e: Event) {
+    function suppressInstallPrompt(e: Event) {
       e.preventDefault();
-      setInstall(e as InstallEvent);
     }
-    window.addEventListener("beforeinstallprompt", offer);
+    window.addEventListener("beforeinstallprompt", suppressInstallPrompt);
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
-    setStandalone(matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://com.bearplane.bizconnect/"));
     setAppleTab(
       (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
         !matchMedia("(display-mode: standalone)").matches,
     );
-    return () => window.removeEventListener("beforeinstallprompt", offer);
+    return () => window.removeEventListener("beforeinstallprompt", suppressInstallPrompt);
   }, []);
 
   useEffect(() => {
@@ -391,13 +386,8 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       setItems(items.map((n) => ({ ...n, read: true })));
     }
   }
-  const title = signedIn
-    ? ko
-      ? "알림"
-      : "Notifications"
-    : ko
-      ? "앱 설치"
-      : "Install app";
+  if (!signedIn) return null;
+  const title = ko ? "알림" : "Notifications";
   return (
     <>
       <button
@@ -410,7 +400,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
           panel.current?.showModal();
         }}
       >
-        {signedIn ? <Bell size={19} /> : <Download size={19} />}
+        <Bell size={19} />
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-1 rounded-full bg-rose-600 text-white text-xs px-1.5 font-bold">
             {unread > 99 ? "99+" : unread}
@@ -432,139 +422,120 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
             <X size={20} />
           </button>
         </div>
-        {signedIn && (
-          <div className="mb-4">
-            <div className="flex justify-between text-sm font-bold mb-2">
-              {key ? (
-                <button
-                  disabled={busy || checking || appleTab}
-                  onClick={enablePush}
-                  className="text-blue-700"
-                >
-                  {subscribed
-                    ? ko
-                      ? "기기 알림 끄기"
-                      : "Disable push"
-                    : ko
-                      ? "기기 알림 켜기"
-                      : "Enable push"}
-                </button>
+        <div className="mb-4">
+          <div className="flex justify-between text-sm font-bold mb-2">
+            {key ? (
+              <button
+                disabled={busy || checking || appleTab}
+                onClick={enablePush}
+                className="text-blue-700"
+              >
+                {subscribed
+                  ? ko
+                    ? "기기 알림 끄기"
+                    : "Disable push"
+                  : ko
+                    ? "기기 알림 켜기"
+                    : "Enable push"}
+              </button>
+            ) : (
+              <span>{ko ? "앱 내 알림" : "In-app notifications"}</span>
+            )}
+            {unread > 0 && items[0] && (
+              <button onClick={() => read(items[0].id, true)}>
+                {ko ? "모두 읽음" : "Mark all read"}
+              </button>
+            )}
+          </div>
+          {key && (
+            <div className="text-xs leading-5 rounded-xl bg-slate-50 p-3 mb-2 text-slate-700">
+              {appleTab ? (
+                ko ? (
+                  "iPhone에서는 Safari 공유 → 홈 화면에 추가 후 홈 화면 아이콘으로 열어 주세요."
+                ) : (
+                  "In Safari, use Share → Add to Home Screen, then launch the icon."
+                )
+              ) : subscribed ? (
+                <>
+                  <p>
+                    {ko
+                      ? "이 기기에만 새 채팅과 미팅 초대 테스트를 보냅니다. 로그아웃하지 마세요."
+                      : "Send sample chat and invitation alerts to this device only. Stay signed in."}
+                  </p>
+                  <button
+                    disabled={busy || checking || testAge < 60000}
+                    className="my-2 py-2 px-3 rounded-lg bg-blue-700 text-white disabled:bg-slate-500 font-semibold"
+                    onClick={startTest}
+                  >
+                    {ko ? "20초 후 알림 테스트" : "Test push in 20 seconds"}
+                  </button>
+                  {test && (
+                    <div>
+                      <time>
+                        {new Date(test.testAt).toLocaleString(
+                          ko ? "ko-KR" : "en-US",
+                        )}
+                      </time>
+                      <p>
+                        {ko ? "채팅" : "Chat"} · {result(test.testChat)}
+                      </p>
+                      <p>
+                        {ko ? "미팅 초대" : "Invitation"} ·{" "}
+                        {result(test.testInvite)}
+                      </p>
+                      <p>
+                        {ko
+                          ? "잠금화면에서 보였는지는 직접 확인해 주세요."
+                          : "Check actual visibility on your lock screen."}
+                      </p>
+                    </div>
+                  )}
+                </>
+              ) : ko ? (
+                "이 기기에서 알림을 허용해 주세요. 차단했다면 브라우저와 휴대폰의 알림 설정을 확인하세요."
               ) : (
-                <span>{ko ? "앱 내 알림" : "In-app notifications"}</span>
-              )}
-              {unread > 0 && items[0] && (
-                <button onClick={() => read(items[0].id, true)}>
-                  {ko ? "모두 읽음" : "Mark all read"}
-                </button>
+                "Allow notifications in your browser and device settings."
               )}
             </div>
-            {key && (
-              <div className="text-xs leading-5 rounded-xl bg-slate-50 p-3 mb-2 text-slate-700">
-                {appleTab ? (
-                  ko ? (
-                    "iPhone에서는 Safari 공유 → 홈 화면에 추가 후 홈 화면 아이콘으로 열어 주세요."
-                  ) : (
-                    "In Safari, use Share → Add to Home Screen, then launch the icon."
-                  )
-                ) : subscribed ? (
-                  <>
-                    <p>
-                      {ko
-                        ? "이 기기에만 새 채팅과 미팅 초대 테스트를 보냅니다. 로그아웃하지 마세요."
-                        : "Send sample chat and invitation alerts to this device only. Stay signed in."}
-                    </p>
-                    <button
-                      disabled={busy || checking || testAge < 60000}
-                      className="my-2 py-2 px-3 rounded-lg bg-blue-700 text-white disabled:bg-slate-500 font-semibold"
-                      onClick={startTest}
-                    >
-                      {ko ? "20초 후 알림 테스트" : "Test push in 20 seconds"}
-                    </button>
-                    {test && (
-                      <div>
-                        <time>
-                          {new Date(test.testAt).toLocaleString(
-                            ko ? "ko-KR" : "en-US",
-                          )}
-                        </time>
-                        <p>
-                          {ko ? "채팅" : "Chat"} · {result(test.testChat)}
-                        </p>
-                        <p>
-                          {ko ? "미팅 초대" : "Invitation"} ·{" "}
-                          {result(test.testInvite)}
-                        </p>
-                        <p>
-                          {ko
-                            ? "잠금화면에서 보였는지는 직접 확인해 주세요."
-                            : "Check actual visibility on your lock screen."}
-                        </p>
-                      </div>
-                    )}
-                  </>
-                ) : ko ? (
-                  "이 기기에서 알림을 허용해 주세요. 차단했다면 브라우저와 휴대폰의 알림 설정을 확인하세요."
-                ) : (
-                  "Allow notifications in your browser and device settings."
-                )}
-              </div>
-            )}
-            <label className="block rounded-xl border border-slate-200 p-3 my-3 text-sm font-semibold">
-              {ko ? "이 기기의 팝업과 알림음" : "Pop-ups and sounds on this device"}
-              <select className="block w-full rounded-lg bg-slate-100 p-2 my-2 text-[#101458]"
-                value={mode} disabled={saving} onChange={e => changeMode(e.target.value as AlertMode)}>
-                <option value="all">{ko ? "모든 알림" : "All alerts"}</option>
-                <option value="invites">{ko ? "화상 미팅 초대만" : "Video invitations only"}</option>
-                <option value="quiet">{mode === "quiet" ? new Date(until).toLocaleTimeString(ko ? "ko" : "en", {hour:"numeric",minute:"2-digit"}) + (ko ? "까지 무음" : " · resume all") : ko ? "1시간 무음 후 전체 알림" : "Mute for 1 hour, then resume all"}</option>
-              </select>
-              <span className="block text-xs leading-5 font-normal text-slate-600">
-                {ko ? "무음 알림도 알림함에 남습니다. 기기 팝업과 소리는 시스템 설정에 따라 달라집니다. 테스트 알림은 제외됩니다." : "Silent alerts stay in your inbox. System settings control banners and sounds. Tests bypass this filter."}
-              </span>
-            </label>
-            <p role="status" className="text-sm">
-              {status}
-            </p>
-            {!items.length && (
-              <p className="text-sm py-5 text-slate-500">
-                {ko ? "새 알림이 없습니다." : "No notifications yet."}
-              </p>
-            )}
-            {open &&
-              items.map((n) => (
-                <a
-                  key={n.id}
-                  href={n.url}
-                  onClick={() => {
-                    if (n.kind !== "message") void read(n.id);
-                  }}
-                  className={`block border-b border-slate-100 py-3 text-sm ${n.read ? "text-slate-500" : "font-bold text-blue-800"}`}
-                >
-                  {n.host && n.host + " · "}
-                  {labels[n.kind]?.[ko ? 0 : 1]}
-                  <time className="block text-xs text-slate-500 mt-1">
-                    {new Date(n.time).toLocaleString(ko ? "ko-KR" : "en-US")}
-                  </time>
-                </a>
-              ))}
-          </div>
-        )}
-        {standalone ? null : install ? (
-          <button
-            className="w-full bg-blue-700 text-white py-3 rounded-xl font-semibold"
-            onClick={async () => {
-              await install.prompt();
-              setInstall(undefined);
-            }}
-          >
-            {ko ? "BizConnect 앱 설치" : "Install BizConnect"}
-          </button>
-        ) : (
-          <p className="text-sm text-slate-600">
-            {ko
-              ? "앱 설치는 브라우저 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요. iPhone에서는 Safari 공유 메뉴를 이용하세요."
-              : "Choose Install app or Add to Home Screen in the browser menu. On iPhone, open Safari’s Share menu."}
+          )}
+          <label className="block rounded-xl border border-slate-200 p-3 my-3 text-sm font-semibold">
+            {ko ? "이 기기의 팝업과 알림음" : "Pop-ups and sounds on this device"}
+            <select className="block w-full rounded-lg bg-slate-100 p-2 my-2 text-[#101458]"
+              value={mode} disabled={saving} onChange={e => changeMode(e.target.value as AlertMode)}>
+              <option value="all">{ko ? "모든 알림" : "All alerts"}</option>
+              <option value="invites">{ko ? "화상 미팅 초대만" : "Video invitations only"}</option>
+              <option value="quiet">{mode === "quiet" ? new Date(until).toLocaleTimeString(ko ? "ko" : "en", {hour:"numeric",minute:"2-digit"}) + (ko ? "까지 무음" : " · resume all") : ko ? "1시간 무음 후 전체 알림" : "Mute for 1 hour, then resume all"}</option>
+            </select>
+            <span className="block text-xs leading-5 font-normal text-slate-600">
+              {ko ? "무음 알림도 알림함에 남습니다. 기기 팝업과 소리는 시스템 설정에 따라 달라집니다. 테스트 알림은 제외됩니다." : "Silent alerts stay in your inbox. System settings control banners and sounds. Tests bypass this filter."}
+            </span>
+          </label>
+          <p role="status" className="text-sm">
+            {status}
           </p>
-        )}
+          {!items.length && (
+            <p className="text-sm py-5 text-slate-500">
+              {ko ? "새 알림이 없습니다." : "No notifications yet."}
+            </p>
+          )}
+          {open &&
+            items.map((n) => (
+              <a
+                key={n.id}
+                href={n.url}
+                onClick={() => {
+                  if (n.kind !== "message") void read(n.id);
+                }}
+                className={`block border-b border-slate-100 py-3 text-sm ${n.read ? "text-slate-500" : "font-bold text-blue-800"}`}
+              >
+                {n.host && n.host + " · "}
+                {labels[n.kind]?.[ko ? 0 : 1]}
+                <time className="block text-xs text-slate-500 mt-1">
+                  {new Date(n.time).toLocaleString(ko ? "ko-KR" : "en-US")}
+                </time>
+              </a>
+            ))}
+        </div>
       </dialog>
       {!open &&
         toast &&
