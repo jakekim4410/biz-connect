@@ -43,6 +43,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [toast, setToast] = useState<Notice>();
   const [key, setKey] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [standalone, setStandalone] = useState(false);
   const [appleTab, setAppleTab] = useState(false);
   const [test, setTest] = useState<{
     testAt: string;
@@ -65,6 +66,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    setStandalone(matchMedia("(display-mode: standalone)").matches || document.referrer.startsWith("android-app://com.bearplane.bizconnect/"));
     setAppleTab(
       (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
@@ -296,9 +298,13 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         (await Notification.requestPermission()) !== "granted"
       ) {
         setStatus(
-          ko
-            ? "홈 화면에 앱을 설치하고 기기 설정에서 알림을 허용하세요."
-            : "Install to your home screen and allow notifications.",
+          /Android/i.test(navigator.userAgent)
+            ? ko
+              ? "휴대폰 설정 → 애플리케이션 → Chrome → 알림에서 알림을 허용하세요. Chrome의 사이트 설정에서도 BizConnect 알림을 허용한 후 다시 시도하세요."
+              : "Allow Chrome notifications in Android Settings → Apps → Chrome → Notifications. Also allow BizConnect in Chrome site settings, then try again."
+            : ko
+              ? "브라우저와 기기 설정에서 알림을 허용한 후 다시 시도하세요."
+              : "Allow notifications in your browser and device settings, then try again.",
         );
         return;
       }
@@ -486,7 +492,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
               ))}
           </div>
         )}
-        {install ? (
+        {standalone ? null : install ? (
           <button
             className="w-full bg-blue-700 text-white py-3 rounded-xl font-semibold"
             onClick={async () => {
