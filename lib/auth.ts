@@ -1,4 +1,4 @@
-import { practiceRole, actors, practiceClient } from "./practice";
+import { practiceRole, actors, practiceClient, reviewClient, reviewEmail, reviewId, isReviewer } from "./practice";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -61,11 +61,15 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials.password)
           throw new Error("MissingCredentials");
-        const user = await db.user.findUnique({
-          where: { email: credentials.email.trim() },
-          select: { ...fields, password: true },
+        const review = credentials.email.trim().toLowerCase() === reviewEmail;
+        if (review && credentials.connect === "yes") throw new Error("SocialConflict");
+        const user = await (review ? reviewClient() : db).user.findUnique({
+          where: { email: review ? reviewEmail : credentials.email.trim() },
+          select: { ...fields, password: true, isMaster: true },
         });
         if (!user) throw new Error("UserNotFound");
+        if (review && (user.id !== reviewId || user.role !== "BUYER" || user.isMaster))
+          throw new Error("InvalidAccount");
         if (
           user.password === "!social" ||
           !(await bcrypt.compare(credentials.password, user.password))
@@ -95,6 +99,7 @@ export const authOptions: NextAuthOptions = {
         }
         await clearSocial();
         return {
+          review,
           id: String(user.id),
           email: user.email,
           name: user.name,
@@ -166,12 +171,14 @@ export const authOptions: NextAuthOptions = {
         if (!member.role || !Number.isInteger(Number(member.id)))
           throw new Error("InvalidAccount");
         token.id = token.sub = member.id;
+        token.review = (member as { review?: boolean }).review === true;
         token.role = member.role;
         token.companyName = member.companyName;
       }
       return token;
     },
     async session({ session, token }) {
+      if (token.review && !(await isReviewer())) throw new Error("Invalid review session");
       if (session.user)
         Object.assign(session.user, {
           id: token.id,

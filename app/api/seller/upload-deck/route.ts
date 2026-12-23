@@ -1,4 +1,4 @@
-import {practiceRole,practiceClient} from "@/lib/practice";
+import {practiceRole,practiceClient,isReviewer} from "@/lib/practice";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
 
 export async function GET(){
-  if(!await practiceRole())return new Response(null,{status:403});
+  if(await isReviewer() || !await practiceRole())return new Response(null,{status:403});
   const [row]=await practiceClient().$queryRaw<{content:Uint8Array}[]>`SELECT content FROM practice."Deck" WHERE id=1`;
   if(!row)return new Response(null,{status:404});
   return new Response(new Uint8Array(row.content),{headers:{"Content-Type":"application/pdf","Content-Disposition":"attachment; filename=practice.pdf","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});

@@ -17,7 +17,22 @@ export function isPersona(value: string): value is Persona {
 }
 const shared = globalThis as typeof globalThis & {
   practiceClient?: PrismaClient;
+  reviewClient?: PrismaClient;
 };
+export const reviewEmail = "play-review@bizconnect.team";
+export const reviewId = 1500000001;
+export function reviewClient() {
+  if (!shared.reviewClient) {
+    const url = new URL(process.env.DATABASE_URL!);
+    url.searchParams.set("schema", "play_review");
+    url.searchParams.set("connection_limit", "2");
+    shared.reviewClient = new PrismaClient<Prisma.PrismaClientOptions>({
+      datasourceUrl: url.toString(),
+      omit: { user: { password: true, resetToken: true, resetTokenExpires: true } },
+    });
+  }
+  return shared.reviewClient;
+}
 export function practiceClient() {
   if (!shared.practiceClient) {
     const url = new URL(process.env.DATABASE_URL!);
@@ -40,17 +55,24 @@ export function table(
 ) {
   // Raw SQL must not depend on search_path when using a transaction pooler.
   return Prisma.raw(
-    (isPractice(client) ? '"practice".' : '"public".') + '"' + name + '"',
+    (client === shared.reviewClient ? '"play_review".' : isPractice(client) ? '"practice".' : '"public".') + '"' + name + '"',
   );
 }
-export const master = cache(async () => {
+const sessionToken = cache(async () => {
   const jar = await cookies();
-  const token = await getToken({
+  return getToken({
     req: {
       cookies: Object.fromEntries(jar.getAll().map((c) => [c.name, c.value])),
       headers: {},
     } as Parameters<typeof getToken>[0]["req"],
   });
+});
+export const isReviewer = cache(async () => {
+  const token = await sessionToken();
+  return token?.review === true && Number(token.id) === reviewId && token.role === "BUYER";
+});
+export const master = cache(async () => {
+  const token = await sessionToken();
   const id = Number(token?.id);
   if (!id || token?.role !== "ADMIN") return null;
   const admin = await live.user.findFirst({
@@ -67,10 +89,12 @@ export const master = cache(async () => {
   return owner?.id ?? null;
 });
 export const practiceRole = cache(async () => {
+  if (await isReviewer()) return "BUYER" as const;
   const value = (await cookies()).get(selection)?.value;
   if (!value || !isPersona(value)) return null;
   return (await master()) ? value : null;
 });
 export async function activeDb(): Promise<typeof live> {
+  if (await isReviewer()) return reviewClient();
   return (await practiceRole()) ? practiceClient() : live;
 }
