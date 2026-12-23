@@ -15,6 +15,9 @@ type Notice = {
   read: boolean;
 };
 type InstallEvent = Event & { prompt(): Promise<void> };
+type AlertMode = "all" | "invites" | "quiet";
+const alertCache = "bizconnect-alerts-v1";
+const settingPath = "/.bizconnect/alerts";
 const post = (route: string, body: object) =>
   fetch(route, {
     method: "POST",
@@ -41,6 +44,9 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [items, setItems] = useState<Notice[]>([]);
   const [unread, setUnread] = useState(0);
   const [toast, setToast] = useState<Notice>();
+  const [mode, setMode] = useState<AlertMode>("all");
+  const [until, setUntil] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [key, setKey] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [standalone, setStandalone] = useState(false);
@@ -56,6 +62,44 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
   const [busy, setBusy] = useState(false);
   const newest = useRef<number | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (!signedIn || !("caches" in window)) return;
+    let active = true;
+    async function syncMode() {
+      const cache = await caches.open(alertCache);
+      const saved = await (await cache.match(settingPath))?.json();
+      if (!active) return;
+      setMode(saved?.mode === "invites" ? "invites" :
+        saved?.mode === "quiet" && saved.until > Date.now() ? "quiet" : "all");
+      setUntil(saved?.until || 0);
+    }
+    const refresh = () => { void syncMode().catch(() => {}); };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [signedIn, open]);
+
+  useEffect(() => {
+    if (mode !== "quiet") return;
+    const timer = setTimeout(() => setMode("all"), Math.max(0, until - Date.now()));
+    return () => clearTimeout(timer);
+  }, [mode, until]);
+
+  async function changeMode(next: AlertMode) {
+    setSaving(true);
+    try {
+      const expires = next === "quiet" ? Date.now() + 3600000 : 0;
+      const cache = await caches.open(alertCache);
+      await cache.put(settingPath, Response.json({ mode: next, until: expires }));
+      setMode(next);
+      setUntil(expires);
+      setToast(undefined);
+      setStatus("");
+    } catch {
+      setStatus(ko ? "이 기기에 설정을 저장하지 못했습니다." : "Could not save on this device.");
+    } finally { setSaving(false); }
+  }
 
   useEffect(() => {
     function offer(e: Event) {
@@ -300,8 +344,8 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
         setStatus(
           /Android/i.test(navigator.userAgent)
             ? ko
-              ? "휴대폰 설정 → 애플리케이션 → Chrome → 알림에서 알림을 허용하세요. Chrome의 사이트 설정에서도 BizConnect 알림을 허용한 후 다시 시도하세요."
-              : "Allow Chrome notifications in Android Settings → Apps → Chrome → Notifications. Also allow BizConnect in Chrome site settings, then try again."
+              ? "휴대폰 설정 → 애플리케이션에서 BizConnect 알림을 허용하세요. 브라우저로 이용한다면 브라우저 알림과 사이트 알림도 확인하세요."
+              : "Allow BizConnect notifications in Android settings. For web access, check browser and site permissions too."
             : ko
               ? "브라우저와 기기 설정에서 알림을 허용한 후 다시 시도하세요."
               : "Allow notifications in your browser and device settings, then try again.",
@@ -465,6 +509,18 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
                 )}
               </div>
             )}
+            <label className="block rounded-xl border border-slate-200 p-3 my-3 text-sm font-semibold">
+              {ko ? "이 기기의 팝업과 알림음" : "Pop-ups and sounds on this device"}
+              <select className="block w-full rounded-lg bg-slate-100 p-2 my-2 text-[#101458]"
+                value={mode} disabled={saving} onChange={e => changeMode(e.target.value as AlertMode)}>
+                <option value="all">{ko ? "모든 알림" : "All alerts"}</option>
+                <option value="invites">{ko ? "화상 미팅 초대만" : "Video invitations only"}</option>
+                <option value="quiet">{mode === "quiet" ? new Date(until).toLocaleTimeString(ko ? "ko" : "en", {hour:"numeric",minute:"2-digit"}) + (ko ? "까지 무음" : " · resume all") : ko ? "1시간 무음 후 전체 알림" : "Mute for 1 hour, then resume all"}</option>
+              </select>
+              <span className="block text-xs leading-5 font-normal text-slate-600">
+                {ko ? "무음 알림도 알림함에 남습니다. 기기 팝업과 소리는 시스템 설정에 따라 달라집니다. 테스트 알림은 제외됩니다." : "Silent alerts stay in your inbox. System settings control banners and sounds. Tests bypass this filter."}
+              </span>
+            </label>
             <p role="status" className="text-sm">
               {status}
             </p>
@@ -512,6 +568,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
       </dialog>
       {!open &&
         toast &&
+        (mode === "all" || (mode === "invites" && ["instant", "invitation"].includes(toast.kind))) &&
         createPortal(
           <div className="fixed right-[4vw] bottom-[max(20px,env(safe-area-inset-bottom))] z-[60] flex items-center max-w-[92vw] rounded-xl bg-[#101458] text-white shadow-md text-sm font-bold">
             <a
@@ -522,6 +579,7 @@ export default function AppMenu({ signedIn }: { signedIn: boolean }) {
               }}
               className="p-4 break-words min-w-0"
             >
+              <span className="block text-xs text-teal-200 mb-1">BizConnect</span>
               {toast.host && toast.host + " · "}
               {labels[toast.kind]?.[ko ? 0 : 1]} ↗
             </a>
