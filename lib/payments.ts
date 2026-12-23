@@ -10,19 +10,12 @@ export function paymentConfig() {
     TOSS_CLIENT_KEY: client,
     TOSS_SECRET_KEY: secret,
   } = process.env;
-  // The trial store issues individual API keys before merchant approval.
-  if (
-    mode === "test" &&
-    client?.startsWith("test_ck_") &&
-    secret?.startsWith("test_sk_")
-  )
-    return { client, secret, sandbox: true };
-  if (
-    (mode !== "test" && mode !== "live") ||
-    !client?.startsWith(mode + "_gck_") ||
-    !secret?.startsWith(mode + "_gsk_")
-  )
-    return null;
+  if ((mode !== "test" && mode !== "live") || !client || !secret) return null;
+  const individual =
+    client.startsWith(mode + "_ck_") && secret.startsWith(mode + "_sk_");
+  const widget =
+    client.startsWith(mode + "_gck_") && secret.startsWith(mode + "_gsk_");
+  if (!individual && !widget) return null;
   if (
     mode === "live" &&
     process.env.VERCEL_ENV &&
@@ -30,6 +23,14 @@ export function paymentConfig() {
   )
     return null;
   return { client, secret, sandbox: mode === "test" };
+}
+// Serialize only the public checkout state, never the credential pair.
+export function checkoutMode(admin: boolean, practice: boolean) {
+  if (practice) return "practice";
+  const config = paymentConfig();
+  if (!config) return "off";
+  if (!config.sandbox) return "live";
+  return admin ? "test" : "preview";
 }
 const day = 86400000;
 export async function startOrder(userId: number) {

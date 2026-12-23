@@ -17,8 +17,13 @@ const baseURL = "http://127.0.0.1:3440";
 const trial = Date.now(),
   vapid = require("web-push").generateVAPIDKeys();
 
-const individual = process.argv[2] === "individual";
-const mode = individual ? "test" : process.argv[2] || "test";
+const individual = ["individual", "individual-live"].includes(process.argv[2]);
+const mode =
+  process.argv[2] === "individual-live"
+    ? "live"
+    : individual
+      ? "test"
+      : process.argv[2] || "test";
 const secret = mode + (individual ? "_sk_qa" : "_gsk_qa");
 const server = spawn(
   process.execPath,
@@ -144,7 +149,27 @@ let browser;
   }
   const test = mode === "test",
     p = test ? a : b;
-  if (test) assert.equal((await start(b)).status(), 403);
+  if (test) {
+    assert.equal((await start(b)).status(), 403);
+    await b.goto("/hub?view=access");
+    await b.getByText(/현재 AI 이용권 판매 준비/).waitFor();
+    await b.screenshot({ path: "scratch/account.png" });
+    await b.locator('a[href="/billing"]').first().click();
+    await b.getByText(/현재 관리자만 테스트/).waitFor();
+    assert.equal(
+      await b.getByRole("button", { name: "테스트 결제" }).count(),
+      0,
+    );
+    await b.screenshot({ path: "scratch/billing.png" });
+    await b.setViewportSize({ width: 360, height: 820 });
+    assert(
+      await b.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await b.getByText("무료 파트너 검색으로 이동").click();
+    await b.waitForURL("**/buyer");
+  }
   const o = await (await start(p)).json();
   assert.equal(o.amount, 19900);
   assert.equal(o.sandbox, test);

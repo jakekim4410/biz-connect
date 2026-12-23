@@ -551,7 +551,7 @@ export default function Hub({ data, join }: { data: Data; join?: string }) {
     x.writeFile(book, "BizConnect-report.xlsx");
   }
   return (
-    <div className="hub">
+    <div className="hub workspace">
       <div className="shell">
         <Link className="back" href={home}>
           <ArrowLeft size={16} />
@@ -851,7 +851,6 @@ export default function Hub({ data, join }: { data: Data; join?: string }) {
           <>
             <h2>{t("AI 검색 이용권", "AI search access")}</h2>
             <article className="access-pass">
-              <ServiceArt kind="pass" />
               <h3>
                 {paid
                   ? t("유료 회원", "Paid member")
@@ -865,28 +864,47 @@ export default function Hub({ data, join }: { data: Data; join?: string }) {
                       "Recommendations, keyword search, scheduling, meetings and follow-up are free. AI search requires a paid pass.",
                     )}
               </p>
-              <Link className="primary w-fit mb-3" href="/billing">
-                {t("AI 이용권 · 결제 내역", "AI pass · Payments")} →
-              </Link>
-              {!admin && (
-                <>
-                  <p>
-                    {t("프로필 완성도", "Profile")} · {me.progress}%{" "}
-                    {me.verified && t(" · 운영자 인증", " · Verified")}
-                  </p>
-                  <progress max={100} value={me.progress} />
-                  <p>
+              {!paid &&
+                (me.checkout === "preview" || me.checkout === "off") && (
+                  <p className="pass-status">
                     {t(
-                      "이름, 연락처, 직함, 회사명, 지역, 산업, 희망 파트너, LinkedIn 기준",
-                      "Based on name, phone, title, company, region, sector, preferences and LinkedIn",
+                      "현재 AI 이용권 판매 준비 중입니다. 무료 기능은 계속 이용할 수 있습니다.",
+                      "AI pass sales are not open yet. All free features remain available.",
                     )}
                   </p>
-                  <Link href={home + "?tab=profile"}>
-                    {t("프로필 수정 →", "Edit profile →")}
-                  </Link>
-                </>
-              )}
+                )}
+              <Link className="primary w-fit mb-3" href="/billing">
+                {me.checkout === "live" && !paid
+                  ? t("AI 이용권 구매", "Buy AI pass")
+                  : t(
+                      "이용권 안내 · 결제 내역",
+                      "Pass details & payments",
+                    )}{" "}
+                →
+              </Link>
             </article>
+            {!admin && (
+              <article className="profile-progress">
+                <h3>
+                  {t("프로필 완성도", "Profile")} · {me.progress}%{" "}
+                  {me.verified && t(" · 운영자 인증", " · Verified")}
+                </h3>
+                <progress
+                  aria-label={t("프로필 완성도", "Profile completion")}
+                  max={100}
+                  value={me.progress}
+                />
+                <p>
+                  {t(
+                    "이름, 연락처, 직함, 회사명, 지역, 산업, 희망 파트너, LinkedIn 기준",
+                    "Based on name, phone, title, company, region, sector, preferences and LinkedIn",
+                  )}
+                </p>
+                <Link href={home + "?tab=profile"}>
+                  {t("프로필 수정 →", "Edit profile →")}
+                </Link>
+              </article>
+            )}
             {admin && (
               <>
                 <h2>{t("회원별 권한", "Member access")}</h2>

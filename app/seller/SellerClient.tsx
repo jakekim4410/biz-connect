@@ -1476,7 +1476,7 @@ export default function SellerClient({
 
       <div className="absolute top-[-10%] left-[-5%] w-[150%] md:w-[45%] h-[40%] bg-emerald-200/20 rounded-full blur-[120px] pointer-events-none" />
 
-      <div className={`workspace relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-5 space-y-6 md:space-y-6 ${isPending ? 'opacity-70 pointer-events-none' : ''}`}>
+      <div className={`workspace member-dashboard relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-5 space-y-6 md:space-y-6 ${isPending ? 'opacity-70 pointer-events-none' : ''}`}>
         <header className="account-banner">
           <span>{isEn ? "Startup" : "스타트업"}</span>
           <h1>{isEn ? user.companyNameEn || user.companyName : user.companyName}</h1>
@@ -2094,19 +2094,19 @@ export default function SellerClient({
                 )}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="search-tabs flex items-center gap-3">
                 <button
-                  onClick={() => setAiSearchMode(false)}
+                  aria-pressed={!aiSearchMode} onClick={() => setAiSearchMode(false)}
                   className={`px-4 py-2 rounded-[12px] text-xs font-black transition-all ${!aiSearchMode ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
                 >
                   {t.seller.available.viewAll}
                 </button>
                 {user.canSearch?(<button
-                  onClick={() => setAiSearchMode(true)}
+                  aria-pressed={aiSearchMode} onClick={() => setAiSearchMode(true)}
                   className={`px-4 py-2 rounded-[12px] text-xs font-black transition-all flex items-center gap-1.5 ${aiSearchMode ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-200' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
                 >
                   <Sparkles size={13} /> {t.seller.available.aiSearch}
-                </button>): <a href="/hub?view=access" className="text-xs font-bold rounded-xl bg-indigo-50 text-indigo-800 px-3 py-2.5">{isEn?"AI Search · Paid":"AI 검색 · 유료"}</a>}
+                </button>): <a href="/billing" className="text-xs font-bold rounded-xl bg-indigo-50 text-indigo-800 px-3 py-2.5"><Sparkles size={14}/>{isEn?"AI pass details":"AI 이용권 안내"}</a>}
               </div>
 
               {aiSearchMode && (

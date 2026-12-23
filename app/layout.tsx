@@ -14,7 +14,7 @@ import LocaleSwitcher from "../components/LocaleSwitcher";
 import Link from "next/link";
 import NavUserInfo from "../components/NavUserInfo";
 
-export const metadata = { title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/connect-180.png" } };
+export const metadata = { metadataBase:new URL(process.env.NEXTAUTH_URL || "https://biz-connect-two.vercel.app"), openGraph:{siteName:"BizConnect",type:"website",title:"BizConnect",description:"복잡한 미팅 운영을 단순하게, 비즈니스 연결을 더 가치 있게."}, title: "BizConnect | 상담 일정과 화상 미팅, 멘토링 일지 관리", icons: { icon: "/mark.svg", apple: "/connect-180.png" } };
 
 export default async function RootLayout({
   children,

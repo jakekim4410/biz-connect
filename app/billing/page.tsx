@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { activeDb,isPractice } from "@/lib/practice";
+import { activeDb, isPractice } from "@/lib/practice";
 import { currentId } from "@/lib/currentId";
 import { paidMember } from "@/lib/plan";
-import { paymentConfig } from "@/lib/payments";
+import { checkoutMode } from "@/lib/payments";
 import Checkout from "./Checkout";
 export const metadata = { referrer: "same-origin" as const };
 export default async function Page() {
@@ -14,13 +14,7 @@ export default async function Page() {
   });
   if (!member) redirect("/login");
   const admin = member.role === "ADMIN";
-  const config = isPractice(db)?null:paymentConfig();
-  const mode =
-    !config || (config.sandbox && !admin)
-      ? "off"
-      : config.sandbox
-        ? "test"
-        : "live";
+  const mode = checkoutMode(admin, isPractice(db));
   const [orders, active] = await Promise.all([
     db.purchase.findMany({
       where: admin ? {} : { userId: id },
@@ -40,6 +34,7 @@ export default async function Page() {
   ]);
   return (
     <Checkout
+      home={"/" + member.role.toLowerCase()}
       mode={mode}
       admin={admin}
       active={!!active}

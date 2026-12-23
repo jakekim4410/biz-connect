@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentId } from "@/lib/currentId";
-import { activeDb } from "@/lib/practice";
+import { checkoutMode } from "@/lib/payments";
+import { activeDb, isPractice } from "@/lib/practice";
 import { autoExpirePastMeetings } from "../api/meetings/expire/action";
 import Hub from "./Hub";
 import "./hub.css";
@@ -160,6 +161,7 @@ async function load(id: number) {
   ];
   return {
     me: {
+      checkout: checkoutMode(admin, isPractice(db)),
       id,
       role: me.role,
       company: me.companyName,

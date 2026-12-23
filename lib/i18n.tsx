@@ -136,7 +136,7 @@ export const translations = {
       directory: {
         title: "스타트업 찾기",
         downloadBtn: "비즈니스 DB 다운로드",
-        keywordSearch: "🔍 키워드 검색",
+        keywordSearch: "키워드 검색",
         aiSearch: "AI 스마트 검색",
         searchPlaceholder: "회사명, 제품, 산업 키워드 검색...",
         aiPlaceholder: "예: AI 기반 헬스케어 솔 파트너 검색...",
@@ -280,7 +280,7 @@ export const translations = {
       },
       available: {
         title: "바이어 찾기",
-        viewAll: "🔍 전체 목록 보기",
+        viewAll: "전체 목록 보기",
         aiSearch: "AI 스마트 검색",
         aiPlaceholder: "예: SaaS 솔루션에 투자하는 VC, 헬스케어 분야 바이어...",
         aiHint: "💡 원하는 바이어/VC 조건을 자유롭게 입력하세요. AI가 DB + 웹 정보를 종합 분석합니다.",

@@ -316,12 +316,6 @@
   background: linear-gradient(110deg, #fff 48%, #e9f3ff);
   padding: 25px;
 }
-.hub .access-pass .service-art {
-  float: right;
-  width: clamp(60px, 12vw, 120px);
-  height: auto;
-  margin-left: 10px;
-}
 .hub .member-search {
   margin: 18px 0;
   gap: 12px;
@@ -377,5 +371,92 @@
   }
   .hub nav a {
     font-size: 12px;
+  }
+}
+
+.hub .shell {
+  width: min(1200px, 92%);
+  padding-inline: 0;
+}
+.hub nav {
+  background: #111252;
+  border: 0;
+  gap: 4px;
+  padding: 8px;
+  z-index: 35;
+}
+.hub nav a {
+  color: white;
+  padding: 10px 4px;
+  min-height: 44px;
+}
+.hub nav a svg {
+  color: #77f6e7;
+}
+.hub nav a[aria-current] {
+  background: #273387;
+  box-shadow: inset 0 -3px #bafa49;
+}
+.hub nav a[aria-current] svg {
+  color: #c3ff50;
+}
+.hub nav a:hover:not([aria-current]) {
+  background: #ffffff15;
+  color: white;
+}
+.hub nav a:focus-visible {
+  outline-offset: -2px;
+  outline-color: #62f7df;
+}
+.hub .access-pass {
+  background: white;
+}
+.hub .access-pass .primary {
+  background: #111252;
+  margin-bottom: 0;
+}
+.hub .pass-status {
+  color: #183d89;
+  font-weight: 600;
+}
+.hub .profile-progress {
+  padding: 24px;
+}
+.hub progress {
+  height: 8px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: #e6ecf6;
+  margin: 14px 0;
+}
+.hub progress::-webkit-progress-bar {
+  background: #e6ecf6;
+}
+.hub progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #263bcd, #06b7ac);
+  border-radius: 8px;
+}
+.hub progress::-moz-progress-bar {
+  background: #263bcd;
+}
+@media (max-width: 700px) {
+  .hub nav {
+    position: sticky;
+    top: 64px;
+    bottom: auto;
+    gap: 1px;
+    margin: 16px 0;
+    padding: 5px;
+    border-radius: 14px;
+  }
+  .hub nav a {
+    font-size: 11px;
+    padding: 8px 1px;
+    min-width: 0;
+  }
+  .hub .shell {
+    padding-bottom: 48px;
   }
 }

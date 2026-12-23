@@ -1,5 +1,5 @@
 "use client";
-import ServiceArt from "@/components/ServiceArt";
+import type { checkoutMode } from "@/lib/payments";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -35,11 +35,13 @@ async function send(body: object): Promise<Result> {
 }
 export default function Checkout({
   mode,
+  home,
   orders,
   active,
   admin,
 }: {
-  mode: "off" | "test" | "live";
+  mode: ReturnType<typeof checkoutMode>;
+  home: string;
   orders: Order[];
   active: boolean;
   admin: boolean;
@@ -50,6 +52,7 @@ export default function Checkout({
   const [notice, show] = useState(""),
     [busy, setBusy] = useState(false);
   const attempted = useRef(false);
+  const enabled = mode === "live" || mode === "test";
   const pending = orders.some(
     (o) =>
       o.mine && o.status === "CONFIRMING" && o.sandbox === (mode === "test"),
@@ -138,7 +141,7 @@ export default function Checkout({
     }
   }
   async function pay() {
-    if (busy || pending || active || mode === "off") return;
+    if (busy || pending || active || !enabled) return;
     setBusy(true);
     show("");
     try {
@@ -159,14 +162,12 @@ export default function Checkout({
         successUrl: location.origin + "/billing?result=success",
         failUrl: location.origin + "/billing?result=fail",
       };
-      if (o.sandbox && o.clientKey.startsWith("test_ck_")) {
-        await toss
-          .payment({ customerKey: ANONYMOUS })
-          .requestPayment({
-            ...urls,
-            method: "CARD",
-            amount: { currency: "KRW", value: o.amount },
-          });
+      if (o.clientKey.startsWith(o.sandbox ? "test_ck_" : "live_ck_")) {
+        await toss.payment({ customerKey: ANONYMOUS }).requestPayment({
+          ...urls,
+          method: "CARD",
+          amount: { currency: "KRW", value: o.amount },
+        });
         return;
       }
       const widgets = toss.widgets({ customerKey: ANONYMOUS });
@@ -196,23 +197,32 @@ export default function Checkout({
       setBusy(false);
     }
   }
-  const disabled = mode === "off" || busy || active || pending;
+  const disabled = !enabled || busy || active || pending;
   return (
-    <div className="min-h-screen bg-[#f4f7fd] text-slate-900 px-4 py-8">
-      <div className="max-w-2xl mx-auto">
-        <Link
-          href="/hub?view=access"
-          className="inline-flex gap-2 items-center font-semibold text-sm text-blue-700 mb-5"
-        >
-          <ArrowLeft size={16} />
-          {t("내 계정", "My account")}
-        </Link>
-        <section className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="account-banner">
-            <span>BizConnect AI</span>
-            <h1>{t("AI 파트너 검색", "AI partner search")}</h1>
-          </div>
-          <div className="p-6 sm:p-9"><div className="float-right hidden sm:block"><ServiceArt kind="pass"/></div>
+    <div className="workspace billing-shell">
+      <Link
+        href="/hub?view=access"
+        className="inline-flex gap-2 items-center font-semibold text-sm text-blue-700 mb-4"
+      >
+        <ArrowLeft size={16} />
+        {t("내 계정", "My account")}
+      </Link>
+      <header className="account-banner">
+        <span>BizConnect AI</span>
+        <h1>{t("AI 검색 이용권", "AI search pass")}</h1>
+        <p>
+          {t(
+            "관심 분야와 협업 목표에 맞는 파트너를 찾아보세요.",
+            "Find partners that fit your goals.",
+          )}
+        </p>
+      </header>
+      <div className="billing-columns">
+        <section className="billing-panel">
+          <h2 className="font-bold text-lg mb-3">
+            {t("AI 파트너 검색", "AI partner search")}
+          </h2>
+          <div>
             <div className="flex items-baseline gap-3 flex-wrap">
               <strong className="text-4xl tracking-tight">
                 {price.toLocaleString("en-US")}
@@ -261,30 +271,58 @@ export default function Checkout({
                 )}
               </p>
             )}
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={pay}
-              className="flex w-full justify-center items-center gap-2 bg-blue-600 rounded-xl py-4 text-white font-bold disabled:bg-slate-100 disabled:text-slate-600"
-            >
-              {busy
-                ? t("처리 중…", "Processing…")
-                : active
-                  ? t("이용권 사용 중", "Active pass")
-                  : pending
-                    ? t("결제 확인 중", "Verifying payment")
-                    : mode === "off"
-                      ? t("온라인 결제 준비 중", "Online payments coming soon")
+            {!enabled && !active ? (
+              <div className="checkout-info">
+                <strong>
+                  {mode === "practice"
+                    ? t("마스터 연습 모드", "Practice mode")
+                    : t("온라인 결제 준비 중", "Online payments coming soon")}
+                </strong>
+                <p>
+                  {mode === "preview"
+                    ? t(
+                        "현재 관리자만 테스트 결제를 할 수 있습니다. 일반 회원의 카드 결제는 아직 열리지 않았습니다.",
+                        "Checkout is being tested by admins. Member payments are not open yet.",
+                      )
+                    : mode === "practice"
+                      ? t(
+                          "테스트 도구에서 모의 결제를 이용하세요. 실제 청구는 없습니다.",
+                          "Use the practice tools to simulate payment without a charge.",
+                        )
+                      : t(
+                          "현재 신규 이용권 구매가 중단되어 있습니다. 기존 이용권은 계속 사용할 수 있습니다.",
+                          "New sales are unavailable. Existing passes remain valid.",
+                        )}
+                </p>
+                <Link href={home}>
+                  {t("무료 파트너 검색으로 이동", "Browse partners for free")}{" "}
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={pay}
+                className="flex w-full justify-center items-center gap-2 bg-[#111252] rounded-xl py-4 text-white font-bold disabled:bg-slate-100 disabled:text-slate-600"
+              >
+                {busy
+                  ? t("처리 중…", "Processing…")
+                  : active
+                    ? t("이용권 사용 중", "Active pass")
+                    : pending
+                      ? t("결제 확인 중", "Verifying payment")
                       : mode === "test"
                         ? t("테스트 결제", "Test checkout")
                         : t("19,900원 카드 결제", "Pay KRW 19,900 by card")}
-              {!disabled && <ArrowRight size={19} />}
-            </button>
+                {!disabled && <ArrowRight size={19} />}
+              </button>
+            )}
             <p className="text-sm text-slate-600 mt-4 leading-6 flex gap-2">
               <ShieldCheck size={19} className="shrink-0" />
               {t(
-                "결제와 취소 문의는 주문번호와 함께 jh_kim@openhrd.com으로 보내주세요.",
-                "For payment or cancellation inquiries, email jh_kim@openhrd.com with your order ID.",
+                "구매·취소 문의는 jh_kim@openhrd.com으로 보내주세요. 결제 후에는 주문번호를 함께 알려주세요.",
+                "Email jh_kim@openhrd.com with questions. Include your order ID if available.",
               )}
             </p>
             <Link href="/privacy" className="text-sm text-blue-700">
@@ -292,51 +330,56 @@ export default function Checkout({
             </Link>
           </div>
         </section>
-        <h2 className="mt-8 text-xl font-bold">
-          {admin
-            ? t("전체 결제 내역", "All payments")
-            : t("결제 내역", "Payment history")}
-        </h2>
-        {!orders.length && (
-          <p className="mt-3 text-sm text-slate-500">
-            {t("결제 내역이 없습니다.", "No payments yet.")}
-          </p>
-        )}
-        {orders.map((o) => (
-          <article
-            key={o.id}
-            className="bg-white rounded-2xl p-5 my-3 border border-slate-200 text-sm"
-          >
-            <div className="flex gap-3 justify-between flex-wrap">
-              <strong>
-                {o.sandbox ? "TEST · " : ""}
-                {statuses[o.status] ?? o.status} ·{" "}
-                {o.amount.toLocaleString("en-US")} KRW
-              </strong>
-              <span>{o.createdAt.toISOString().slice(0, 10)}</span>
-            </div>
-            {admin && <p>{o.owner}</p>}
-            <p className="mt-1 break-all text-slate-600">{o.id}</p>
-            {o.validUntil && (
-              <p>
-                {t("만료", "Expires")} ·{" "}
-                {o.validUntil.toISOString().slice(0, 16).replace("T", " ")} UTC
-              </p>
-            )}
-            {mode !== "off" &&
-              o.sandbox === (mode === "test") &&
-              ["DONE", "CONFIRMING", "PARTIAL_CANCELED"].includes(o.status) && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="mt-3 text-blue-700 font-bold"
-                  onClick={() => refresh(o)}
-                >
-                  {t("결제 상태 다시 확인", "Check payment status")}
-                </button>
+        <section className="billing-panel">
+          <h2 className="text-lg font-bold">
+            {admin
+              ? t("전체 결제 내역", "All payments")
+              : t("결제 내역", "Payment history")}
+          </h2>
+          {!orders.length && (
+            <p className="mt-3 text-sm text-slate-500">
+              {t("결제 내역이 없습니다.", "No payments yet.")}
+            </p>
+          )}
+          {orders.map((o) => (
+            <article
+              key={o.id}
+              className="bg-white rounded-2xl p-5 my-3 border border-slate-200 text-sm"
+            >
+              <div className="flex gap-3 justify-between flex-wrap">
+                <strong>
+                  {o.sandbox ? "TEST · " : ""}
+                  {statuses[o.status] ?? o.status} ·{" "}
+                  {o.amount.toLocaleString("en-US")} KRW
+                </strong>
+                <span>{o.createdAt.toISOString().slice(0, 10)}</span>
+              </div>
+              {admin && <p>{o.owner}</p>}
+              <p className="mt-1 break-all text-slate-600">{o.id}</p>
+              {o.validUntil && (
+                <p>
+                  {t("만료", "Expires")} ·{" "}
+                  {o.validUntil.toISOString().slice(0, 16).replace("T", " ")}{" "}
+                  UTC
+                </p>
               )}
-          </article>
-        ))}
+              {enabled &&
+                o.sandbox === (mode === "test") &&
+                ["DONE", "CONFIRMING", "PARTIAL_CANCELED"].includes(
+                  o.status,
+                ) && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="mt-3 text-blue-700 font-bold"
+                    onClick={() => refresh(o)}
+                  >
+                    {t("결제 상태 다시 확인", "Check payment status")}
+                  </button>
+                )}
+            </article>
+          ))}
+        </section>
       </div>
     </div>
   );
