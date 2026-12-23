@@ -128,24 +128,52 @@ let browser;
     viewport: { width: 1440, height: 910 },
   });
   await home.goto(baseURL);
+  const logos = home.locator("#references ul");
+  const firstKey = await logos.getAttribute("data-direction");
+  await home.waitForFunction(
+    (k) =>
+      document
+        .querySelector("#references ul")
+        ?.getAttribute("data-direction") !== k,
+    firstKey,
+  );
+  await home.locator("#references button").nth(1).click();
+  const visibleNames = async () => {
+    await logos.evaluate((el) =>
+      Promise.all(el.getAnimations().map((a) => a.finished)),
+    );
+    return logos.evaluate((el) => {
+      const frame = el.parentElement.getBoundingClientRect();
+      return [...el.querySelectorAll("li")]
+        .filter((li) => {
+          const r = li.getBoundingClientRect();
+          return r.left >= frame.left - 1 && r.right <= frame.right + 1;
+        })
+        .map((li) => li.querySelector("span").textContent);
+    });
+  };
+  const current = await visibleNames();
+  assert.equal(current.length, 5);
+  await home.locator("#references button").last().click();
+  assert.deepEqual((await visibleNames()).slice(0, -1), current.slice(1));
+  await home.locator("#references button").first().click();
+  assert.deepEqual(await visibleNames(), current);
   for (const width of [1440, 390, 320, 768, 1130]) {
     await home.setViewportSize({ width, height: 960 });
     await home.locator("#references").scrollIntoViewIfNeeded();
+    assert.equal(
+      (await visibleNames()).length,
+      width <= 560 ? 2 : width <= 940 ? 3 : width <= 1120 ? 4 : 5,
+    );
     await home.waitForFunction(() =>
       Array.from(document.querySelectorAll("#references img")).every(
         (i) => i.naturalWidth,
       ),
     );
-    assert.equal(await home.locator("#references li").count(), 6);
+    assert((await home.locator("#references li").count()) >= 6);
     assert(
-      await home.evaluate(() =>
-        Array.from(
-          document.querySelectorAll("#references li, #references img"),
-        ).every(
-          (i) =>
-            i.getBoundingClientRect().left >= 0 &&
-            i.getBoundingClientRect().right <= innerWidth,
-        ),
+      await home.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
     await home.evaluate(() => window.scrollTo(0, 0));

@@ -73,7 +73,7 @@
   margin-bottom: 13px;
 }
 .hero h1 {
-  font-size: clamp(35px, 4.4vw, 65px);
+  font-size: clamp(35px, 4.25vw, 63px);
   line-height: 1.16;
   font-weight: 770;
   letter-spacing: -0.053em;
@@ -316,16 +316,101 @@
   color: #53647f;
   letter-spacing: -0.02em;
   margin: 0;
-  padding-right: 5%;
+  padding-right: 2%;
+}
+
+.viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  --slot: 20%;
 }
 .track {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 20px 12px;
+  display: flex;
   align-items: center;
 }
+.track[data-direction="1"] {
+  transform: translateX(calc(-1 * var(--slot)));
+  animation: advance 0.65s ease-in-out;
+}
+.track[data-direction="-1"] {
+  animation: reverseSlide 0.65s ease-in-out;
+}
+@keyframes advance {
+  from {
+    transform: translateX(0);
+  }
+}
+@keyframes reverseSlide {
+  from {
+    transform: translateX(calc(-1 * var(--slot)));
+  }
+}
+.controls,
+.storyBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.controls {
+  margin-left: 12px;
+}
+.controls button,
+.storyBar button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbd6ea;
+  color: #183a75;
+}
+.controls button:hover {
+  background: #e6edfb;
+}
+.storyBar {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.storyBar button {
+  color: #86f7e2;
+  border-color: #365574;
+}
+.storyBar button:hover {
+  background: #163258;
+}
+.storyBar .label {
+  margin-bottom: 0;
+}
+.caseText {
+  display: grid;
+}
+.caseText > div {
+  grid-area: 1/1;
+  transition: opacity 0.4s;
+}
+.caseText > div[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.guide .lead {
+  max-width: 780px;
+  font-size: clamp(15px, 1.35vw, 17px);
+  line-height: 1.75;
+  margin: 0 0 32px;
+}
+.story .audience {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+.story .options {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
 .track li {
+  flex: 0 0 var(--slot);
+  padding: 0 5px;
   min-width: 0;
   display: grid;
   justify-items: center;
@@ -482,14 +567,6 @@
     font-size: 14px;
     height: 35px;
   }
-  .references > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
-    padding: 12px 0 20px;
-  }
-  .track {
-    grid-column: 1/-1;
-  }
   .options {
     gap: 12px;
     justify-content: space-between;
@@ -519,7 +596,7 @@
     order: 2;
   }
   .hero h1 {
-    font-size: clamp(28px, 9.2vw, 56px);
+    font-size: clamp(20px, 7.1vw, 49px);
     margin: 15px 0;
   }
   .hero p {
@@ -592,26 +669,53 @@
 }
 
 @media (max-width: 1120px) {
+  .viewport {
+    --slot: 25%;
+  }
   .references > div {
-    display: block;
-    padding: 24px 0;
+    padding: 25px 0;
+  }
+}
+@media (max-width: 940px) {
+  .viewport {
+    --slot: 33.333333%;
+  }
+}
+@media (max-width: 740px) {
+  .references > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 14px 0 22px;
   }
   .references h2 {
-    text-align: center;
-    margin-bottom: 18px;
-    padding: 0;
+    margin: 0;
   }
-  .track {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .viewport {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .controls {
+    grid-column: 2;
+    grid-row: 1;
   }
 }
 @media (max-width: 560px) {
-  .track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .viewport {
+    --slot: 50%;
+  }
+  .guide .lead {
+    margin-bottom: 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .motion {
     display: none;
+  }
+  .viewport .track[data-direction] {
+    animation: none;
+  }
+  .caseText > div {
+    transition: none;
   }
 }
