@@ -256,3 +256,66 @@
     flex-wrap: wrap;
   }
 }
+
+.art img,
+.body h3 img {
+  width: 36px;
+  height: 36px;
+}
+.body h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  color: #111252;
+}
+.grid section {
+  background: #f7f9fe;
+  border: 1px solid #e1e8f5;
+  border-radius: 14px;
+  padding: 18px;
+}
+.grid {
+  gap: 14px;
+}
+.grid h3 {
+  font-size: 15px;
+  color: #1749ca;
+}
+.facts dd,
+.people a,
+.cover a,
+.editor h1 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+.sheet {
+  max-height: min(90dvh, calc(100dvh - 40px));
+}
+.scroll {
+  min-height: 0;
+}
+.modal footer {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .cover,
+  .editor {
+    padding: 24px 55px 24px 18px;
+  }
+  .cover a {
+    display: inline;
+    line-height: 2;
+  }
+  .modal footer {
+    gap: 6px;
+    padding: 10px;
+  }
+  .modal footer button {
+    padding: 10px 12px;
+  }
+  .people {
+    padding: 14px;
+  }
+}

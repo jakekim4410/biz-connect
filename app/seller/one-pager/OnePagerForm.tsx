@@ -1,5 +1,6 @@
 "use client"
 
+import ServiceArt from "@/components/ServiceArt";
 import brief from "@/components/brief.module.css";
 import { saveOnePager, getPitchDeckUploadUrl } from "./actions";
 import { useState, useRef, useEffect } from "react";
@@ -652,7 +653,7 @@ export default function OnePagerForm({ initialData }: { initialData?: any }) {
           {/* ─── 기업 및 담당자 정보 ─── */}
           <div className="bg-white rounded-[24px] md:rounded-[18px] p-6 md:p-10 shadow-sm border border-slate-100 space-y-6 md:space-y-8">
             <div className="flex items-center gap-3 mb-2 border-b border-slate-50 pb-4">
-              <div className="p-2 bg-blue-50 rounded-xl text-blue-500"><Building2 size={20} /></div>
+              <div className={brief.art}><ServiceArt kind="startup"/></div>
               <h3 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
                 {tx.companyInfoTitle}
                 {tx.companyInfoSub && (

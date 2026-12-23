@@ -1,4 +1,5 @@
 "use client";
+import ServiceArt from "./ServiceArt";
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, CalendarPlus, FileText, Globe, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -100,7 +101,7 @@ export default function CompanyBrief({
             )}
             {(p.productType || p.solutionSummary) && (
               <section className={css.product}>
-                <h3>{t("주요 제품 및 서비스", "Product & services")}</h3>
+                <h3><ServiceArt kind="startup"/>{t("주요 제품 및 서비스", "Product & services")}</h3>
                 {p.productType && <strong>{p.productType}</strong>}
                 {p.solutionSummary && <p>{p.solutionSummary}</p>}
               </section>
@@ -116,7 +117,7 @@ export default function CompanyBrief({
               </div>
             )}
             <section className={css.people}>
-              <h3>{t("비즈니스 연락처", "Business contacts")}</h3>
+              <h3><ServiceArt kind="buyer"/>{t("비즈니스 연락처", "Business contacts")}</h3>
               {contacts.map((m: any, i: number) => {
                 const info = m.onePager ?? (m === u ? p : {});
                 const person =

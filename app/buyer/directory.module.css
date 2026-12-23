@@ -1,0 +1,227 @@
+.directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.directory > div:first-child {
+  flex-wrap: wrap;
+}
+.directory > div:first-child > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.directory > div:first-child p {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  color: #526684;
+}
+.card {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.table,
+.card .entry,
+.slots {
+  border: 1px solid #dbe4f3;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px #10195405;
+}
+.entry,
+.head {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 17px 20px;
+  text-align: left;
+  color: #121946;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(
+      0,
+      1.6fr
+    ) minmax(0, 0.85fr) 106px;
+}
+.head {
+  font-weight: 680;
+  font-size: 13px;
+  border-radius: 15px 15px 0 0;
+  background: #f1f5ff;
+  color: #415781;
+  padding-block: 13px;
+}
+.entry > * {
+  min-width: 0;
+}
+.table .entry {
+  border-top: 1px solid #e2e8f4;
+}
+.table .entry:last-child {
+  border-radius: 0 0 15px 15px;
+}
+.entry:hover,
+.entry:focus-visible,
+.card .entry:hover {
+  background: #f8fbff;
+  border-color: #98b7fb;
+}
+.name,
+.more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.name img,
+.slots img {
+  width: 39px;
+  height: 39px;
+}
+.name strong {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.entry small {
+  display: block;
+  color: #607290;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.tags span {
+  background: #edf2ff;
+  color: #2046bf;
+  border-radius: 7px;
+  padding: 4px 8px;
+}
+.tags span + span {
+  background: #e5f9f6;
+  color: #08675c;
+}
+.summary {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #405471;
+  white-space: pre-line;
+}
+.person {
+  font-size: 13px;
+  font-weight: 600;
+}
+.more {
+  font-weight: 700;
+  color: #1747d7;
+  font-size: 13px;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.card .entry {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  padding: 21px;
+}
+.card :is(.name, .tags, .summary) {
+  grid-column: 1/-1;
+}
+.card .name img {
+  width: 46px;
+  height: 46px;
+}
+.card .name strong {
+  font-size: 18px;
+}
+.card .summary {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e3eaf6;
+  height: 100%;
+}
+.slots {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.slots :is(th, td) {
+  padding: 16px 10px;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.slots th:first-child {
+  width: 26%;
+}
+.slots td :global(.truncate) {
+  overflow: visible;
+  white-space: normal;
+  max-width: none;
+}
+.slots td div {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.slots td div:has(> img) {
+  background: white;
+}
+@media (max-width: 960px) {
+  .head,
+  .slots thead {
+    display: none;
+  }
+  .table .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .table .entry:first-of-type {
+    border-top: none;
+    border-radius: 15px 15px 0 0;
+  }
+  .table :is(.name, .tags, .summary) {
+    grid-column: 1/-1;
+  }
+  .slots,
+  .slots tbody,
+  .slots tr,
+  .slots td {
+    display: block;
+    width: 100%;
+  }
+  .slots tr {
+    padding: 12px 16px;
+  }
+  .slots td {
+    padding: 5px 0;
+  }
+  .slots td:last-child > div {
+    align-items: stretch;
+  }
+}
+@media (min-width: 1050px) {
+  .directory {
+    grid-template-columns: 1fr auto;
+  }
+  .directory > div {
+    grid-column: 1/-1;
+  }
+  .directory > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .directory > :global(.search-tabs) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

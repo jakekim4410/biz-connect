@@ -201,7 +201,7 @@ let browser;
     .filter({ visible: true })
     .fill(seller.companyName);
   await b
-    .locator("h4:visible")
+    .getByRole("button", { name: /기업 소개/ })
     .filter({ hasText: seller.companyName })
     .first()
     .click();
@@ -340,11 +340,11 @@ let browser;
   console.log("permissions and timing passed");
   for (const [i, d] of [30, 45, 60, 90, 120].entries()) {
     await b.goto("/buyer?tab=generator");
-    const form = b.locator("form:has(select[name=duration])").first();
+    const form = b.locator("form:has(input[type=time])").first();
     await b.waitForTimeout(450);
-    await form.locator("input[name=date]").fill("2035-01-0" + (i + 1));
-    await form.locator("select[name=hour]").selectOption("12");
-    await form.locator("select[name=duration]").selectOption("" + d);
+    await form.locator("input[type=date]").fill("2035-01-0" + (i + 1));
+    await form.locator("input[type=time]").fill("12:00");
+    await form.getByText(d + "분", { exact: true }).click();
     await form.locator("input[name=location]").fill("Test");
     await form.locator("button").last().click();
     await form.waitFor({ state: "detached" });

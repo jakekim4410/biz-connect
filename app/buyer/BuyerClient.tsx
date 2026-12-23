@@ -3,7 +3,9 @@ import CompanyBrief from "@/components/CompanyBrief";
 import BrandWait from "@/components/BrandWait";
 import MeetingLink from "@/components/MeetingLink";
 import { minutesBetween } from "@/lib/meetingTime";
-import DurationSelect from "@/components/DurationSelect";
+import Availability, { LocalTime } from "@/components/Availability";
+import ServiceArt from "@/components/ServiceArt";
+import directory from "./directory.module.css";
 import DashboardNav from "@/components/DashboardNav";
 import AiSearchResultCard from "@/components/AiSearchResultCard";
 import { useI18n, industryOptions, regionOptions } from "@/lib/i18n";
@@ -119,13 +121,6 @@ export default function BuyerClient({
   const [aiSearched, setAiSearched] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
 
-  // ── 슬롯 생성: 온라인/오프라인 선택 state ──
-  const [createMeetingType, setCreateMeetingType] = useState<'offline' | 'online'>('offline');
-  const [createLocationValue, setCreateLocationValue] = useState("");
-  // ── 슬롯 생성: 온라인 링크 TBA 선택 state (신규) ──
-  const [createLinkTba, setCreateLinkTba] = useState(false);
-  // ── 슬롯 생성: 추가 안내사항 state (신규) ──
-  const [createNote, setCreateNote] = useState("");
 
   // 다이렉트 미팅 수락 모달 state
   const [acceptingDirect, setAcceptingDirect] = useState<any>(null);
@@ -185,26 +180,20 @@ export default function BuyerClient({
     }, 0) || 0;
   }, [mySlots]);
 
-  const todayString = useMemo(() => {
-    return new Date().toISOString().split("T")[0];
-  }, []);
-
   const formatDateWithDay = (dateString: string) => {
     if (!dateString) return "-";
     const d = new Date(dateString);
     const dateLocale = locale === "ko" ? 'ko-KR' : 'en-US';
-    const datePart = d.toLocaleDateString(dateLocale, { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
-    const dayPart = d.toLocaleDateString(dateLocale, { timeZone: 'UTC', weekday: 'short' });
+    const datePart = d.toLocaleDateString(dateLocale, { year: 'numeric', month: 'numeric', day: 'numeric' });
+    const dayPart = d.toLocaleDateString(dateLocale, { weekday: 'short' });
     return `${datePart} (${dayPart})`;
   };
 
-  const formatTime24And12 = (dateString: string) => {
+  const formatLocalTime = (dateString: string) => {
     if (!dateString) return "-";
     const d = new Date(dateString);
     const dateLocale = locale === "ko" ? 'ko-KR' : 'en-US';
-    const time24 = d.toLocaleTimeString(dateLocale, { timeZone: 'UTC', hour12: false, hour: '2-digit', minute: '2-digit' });
-    const time12 = d.toLocaleTimeString(dateLocale, { timeZone: 'UTC', hour12: true, hour: '2-digit', minute: '2-digit' });
-    return `${time24} (${time12})`;
+    return d.toLocaleTimeString(dateLocale, {hourCycle:"h23", hour:"2-digit", minute:"2-digit", timeZoneName:"short"});
   };
 
   // ── 팀 관리: 승인된 멤버 정렬 (마스터 먼저, 이후 가입순) ──
@@ -287,7 +276,7 @@ export default function BuyerClient({
     setEditMeetingType(isOnline ? 'online' : 'offline');
     setEditLinkTba(isTba);
     setEditLocationValue(isTba || loc === "BizConnect Video" ? "" : loc);
-    setEditNote(editingSlot.note || "");
+    setEditNote(editingSlot.description || "");
   }, [editingSlot]);
 
   // 다이렉트 미팅 제안 매핑 확정 핸들러
@@ -499,16 +488,6 @@ export default function BuyerClient({
       alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 현재 시각 이후로 선택해 주세요.");
       return;
     }
-    // ── 온라인 TBA 처리 (신규) ──
-    if (createMeetingType === 'online') {
-      if (createLinkTba) {
-        formData.set("location", TBA_VALUE);
-      } else {
-        const rawLocation = formData.get("location") as string;
-        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
-      }
-    }
-    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간을 미팅 가능 시간으로 등록할까요?")) return;
     setIsPending(true);
     try {
       const result = await createSlotAction(formData, buyerId);
@@ -517,10 +496,6 @@ export default function BuyerClient({
         return;
       }
       handleTabClick('pending');
-      setCreateMeetingType('offline');
-      setCreateLocationValue("");
-      setCreateLinkTba(false);
-      setCreateNote("");
       alert(isEn ? "New slot created successfully." : "미팅 가능 시간을 등록했습니다.");
       router.refresh();
     } finally { setIsPending(false); }
@@ -718,6 +693,7 @@ export default function BuyerClient({
       <button
         type="button"
         onClick={() => setMode('table')}
+        aria-pressed={mode === "table"}
         title={tableLabel || (isEn ? "Table View" : "테이블 뷰")}
         className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] transition-all ${mode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
       >
@@ -726,6 +702,7 @@ export default function BuyerClient({
       <button
         type="button"
         onClick={() => setMode('card')}
+        aria-pressed={mode === "card"}
         title={cardLabel || (isEn ? "Card View" : "카드 뷰")}
         className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] transition-all ${mode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
       >
@@ -908,14 +885,14 @@ export default function BuyerClient({
 
         {/* ── [A] 셀러 탐색 ── */}
         {expandedSection === 'directory' && (
-          <section className="space-y-4 md:space-y-6 animate-in fade-in slide-in-from-bottom-2">
+          <section className={directory.directory}>
 
             {/* 헤더 */}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl md:text-2xl font-black text-slate-800 leading-tight">{t.buyer.directory.title}</h2>
                 <p className="text-xs text-slate-400 font-bold uppercase mt-0.5 tracking-widest">
-                  {filteredSellers.length} {t.buyer.directory.companiesFound}
+                  {filteredSellers.length}{isEn ? (filteredSellers.length === 1 ? " company" : " companies") : "개 기업"}
                 </p>
               </div>
 
@@ -938,7 +915,7 @@ export default function BuyerClient({
                 aria-pressed={!aiSearchMode} onClick={() => setAiSearchMode(false)}
                 className={`px-4 py-2.5 rounded-[12px] text-xs font-black transition-all ${!aiSearchMode ? 'bg-slate-900 text-white shadow-md' : 'bg-slate-100 text-slate-400 hover:text-slate-600'}`}
               >
-                {t.buyer.directory.keywordSearch}
+                <Search size={15}/> {isEn ? "Keyword search" : "키워드 검색"}
               </button>
               {user.canSearch?(<button
                 aria-pressed={aiSearchMode} onClick={() => setAiSearchMode(true)}
@@ -956,7 +933,8 @@ export default function BuyerClient({
                   <input
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder={t.buyer.directory.searchPlaceholder}
+                    aria-label={t.buyer.directory.searchPlaceholder}
+                    placeholder={isEn ? "Company, product, industry" : t.buyer.directory.searchPlaceholder}
                     className="w-full pl-12 pr-5 py-4 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-[18px] text-sm font-bold outline-none transition-all"
                   />
                 </div>
@@ -1056,137 +1034,41 @@ export default function BuyerClient({
             {!aiSearchMode && (
               <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
 
-                {/* ──── 카드 뷰 (디렉토리) ──── */}
-                {directoryViewMode === 'card' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                {!!filteredSellers.length && (
+                  <div className={directory[directoryViewMode]}>
+                    {directoryViewMode === "table" && (
+                      <div className={directory.head}>
+                        <span>{isEn ? "Company" : "기업명"}</span>
+                        <span>{isEn ? "Industry & stage" : "산업 분야 · 투자 단계"}</span>
+                        <span>{isEn ? "Product & services" : "제품 및 서비스"}</span>
+                        <span>{isEn ? "Contact" : "담당자"}</span>
+                      </div>
+                    )}
                     {filteredSellers.map((seller: any) => {
                       const d = getSellerDisplay(seller);
+                      const sub = d.companyNameSub;
+                      const summary = d.summary.trim() || seller.onePager?.productType;
                       return (
-                        <div
-                          key={seller.id}
-                          onClick={() => setSelectedOnePager({ ...seller.onePager, user: seller, members: seller.members })}
-                          className="bg-white rounded-[28px] border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group flex flex-col overflow-hidden"
-                        >
-                          <div className="p-6 border-b border-slate-50 bg-slate-50/20 group-hover:bg-indigo-50/30 transition-colors">
-                            <div className="flex justify-between items-start mb-4">
-                              <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:bg-indigo-600 transition-colors">
-                                  <Building2 size={24} />
-                                </div>
-                                <div className="min-w-0">
-                                  <h4 className="font-black text-base md:text-lg text-slate-800 truncate">{d.companyName}</h4>
-                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate block mt-0.5">{d.companyNameSub}</span>
-                                </div>
-                              </div>
-                              <span className="px-3 py-1 bg-white text-slate-600 border border-slate-100 rounded-lg text-[10px] font-black whitespace-nowrap shadow-sm group-hover:border-indigo-100 group-hover:text-indigo-600 transition-all">{d.stage}</span>
-                            </div>
-                            <div className="inline-flex px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-black uppercase tracking-widest border border-indigo-100/50">
-                              {d.industry}
-                            </div>
-                          </div>
-
-                          <div className="p-6 flex-1 space-y-5">
-                            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 min-h-[80px] flex items-center group-hover:bg-white transition-colors">
-                              <p className="text-xs text-slate-600 font-bold leading-relaxed line-clamp-3 italic">
-                                {d.summary ? `"${d.summary}"` : (isEn ? "No company overview yet." : "등록된 기업 소개가 없습니다.")}
-                              </p>
-                            </div>
-
-                            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-50">
-                              {seller.members.length > 1 && (
-                                <span className="px-2 py-1 bg-slate-50 text-slate-400 rounded-md text-[9px] font-bold border border-slate-100">
-                                  {isEn ? "Team" : "팀원"} {seller.members.length}
-                                </span>
-                              )}
-                              <span className="px-2 py-1 bg-slate-50 text-slate-400 rounded-md text-[9px] font-bold border border-slate-100">
-                                CEO: {d.ceoLabel}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="px-6 pb-6 mt-auto">
-                            <div className="flex justify-between items-center group-hover:translate-x-1 transition-transform">
-                              <span className="text-slate-400 text-[11px] font-bold flex items-center gap-1">
-                                <FileText size={14} className="text-slate-300" /> Explore Details
-                              </span>
-                              <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-lg group-hover:bg-indigo-600 transition-all">
-                                <ArrowRight size={18} />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        <button key={seller.id} className={directory.entry} type="button"
+                          onClick={() => setSelectedOnePager({ ...seller.onePager, user: seller, members: seller.members })}>
+                          <span className={directory.name}>
+                            <ServiceArt kind="startup"/>
+                            <span><strong>{d.companyName}</strong>
+                              {sub && sub !== "N/A" && sub.toLowerCase() !== d.companyName?.toLowerCase() && <small>{sub}</small>}
+                            </span>
+                          </span>
+                          <span className={directory.tags}><span>{d.industry}</span><span>{d.stage}</span></span>
+                          <span className={directory.summary}>{summary || <small>{isEn ? "Overview not provided" : "소개 미등록"}</small>}</span>
+                          <span className={directory.person}>
+                            {d.ceoLabel !== "-" ? "CEO · " + d.ceoLabel : d.picName}
+                            {seller.members.length > 1 && <small>{isEn ? "Team" : "팀원"} {seller.members.length}</small>}
+                          </span>
+                          <span className={directory.more}>{isEn ? "One-pager" : "기업 소개"} <ArrowRight size={15}/></span>
+                        </button>
                       );
                     })}
                   </div>
                 )}
-
-                {/* ──── 테이블 뷰 (디렉토리) ──── */}
-                {directoryViewMode === 'table' && (
-                  <div className="bg-white rounded-[24px] md:rounded-[30px] shadow-sm border border-slate-100 overflow-hidden">
-                    <div className="overflow-x-auto custom-scrollbar">
-                      <table className="w-full text-left border-collapse min-w-[950px]">
-                        <thead>
-                          <tr className="bg-slate-50 border-b border-slate-100">
-                            <th className="px-6 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Company Name" : "회사명"}</th>
-                            <th className="px-6 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Industry Section" : "산업 분야"}</th>
-                            <th className="px-6 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">{isEn ? "Investment Stage" : "투자 단계"}</th>
-                            <th className="px-6 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Solution Summary" : "솔루션 요약"}</th>
-                            <th className="px-6 py-6 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap text-right">{isEn ? "Key Info" : "주요 정보"}</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {filteredSellers.map((seller: any) => {
-                            const d = getSellerDisplay(seller);
-                            return (
-                              <tr
-                                key={seller.id}
-                                onClick={() => setSelectedOnePager({ ...seller.onePager, user: seller, members: seller.members })}
-                                className="hover:bg-indigo-50/30 transition-colors cursor-pointer group"
-                              >
-                                <td className="px-6 py-6">
-                                  <div className="flex items-center gap-4">
-                                    <div className="w-11 h-11 bg-slate-100 rounded-[14px] flex items-center justify-center text-slate-400 shrink-0 group-hover:bg-slate-900 group-hover:text-white transition-all duration-300">
-                                      <Building2 size={20} />
-                                    </div>
-                                    <div className="min-w-0">
-                                      <h4 className="font-black text-sm text-slate-800 truncate">{d.companyName}</h4>
-                                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate block mt-0.5">{d.companyNameSub}</span>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td className="px-6 py-6">
-                                  <span className="px-3 py-1 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-lg text-[10px] font-black whitespace-nowrap tracking-tight uppercase">{d.industry}</span>
-                                </td>
-                                <td className="px-6 py-6">
-                                  <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[10px] font-black whitespace-nowrap tracking-tight uppercase group-hover:bg-white transition-colors">{d.stage}</span>
-                                </td>
-                                <td className="px-6 py-6 max-w-[320px]">
-                                  <div className="bg-slate-50/50 p-3 rounded-xl border border-slate-100 group-hover:bg-white transition-colors">
-                                    <p className="text-[11px] text-slate-500 font-bold leading-relaxed line-clamp-2 italic">
-                                      {d.summary ? `"${d.summary}"` : (isEn ? "No company overview yet." : "등록된 기업 소개가 없습니다.")}
-                                    </p>
-                                  </div>
-                                </td>
-                                <td className="px-6 py-6 text-right">
-                                  <div className="flex items-center justify-end gap-5">
-                                    <div className="text-right">
-                                      <p className="text-[10px] font-black text-slate-800">{d.ceoLabel}</p>
-                                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">CEO</span>
-                                    </div>
-                                    <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all shrink-0 shadow-lg shadow-indigo-100">
-                                      <ChevronRight size={18} />
-                                    </div>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-
                 {filteredSellers.length === 0 && (
                   <div className="bg-white rounded-[32px] py-20 text-center border-2 border-dashed border-slate-100 max-w-2xl mx-auto">
                     <Search size={40} className="mx-auto text-slate-200 mb-4" />
@@ -1275,7 +1157,7 @@ export default function BuyerClient({
                             </td>
                             <td className="px-6 py-6 font-black text-slate-800">
                               <div>{formatDateWithDay(m.timeSlot.startTime)}</div>
-                              <div className="text-indigo-600 mt-0.5">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</div>
+                              <div className="text-indigo-600 mt-0.5">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</div>
                             </td>
                             <td className="px-6 py-6">
                               <div className="flex items-center gap-1.5 text-xs font-black text-slate-600">
@@ -1333,7 +1215,7 @@ export default function BuyerClient({
                               {m.isPast ? "PAST" : m.started ? "LIVE" : "UPCOMING"}
                             </span>
                             <p className="text-lg font-black text-slate-800 mt-2">{formatDateWithDay(m.timeSlot.startTime)}</p>
-                            <p className="text-sm font-black text-indigo-600">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
+                            <p className="text-sm font-black text-indigo-600">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
                           </div>
                           {isMine && (
                             <button onClick={() => setSelectedChatMeeting(m)} className={`relative p-3 rounded-xl transition-all ${hasNew ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-200' : 'bg-white border border-slate-100 text-slate-400 hover:text-indigo-600'}`}>
@@ -1425,7 +1307,7 @@ export default function BuyerClient({
                             </td>
                             <td className="px-6 py-6">
                               <div className="text-[13px] font-black text-slate-700">{formatDateWithDay(m.timeSlot?.startTime)}</div>
-                              <div className="text-[11px] font-bold text-slate-400 mt-0.5">{formatTime24And12(m.timeSlot?.startTime)}</div>
+                              <div className="text-[11px] font-bold text-slate-400 mt-0.5">{formatLocalTime(m.timeSlot?.startTime)}</div>
                             </td>
                             <td className="px-6 py-6">
                               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
@@ -1473,7 +1355,7 @@ export default function BuyerClient({
                           <div className="space-y-1">
                             <span className="px-3 py-1 bg-rose-50 text-rose-500 rounded-lg text-[9px] font-black uppercase tracking-widest border border-rose-100">REJECTED</span>
                             <p className="text-lg font-black text-slate-800 mt-2">{formatDateWithDay(m.timeSlot?.startTime)}</p>
-                            <p className="text-sm font-bold text-slate-400">{m.timeSlot?.startTime ? formatTime24And12(m.timeSlot.startTime) : 'N/A'}</p>
+                            <p className="text-sm font-bold text-slate-400">{m.timeSlot?.startTime ? formatLocalTime(m.timeSlot.startTime) : 'N/A'}</p>
                           </div>
                           {(isMine || user.isMaster) && (
                             <button onClick={() => setSelectedChatMeeting(m)} className={`relative p-3 rounded-xl transition-all ${hasNew ? 'bg-rose-500 text-white shadow-lg' : 'bg-white border border-slate-100 text-slate-400'}`}>
@@ -1551,7 +1433,7 @@ export default function BuyerClient({
                       <div className="space-y-2 mb-4 bg-white p-3 rounded-xl border border-slate-100">
                         <div className="flex items-center gap-2 text-sm font-black text-slate-700">
                           <Calendar size={14} className="text-slate-400" />
-                          <span>{formatDateWithDay(slot.startTime)} {formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
+                          <span>{formatDateWithDay(slot.startTime)} {formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
                         </div>
                         {slot.location && (
                           <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
@@ -1654,7 +1536,7 @@ export default function BuyerClient({
                               <td className="px-6 py-6 font-sans">
                                 <div className="space-y-1">
                                   <p className="text-sm font-black text-slate-800 break-keep leading-tight">{formatDateWithDay(slot.startTime)}</p>
-                                  <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                                  <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                 </div>
                               </td>
                               <td className="px-6 py-6 font-sans">
@@ -1707,7 +1589,7 @@ export default function BuyerClient({
                                   <td className="px-6 py-6 font-sans" rowSpan={activeRequests.length}>
                                     <div className="space-y-1">
                                       <p className="text-sm font-black text-slate-800 break-keep leading-tight">{formatDateWithDay(slot.startTime)}</p>
-                                      <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                                      <p className="text-[11px] font-bold text-indigo-500 leading-none">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                     </div>
                                   </td>
                                   <td className="px-6 py-6 font-sans" rowSpan={activeRequests.length}>
@@ -1813,7 +1695,7 @@ export default function BuyerClient({
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-3">
                             <div className="flex items-center gap-1.5 text-indigo-600 font-black text-sm sm:text-base leading-none">
                               <Clock size={16} className="text-indigo-400 shrink-0" />
-                              <span className="whitespace-nowrap">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
+                              <span className="whitespace-nowrap">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</span>
                             </div>
                             <div className="flex items-center gap-1.5 text-slate-500 font-bold text-[11px] sm:text-xs sm:border-l sm:border-slate-200 sm:pl-4 leading-none text-sans">
                               <MapPin size={14} className="text-rose-400 shrink-0" />
@@ -1910,187 +1792,7 @@ export default function BuyerClient({
 
         {/* ── [D] 슬롯 생성 ── */}
         {expandedSection === 'generator' && (
-          <section className="max-w-xl mx-auto animate-in fade-in slide-in-from-bottom-2">
-            <div className="bg-white p-5 md:p-10 rounded-[28px] md:rounded-[40px] shadow-lg border border-slate-100 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-full -z-10 opacity-60"></div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 bg-indigo-600 text-white rounded-[18px] flex items-center justify-center shadow-lg shadow-indigo-200 shrink-0"><Plus size={24} /></div>
-                <div>
-                  <h2 className="text-lg md:text-xl font-black text-slate-900">{t.buyer.generator.title}</h2>
-                  <p className="text-xs text-slate-400 font-bold mt-0.5">{t.buyer.generator.subtitle}</p>
-                </div>
-              </div>
-
-              {/* [CHANGE 1] 필수/선택 범례: 빨간 점으로 교체, 설명 문구 제거 */}
-              <div className="flex items-center gap-2 mb-6 px-1">
-                <span className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                  {isEn ? "Required" : "필수 항목"}
-                </span>
-              </div>
-
-              <form action={onCreate} className="space-y-5 md:space-y-6">
-                {/* ── 날짜 (필수) ── */}
-                <div className="space-y-2">
-                  <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                    {t.buyer.generator.dateLabel}
-                    <RequiredDot />
-                  </label>
-                  <input
-                    name="date"
-                    type="date"
-                    required
-                    min={todayString}
-                    lang={isEn ? "en-US" : "ko-KR"}
-                    className="w-full p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-[20px] text-sm font-bold outline-none transition-all cursor-pointer"
-                  />
-                </div>
-
-                {/* ── 시/분 (필수) ── */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                      {t.buyer.generator.hourLabel} UTC
-                      <RequiredDot />
-                    </label>
-                    <select name="hour" className="w-full p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-[20px] text-sm font-bold outline-none appearance-none transition-all cursor-pointer">
-                      {Array.from({ length: 24 }).map((_, i) => <option key={i} value={String(i).padStart(2, '0')}>{i}{isEn ? "" : "시"}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                      {t.buyer.generator.minuteLabel}
-                      <RequiredDot />
-                    </label>
-                    <select name="minute" className="w-full p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-[20px] text-sm font-bold outline-none appearance-none transition-all cursor-pointer">
-                      <option value="00">00{isEn ? "" : "분"}</option><option value="30">30{isEn ? "" : "분"}</option>
-                    </select>
-                  </div>
-                </div>
-
-                <DurationSelect en={isEn}/>
-                {/* ── 미팅 방식 (필수) ── */}
-                <div className="space-y-3">
-                  <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                    {isEn ? "Meeting Type" : "미팅 방식"}
-                    <RequiredDot />
-                  </label>
-                  <MeetingTypeToggle
-                    meetingType={createMeetingType}
-                    setMeetingType={(t) => {
-                      setCreateMeetingType(t);
-                      setCreateLinkTba(false);
-                      setCreateLocationValue("");
-                    }}
-                  />
-                </div>
-
-                {/* ── 장소 / 링크 입력 ── */}
-                <div className="space-y-2">
-                  <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                    {createMeetingType === 'online'
-                      ? <><Video size={12} className="mr-1" /> {isEn ? "External link (optional)" : "외부 링크 (선택)"}</>
-                      : <><MapPinned size={12} className="mr-1" /> {t.buyer.generator.locationLabel}</>
-                    }
-                    {createMeetingType !== "online" && <RequiredDot />}
-                  </label>
-
-                  {createMeetingType === 'online' && (
-                    <label className="flex items-center gap-2.5 px-4 py-3 bg-amber-50 border border-amber-200 rounded-[14px] cursor-pointer hover:bg-amber-100 transition-colors group">
-                      <div className="relative shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={createLinkTba}
-                          onChange={(e) => {
-                            setCreateLinkTba(e.target.checked);
-                            if (e.target.checked) setCreateLocationValue("");
-                          }}
-                          className="sr-only"
-                        />
-                        <div className={`w-9 h-5 rounded-full transition-colors ${createLinkTba ? 'bg-amber-500' : 'bg-slate-300'}`}>
-                          <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${createLinkTba ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-xs font-black text-amber-700">{isEn ? "Announce link later (TBA)" : "링크 추후 공지 예정"}</p>
-                        <p className="text-[10px] font-bold text-amber-500 mt-0.5">{isEn ? "You can update the link later when confirmed." : "링크가 확정되면 나중에 수정할 수 있습니다."}</p>
-                      </div>
-                    </label>
-                  )}
-
-                  {!(createMeetingType === 'online' && createLinkTba) && (
-                    <div className="relative">
-                      <input
-                        name="location"
-                        required={createMeetingType !== "online"}
-                        value={createLocationValue}
-                        onChange={e => setCreateLocationValue(e.target.value)}
-                        placeholder={
-                          createMeetingType === 'online'
-                            ? (isEn ? "Leave blank to use BizConnect Video" : "비워 두면 BizConnect 화상 미팅을 사용합니다")
-                            : t.buyer.generator.locationPlaceholder
-                        }
-                        className={`w-full pl-5 pr-5 p-4 md:p-5 bg-slate-50 border-transparent focus:bg-white focus:ring-2 rounded-[20px] text-sm font-bold outline-none transition-all ${createMeetingType === 'online'
-                          ? 'focus:border-emerald-400 focus:ring-emerald-100 border border-emerald-100'
-                          : 'focus:border-indigo-500 focus:ring-indigo-100'
-                          }`}
-                      />
-                    </div>
-                  )}
-
-                  {createMeetingType === 'online' && createLinkTba && (
-                    <input type="hidden" name="location" value={TBA_VALUE} />
-                  )}
-
-                  {createMeetingType === 'online' && !createLinkTba && createLocationValue && !/^https?:\/\//i.test(createLocationValue) && (
-                    <p className="text-[11px] text-emerald-500 font-bold ml-1 flex items-center gap-1">
-                      <Info size={11} /> {isEn ? "https:// will be added automatically." : "저장 시 https://가 자동으로 추가됩니다."}
-                    </p>
-                  )}
-                </div>
-
-                {/* ── 추가 요청 및 안내사항 (선택) ── */}
-                <div className="space-y-2 pt-1">
-                  <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
-                    {isEn ? "Additional Notes / Instructions" : "추가 요청 및 안내사항"}
-                    {/* [CHANGE 1] Optional 배지 제거 - 표시 안 함 */}
-                  </label>
-                  <div className="relative">
-                    <textarea
-                      name="note"
-                      value={createNote}
-                      onChange={e => setCreateNote(e.target.value)}
-                      placeholder={
-                        isEn
-                          ? "e.g. Please bring business cards. Meeting room is on the 3rd floor, Room 301."
-                          : "예) 명함을 지참해 주세요. 3층 301호 회의실에서 진행됩니다."
-                      }
-                      rows={3}
-                      className="w-full px-5 py-4 bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 rounded-[20px] text-sm font-bold outline-none transition-all resize-none leading-relaxed text-slate-600 placeholder:text-slate-300"
-                    />
-                    {createNote.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setCreateNote("")}
-                        className="absolute top-3 right-3 p-1 text-slate-300 hover:text-slate-500 transition-colors"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-[10px] font-bold text-slate-400 ml-1 flex items-center gap-1">
-                    <Info size={10} className="text-slate-300" />
-                    {isEn ? "This message will be shown to sellers who apply for this slot." : "이 내용은 미팅 신청 기업들에게 안내됩니다."}
-                  </p>
-                </div>
-
-                <button disabled={isPending} className="w-full py-5 md:py-6 bg-slate-900 text-white rounded-[20px] md:rounded-[25px] font-black text-base md:text-lg shadow-xl hover:bg-indigo-600 transition-all active:scale-[0.98] mt-4 flex justify-center items-center gap-2">
-                  {isPending ? <Clock className="animate-spin" size={20} /> : <Plus size={20} />}
-                  {isPending ? t.buyer.generator.creating : t.buyer.generator.submitBtn}
-                </button>
-              </form>
-            </div>
-          </section>
+          <Availability en={isEn} busy={isPending} save={onCreate}/>
         )}
 
         {/* ── [DIRECT] 받은 제안 ── */}
@@ -2710,10 +2412,6 @@ export default function BuyerClient({
             <div className="p-6 md:p-8">
               <form onSubmit={handleUpdateSlot} className="space-y-5">
                 {(() => {
-                  const d = new Date(editingSlot.startTime);
-                  const defaultDate = d.toISOString().split('T')[0];
-                  const defaultHour = String(d.getUTCHours()).padStart(2, '0');
-                  const defaultMinute = String(d.getUTCMinutes()).padStart(2, '0');
                   const hasRequests = editingSlot.meetings?.filter((m: any) => m.status !== 'REJECTED').length > 0;
                   return (
                     <>
@@ -2723,37 +2421,7 @@ export default function BuyerClient({
                           <p>{isEn ? "Date and time cannot be changed because there is an accepted or pending meeting." : "확정 또는 신청 중인 미팅이 있어 장소/링크만 변경 가능합니다."}</p>
                         </div>
                       )}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center">
-                          {t.buyer.generator.dateLabel}
-                          {!hasRequests && <RequiredDot />}
-                        </label>
-                        <input name="date" type="date" required defaultValue={defaultDate} min={todayString} readOnly={hasRequests} lang={isEn ? "en-US" : "ko-KR"} className={`w-full p-4 rounded-[16px] text-sm font-bold outline-none transition-all ${hasRequests ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed focus:ring-0' : 'bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 cursor-pointer'}`} />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center">
-                            {t.buyer.generator.hourLabel} UTC
-                            {!hasRequests && <RequiredDot />}
-                          </label>
-                          <select name="hour" defaultValue={defaultHour} disabled={hasRequests} className={`w-full p-4 rounded-[16px] text-sm font-bold outline-none appearance-none transition-all ${hasRequests ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 cursor-pointer'}`}>
-                            {Array.from({ length: 24 }).map((_, i) => <option key={i} value={String(i).padStart(2, '0')}>{i}{isEn ? "" : "시"}</option>)}
-                          </select>
-                          {hasRequests && <input type="hidden" name="hour" value={defaultHour} />}
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center">
-                            {t.buyer.generator.minuteLabel}
-                            {!hasRequests && <RequiredDot />}
-                          </label>
-                          <select name="minute" defaultValue={defaultMinute} disabled={hasRequests} className={`w-full p-4 rounded-[16px] text-sm font-bold outline-none appearance-none transition-all ${hasRequests ? 'bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed' : 'bg-slate-50 border border-slate-100 focus:bg-white focus:border-indigo-500 cursor-pointer'}`}>
-                            <option value="00">00{isEn ? "" : "분"}</option><option value="30">30{isEn ? "" : "분"}</option>
-                          </select>
-                          {hasRequests && <input type="hidden" name="minute" value={defaultMinute} />}
-                        </div>
-                      </div>
-
-                      <DurationSelect en={isEn} slot={editingSlot} locked={hasRequests}/>
+                      <LocalTime en={isEn} slot={editingSlot} locked={hasRequests}/>
                       {/* ── 온라인/오프라인 선택 (수정 모달) ── */}
                       <div className="space-y-2 pt-1">
                         <label className="text-[11px] font-black text-indigo-500 uppercase tracking-widest ml-1 flex items-center">
@@ -2842,7 +2510,7 @@ export default function BuyerClient({
                         </label>
                         <div className="relative">
                           <textarea
-                            name="note"
+                            name="description"
                             value={editNote}
                             onChange={e => setEditNote(e.target.value)}
                             placeholder={
@@ -2995,7 +2663,7 @@ export default function BuyerClient({
                         />
                         <div className="flex flex-col">
                           <span className="font-black text-slate-700">
-                            {formatDateWithDay(slot.startTime)} {new Date(slot.startTime).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' })} - {new Date(slot.endTime).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit' })}
+                            {formatDateWithDay(slot.startTime)} {new Date(slot.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(slot.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                           {slot.location && slot.location !== TBA_VALUE && <span className="text-[10px] text-slate-500 font-bold">{slot.location}</span>}
                         </div>

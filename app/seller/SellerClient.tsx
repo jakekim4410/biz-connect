@@ -3,7 +3,10 @@ import BrandWait from "@/components/BrandWait";
 import { useSearchParams } from "next/navigation";
 import MeetingLink from "@/components/MeetingLink";
 import { minutesBetween } from "@/lib/meetingTime";
-import DurationSelect from "@/components/DurationSelect";
+
+import Availability, { LocalTime } from "@/components/Availability";
+import ServiceArt from "@/components/ServiceArt";
+import directory from "../buyer/directory.module.css";
 import DashboardNav from "@/components/DashboardNav";
 import AiSearchResultCard from "@/components/AiSearchResultCard";
 import { useI18n, industryOptions, regionOptions } from "@/lib/i18n";
@@ -506,7 +509,7 @@ interface GroupedSlotCardProps {
   displayName: (entity: any) => string;
   displayJobTitle: (entity: any) => string;
   formatDateWithDay: (dateString: string) => string;
-  formatTime24And12: (dateString: string) => string;
+  formatLocalTime: (dateString: string) => string;
   t: any;
 }
 
@@ -520,7 +523,7 @@ function GroupedSlotCard({
   displayName,
   displayJobTitle,
   formatDateWithDay,
-  formatTime24And12,
+  formatLocalTime,
   t,
 }: GroupedSlotCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -540,8 +543,8 @@ function GroupedSlotCard({
       >
         <div className="p-5 md:p-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className={`w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 transition-colors ${isExpanded ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-400"}`}>
-              <Building2 size={22} />
+            <div className={`w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 transition-colors [&>img]:size-10 ${isExpanded ? "bg-blue-50" : "bg-white"}`}>
+              <ServiceArt kind="buyer"/>
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -606,12 +609,12 @@ function GroupedSlotCard({
                         {formatDateWithDay(slot.startTime)}
                       </p>
                       <p className="text-[11px] font-bold text-slate-400 mt-0.5">
-                        {formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}
+                        {formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}
                       </p>
                       <div className="flex items-center gap-1 mt-1">
                         <MapPin size={10} className="text-rose-400 shrink-0" />
                         <span className="text-[10px] font-bold text-slate-500 truncate">
-                          {slot.location || (isEn ? "TBD" : "행사장 내 안내 예정")}
+                          {slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "행사장 내 안내 예정")}
                         </span>
                       </div>
                     </div>
@@ -739,10 +742,6 @@ export default function SellerClient({
   const [sellerSlotFilter, setSellerSlotFilter] = useState<'PENDING' | 'MATCHED' | 'EXPIRED' | 'ALL'>('PENDING');
   const [editingSellerSlot, setEditingSellerSlot] = useState<any>(null);
   const [reviewingSellerMeeting, setReviewingSellerMeeting] = useState<{ slot: any; meeting: any } | null>(null);
-  const [createSellerMeetingType, setCreateSellerMeetingType] = useState<'offline' | 'online'>('offline');
-  const [createSellerLocationValue, setCreateSellerLocationValue] = useState("");
-  const [createSellerLinkTba, setCreateSellerLinkTba] = useState(false);
-  const [createSellerNote, setCreateSellerNote] = useState("");
   const [editSellerMeetingType, setEditSellerMeetingType] = useState<'offline' | 'online'>('offline');
   const [editSellerLocationValue, setEditSellerLocationValue] = useState("");
   const [editSellerLinkTba, setEditSellerLinkTba] = useState(false);
@@ -752,10 +751,6 @@ export default function SellerClient({
   const [acceptSellerMappingSlotId, setAcceptSellerMappingSlotId] = useState<string>("");
   // 제안 수락 시 즉석 슬롯 생성용
   const [isCreatingNewSlotForAccept, setIsCreatingNewSlotForAccept] = useState(false);
-  const [newSlotAcceptDate, setNewSlotAcceptDate] = useState("");
-  const [newSlotAcceptHour, setNewSlotAcceptHour] = useState("09");
-  const [newSlotAcceptMinute, setNewSlotAcceptMinute] = useState("00");
-  const [directDuration, setDirectDuration] = useState(30);
   const [newSlotAcceptLocation, setNewSlotAcceptLocation] = useState("");
   // 바이어 탐색 state
 
@@ -1029,18 +1024,16 @@ export default function SellerClient({
     if (!dateString) return "-";
     const d = new Date(dateString);
     const dLocale = isEn ? 'en-US' : 'ko-KR';
-    const datePart = d.toLocaleDateString(dLocale, { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' });
-    const dayPart = d.toLocaleDateString(dLocale, { timeZone: 'UTC', weekday: 'short' });
+    const datePart = d.toLocaleDateString(dLocale, { year: 'numeric', month: 'numeric', day: 'numeric' });
+    const dayPart = d.toLocaleDateString(dLocale, { weekday: 'short' });
     return `${datePart} (${dayPart})`;
   };
 
-  const formatTime24And12 = (dateString: string) => {
+  const formatLocalTime = (dateString: string) => {
     if (!dateString) return "-";
     const d = new Date(dateString);
     const dLocale = isEn ? 'en-US' : 'ko-KR';
-    const time24 = d.toLocaleTimeString(dLocale, { timeZone: 'UTC', hour12: false, hour: '2-digit', minute: '2-digit' });
-    const time12 = d.toLocaleTimeString(dLocale, { timeZone: 'UTC', hour12: true, hour: '2-digit', minute: '2-digit' });
-    return `${time24} (${time12})`;
+    return d.toLocaleTimeString(dLocale, {hourCycle:"h23", hour:"2-digit", minute:"2-digit", timeZoneName:"short"});
   };
 
   const displayCompanyName = (entity: any) => {
@@ -1071,7 +1064,7 @@ export default function SellerClient({
     setEditSellerMeetingType(isOnline ? 'online' : 'offline');
     setEditSellerLinkTba(isTba);
     setEditSellerLocationValue(isTba || loc === "BizConnect Video" ? "" : loc);
-    setEditSellerNote(editingSellerSlot.note || "");
+    setEditSellerNote(editingSellerSlot.description || "");
   }, [editingSellerSlot]);
 
   // 필터된 셀러 슬롯
@@ -1233,15 +1226,6 @@ export default function SellerClient({
       alert(isEn ? "🚨 You cannot create slots in the past." : "🚨 현재 시각 이후로 선택해 주세요.");
       return;
     }
-    if (createSellerMeetingType === 'online') {
-      if (createSellerLinkTba) {
-        formData.set("location", TBA_VALUE);
-      } else {
-        const rawLocation = formData.get("location") as string;
-        formData.set("location", !rawLocation?.trim() || rawLocation === "BizConnect Video" ? "BizConnect Video" : normalizeUrl(rawLocation));
-      }
-    }
-    if (!confirm(isEn ? "Create new slot at the selected time?" : "선택한 시간을 미팅 가능 시간으로 등록할까요?")) return;
     setIsPending(true);
     try {
       const result = await createSellerSlotAction(formData, sellerId);
@@ -1250,10 +1234,6 @@ export default function SellerClient({
         return;
       }
       setExpandedSection('my-slots');
-      setCreateSellerMeetingType('offline');
-      setCreateSellerLocationValue("");
-      setCreateSellerLinkTba(false);
-      setCreateSellerNote("");
       alert(isEn ? "New slot created successfully." : "미팅 가능 시간을 등록했습니다.");
       router.refresh();
     } finally { setIsPending(false); }
@@ -1333,7 +1313,9 @@ export default function SellerClient({
   };
 
   // 셀러가 받은 다이렉트 제안 수락 (슬롯 매핑)
-  const handleConfirmSellerDirectMapping = async () => {
+  const handleConfirmSellerDirectMapping = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
     if (!acceptingSellerDirect) return;
 
     // 신규 생성 모드가 아닌데 슬롯 선택도 안 된 경우
@@ -1347,14 +1329,9 @@ export default function SellerClient({
       let res;
       if (isCreatingNewSlotForAccept) {
         // 즉석 슬롯 생성 및 매핑
-        if (!newSlotAcceptDate) {
-          alert(isEn ? "Choose a date." : "날짜를 선택해주세요.");
-          setIsPending(false);
-          return;
-        }
-        const startTime = new Date(`${newSlotAcceptDate}T${newSlotAcceptHour}:${newSlotAcceptMinute}:00Z`);
-        const endTime = new Date(startTime.getTime() + directDuration * 60000);
-
+        if (!data.get("date")) return;
+        const startTime = new Date(`${data.get("date")}T${data.get("hour")}:${data.get("minute")}:00Z`);
+        const endTime = new Date(startTime.getTime() + Number(data.get("duration")) * 60000);
         res = await acceptDirectMeetingWithNewSlotAction(
           acceptingSellerDirect.id,
           {
@@ -2203,7 +2180,7 @@ export default function SellerClient({
                         displayName={displayName}
                         displayJobTitle={displayJobTitle}
                         formatDateWithDay={formatDateWithDay}
-                        formatTime24And12={formatTime24And12}
+                        formatLocalTime={formatLocalTime}
                         t={t}
                       />
                     ))
@@ -2215,7 +2192,7 @@ export default function SellerClient({
               {!aiSearchMode && !groupedView && (
                 <div className="bg-white rounded-[24px] shadow-sm border border-slate-100 overflow-hidden">
                   <div className="overflow-x-auto custom-scrollbar">
-                    <table className="w-full text-left border-collapse min-w-[850px]">
+                    <table className={directory.slots}>
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-100">
                           <th className="px-6 py-5 text-[11px] font-black text-slate-400 uppercase tracking-widest whitespace-nowrap">
@@ -2245,7 +2222,7 @@ export default function SellerClient({
                               <td className="px-6 py-6">
                                 <div className="flex items-center gap-4">
                                   <div className="w-11 h-11 bg-slate-50 rounded-[14px] border border-slate-100 flex items-center justify-center text-slate-400 shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition-all duration-300">
-                                    <Building2 size={20} />
+                                    <ServiceArt kind="buyer"/>
                                   </div>
                                   <div className="min-w-0">
                                     <div className="flex items-center gap-2">
@@ -2274,13 +2251,13 @@ export default function SellerClient({
                                     <Calendar size={13} className="text-indigo-400" />
                                     {formatDateWithDay(slot.startTime)}
                                   </p>
-                                  <p className="text-[11px] font-bold text-slate-400 pl-5">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                                  <p className="text-[11px] font-bold text-slate-400 pl-5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                                 </div>
                               </td>
                               <td className="px-6 py-6 font-bold text-xs text-slate-600">
                                 <div className="flex items-center gap-1.5">
                                   <MapPin size={14} className="text-rose-400 shrink-0" />
-                                  <span className="truncate max-w-[140px]">{slot.location || (isEn ? "TBD" : "행사장 안내")}</span>
+                                  <span className="truncate max-w-[140px]">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "행사장 안내")}</span>
                                 </div>
                               </td>
                               <td className="px-6 py-6 text-right">
@@ -2396,7 +2373,7 @@ export default function SellerClient({
                                 </td>
                                 <td className="px-6 py-5">
                                   <p className="text-xs font-black text-slate-700">{formatDateWithDay(m.timeSlot?.startTime)}</p>
-                                  <p className="text-[11px] font-bold text-slate-500 mt-1">{formatTime24And12(m.timeSlot?.startTime)}</p>
+                                  <p className="text-[11px] font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot?.startTime)}</p>
                                 </td>
                                 <td className="px-6 py-5 text-right">
                                   <div className="flex flex-col items-end gap-2">
@@ -2491,7 +2468,7 @@ export default function SellerClient({
                                 ) : (
                                   <>
                                     <p className="text-sm font-bold text-slate-700">{formatDateWithDay(m.timeSlot?.startTime)}</p>
-                                    <p className="text-xs font-bold text-slate-500 mt-0.5">{formatTime24And12(m.timeSlot?.startTime)}</p>
+                                    <p className="text-xs font-bold text-slate-500 mt-0.5">{formatLocalTime(m.timeSlot?.startTime)}</p>
                                   </>
                                 )}
                               </div>
@@ -2614,7 +2591,7 @@ export default function SellerClient({
                                     ) : (
                                       <>
                                         <p className="text-xs font-black text-slate-700">{formatDateWithDay(m.timeSlot.startTime)}</p>
-                                        <p className="text-[11px] font-bold text-slate-500 mt-1">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
+                                        <p className="text-[11px] font-bold text-slate-500 mt-1">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</p>
                                       </>
                                     )}
                                   </td>
@@ -2712,7 +2689,7 @@ export default function SellerClient({
                                     </div>
                                     <div className="flex items-center gap-3 text-slate-700">
                                       <Clock size={18} className="text-emerald-500" />
-                                      <span className="text-sm font-black tracking-tight">{formatTime24And12(m.timeSlot.startTime)} UTC · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</span>
+                                      <span className="text-sm font-black tracking-tight">{formatLocalTime(m.timeSlot.startTime)} · {minutesBetween(m.timeSlot.startTime, m.timeSlot.endTime)}{isEn ? " min" : "분"}</span>
                                     </div>
                                   </>
                                 )}
@@ -2809,7 +2786,7 @@ export default function SellerClient({
                                   </td>
                                   <td className="px-6 py-6 whitespace-nowrap">
                                     <div className="text-[13px] font-black text-slate-700">{m.timeSlot?.status === "TBD" ? (isEn ? "TBD" : "미정") : formatDateWithDay(m.timeSlot?.startTime)}</div>
-                                    <div className="text-[11px] font-bold text-slate-500 mt-0.5">{m.timeSlot?.status === "TBD" ? "" : formatTime24And12(m.timeSlot?.startTime || "")}</div>
+                                    <div className="text-[11px] font-bold text-slate-500 mt-0.5">{m.timeSlot?.status === "TBD" ? "" : formatLocalTime(m.timeSlot?.startTime || "")}</div>
                                   </td>
                                   <td className="px-6 py-6">
                                     <div className="flex items-center gap-2 mb-1">
@@ -3017,12 +2994,12 @@ export default function SellerClient({
                               <div className="flex items-center gap-2 flex-wrap min-w-0">
                                 <p className="text-[11px] font-bold text-slate-400 flex items-center gap-1 shrink-0">
                                   <Clock size={12} className="text-slate-300" />
-                                  {slot.startTime ? formatTime24And12(slot.startTime) : (isEn ? "Open schedule" : "일정 추후 결정")}
+                                  {slot.startTime ? formatLocalTime(slot.startTime) : (isEn ? "Open schedule" : "일정 추후 결정")}
                                 </p>
                                 {slot.id !== -1 && (
                                   <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-500 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100/30 min-w-0">
                                     <MapPin size={10} className="shrink-0" />
-                                    <span className="truncate">{slot.location || (isEn ? "TBD" : "미정")}</span>
+                                    <span className="truncate">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "미정")}</span>
                                   </span>
                                 )}
                               </div>
@@ -3037,8 +3014,9 @@ export default function SellerClient({
                     <p className="text-sm font-bold text-slate-700">
                       {applyingSlot.startTime ? formatDateWithDay(applyingSlot.startTime) : (isEn ? "TBD (Time to be determined)" : "미정 (추후 시간 협의)")}
                     </p>
+                    {applyingSlot.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600 [overflow-wrap:anywhere]">{applyingSlot.description}</p>}
                     {applyingSlot.startTime && (
-                      <p className="text-xs font-bold text-slate-500">{formatTime24And12(applyingSlot.startTime)}</p>
+                      <p className="text-xs font-bold text-slate-500">{formatLocalTime(applyingSlot.startTime)}</p>
                     )}
                   </div>
                 )}
@@ -3188,10 +3166,10 @@ export default function SellerClient({
                               {isPast && slot.status !== 'CLOSED' && <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">{isEn ? "EXPIRED" : "만료됨"}</span>}
                               {pendingCount > 0 && <span className="text-[10px] font-black text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">{isEn ? `${pendingCount} Pending` : `${pendingCount}건 대기중`}</span>}
                             </div>
-                            <p className="text-sm text-slate-400 font-bold mt-0.5">{formatTime24And12(slot.startTime)} UTC {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
+                            <p className="text-sm text-slate-400 font-bold mt-0.5">{formatLocalTime(slot.startTime)} {slot.endTime && ("· " + minutesBetween(slot.startTime, slot.endTime) + (isEn ? " min" : "분"))}</p>
                             <div className="flex items-center gap-1 mt-1">
                               <MapPin size={11} className="text-rose-400 shrink-0" />
-                              <span className="text-[11px] font-bold text-slate-400 truncate">{slot.location || (isEn ? "TBD" : "장소 미정")}</span>
+                              <span className="text-[11px] font-bold text-slate-400 truncate">{slot.location === "__TBA__" ? (isEn ? "Link to follow" : "링크 추후 안내") : slot.location || (isEn ? "TBD" : "장소 미정")}</span>
                             </div>
                           </div>
                         </div>
@@ -3261,79 +3239,7 @@ export default function SellerClient({
 
       {/* ─── 슬롯 생성 탭 ─── */}
       {expandedSection === 'slot-generator' && (
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="bg-white rounded-[32px] shadow-sm border border-slate-100 p-6 md:p-10 max-w-2xl mx-auto">
-            <div className="mb-8 text-center">
-              <div className="w-16 h-16 bg-emerald-100 rounded-[20px] flex items-center justify-center mx-auto mb-4">
-                <Plus size={28} className="text-emerald-600" />
-              </div>
-              <h2 className="text-2xl font-black text-slate-800">{t.seller.slotGenerator.title}</h2>
-              <p className="text-slate-400 font-bold text-sm mt-1">{t.seller.slotGenerator.subtitle}</p>
-            </div>
-            <form action={onCreateSellerSlot} className="space-y-6">
-              <div className="grid grid-cols-3 gap-4">
-                <div className="col-span-3 space-y-2">
-                  <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.dateLabel}</label>
-                  <input type="date" name="date" required min={new Date().toISOString().split('T')[0]} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.hourLabel} UTC</label>
-                  <select name="hour" className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all">
-                    {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.minuteLabel}</label>
-                  <select name="minute" className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all">
-                    {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}분</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <DurationSelect en={isEn}/>
-              {/* 온라인/오프라인 토글 */}
-              <div className="space-y-3">
-                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">미팅 방식</label>
-                <div className="flex bg-slate-100 p-1 rounded-[16px] shadow-inner w-full">
-                  <button type="button" onClick={() => { setCreateSellerMeetingType('offline'); setCreateSellerLinkTba(false); }} className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-[12px] text-xs font-black transition-all ${createSellerMeetingType === 'offline' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
-                    <MapPinned size={14} className={createSellerMeetingType === 'offline' ? 'text-emerald-500' : ''} />{isEn ? "Offline (In-person)" : "오프라인 (대면)"}
-                  </button>
-                  <button type="button" onClick={() => setCreateSellerMeetingType('online')} className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-[12px] text-xs font-black transition-all ${createSellerMeetingType === 'online' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
-                    <Video size={14} className={createSellerMeetingType === 'online' ? 'text-emerald-500' : ''} />{isEn ? "Online (Video)" : "온라인 (화상)"}
-                  </button>
-                </div>
-              </div>
-
-              {/* 장소 입력 */}
-              <div className="space-y-2">
-                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{t.seller.slotGenerator.locationLabel}</label>
-                {createSellerMeetingType === 'online' ? (
-                  <div className="space-y-2">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" checked={createSellerLinkTba} onChange={e => setCreateSellerLinkTba(e.target.checked)} className="rounded" />
-                      <span className="text-sm font-bold text-slate-600">{isEn ? "Link TBD (announce later)" : "링크 추후 공지 (TBA)"}</span>
-                    </label>
-                    {!createSellerLinkTba && (
-                      <input type="url" name="location" value={createSellerLocationValue} onChange={e => setCreateSellerLocationValue(e.target.value)} placeholder={isEn ? "Leave blank to use BizConnect Video" : "비워 두면 BizConnect 화상 미팅을 사용합니다"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
-                    )}
-                  </div>
-                ) : (
-                  <input type="text" name="location" value={createSellerLocationValue} onChange={e => setCreateSellerLocationValue(e.target.value)} placeholder={t.seller.slotGenerator.locationPlaceholder} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Additional Notes (optional)" : "추가 안내사항 (선택)"}</label>
-                <textarea name="description" value={createSellerNote} onChange={e => setCreateSellerNote(e.target.value)} placeholder={isEn ? "Additional instructions for buyers..." : "바이어에게 전달할 추가 안내 사항을 입력하세요 (선택)"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all resize-none h-24" />
-              </div>
-
-              <button type="submit" disabled={isPending} className="w-full py-4 bg-emerald-600 text-white font-black text-base rounded-[20px] shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-colors disabled:opacity-50 flex justify-center items-center gap-2">
-                {isPending ? <Clock className="animate-spin" size={20} /> : <Plus size={20} />}
-                {isPending ? t.seller.slotGenerator.creating : t.seller.slotGenerator.submitBtn}
-              </button>
-            </form>
-          </div>
-        </div>
+        <Availability en={isEn} busy={isPending} save={onCreateSellerSlot}/>
       )}
 
       {/* ─── 받은 제안 탭 ─── */}
@@ -3415,7 +3321,7 @@ export default function SellerClient({
               <div className="bg-slate-50 rounded-[20px] p-4 space-y-2">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{isEn ? "Slot Info" : "미팅 시간 정보"}</p>
                 <p className="font-black text-slate-700">{formatDateWithDay(reviewingSellerMeeting.slot.startTime)}</p>
-                <p className="text-sm text-slate-500 font-bold">{formatTime24And12(reviewingSellerMeeting.slot.startTime)}</p>
+                <p className="text-sm text-slate-500 font-bold">{formatLocalTime(reviewingSellerMeeting.slot.startTime)}</p>
                 {reviewingSellerMeeting.slot.location && (
                   <div className="flex items-center gap-1 text-sm text-slate-500">
                     <MapPin size={12} /> {reviewingSellerMeeting.slot.location}
@@ -3478,30 +3384,10 @@ export default function SellerClient({
                         <p>{isEn ? "Date and time cannot be changed for confirmed meetings." : "확정된 미팅이 있어 시간과 날짜는 수정할 수 없습니다."}</p>
                       </div>
                     )}
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="col-span-3 space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Date" : "날짜"}</label>
-                        <input type="date" name="date" required readOnly={hasMatch} defaultValue={new Date(editingSellerSlot.startTime).toISOString().split('T')[0]} className={`w-full p-4 rounded-2xl border border-transparent outline-none font-bold text-sm transition-all ${hasMatch ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 focus:bg-white focus:border-emerald-500'}`} />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Hour" : "시간"} UTC</label>
-                        <select name="hour" disabled={hasMatch} defaultValue={String(new Date(editingSellerSlot.startTime).getUTCHours()).padStart(2, '0')} className={`w-full p-4 rounded-2xl border border-transparent outline-none font-bold text-sm transition-all ${hasMatch ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 focus:bg-white focus:border-emerald-500'}`}>
-                          {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
-                        </select>
-                        {hasMatch && <input type="hidden" name="hour" defaultValue={String(new Date(editingSellerSlot.startTime).getUTCHours()).padStart(2, '0')} />}
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Min" : "분"}</label>
-                        <select name="minute" disabled={hasMatch} defaultValue={String(new Date(editingSellerSlot.startTime).getUTCMinutes()).padStart(2, '0')} className={`w-full p-4 rounded-2xl border border-transparent outline-none font-bold text-sm transition-all ${hasMatch ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-slate-50 focus:bg-white focus:border-emerald-500'}`}>
-                          {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}분</option>)}
-                        </select>
-                        {hasMatch && <input type="hidden" name="minute" defaultValue={String(new Date(editingSellerSlot.startTime).getUTCMinutes()).padStart(2, '0')} />}
-                      </div>
-                    </div>
+                    <LocalTime en={isEn} slot={editingSellerSlot} locked={hasMatch}/>
                   </>
                 );
               })()}
-              <DurationSelect en={isEn} slot={editingSellerSlot} locked={editingSellerSlot.meetings?.some((m: {status:string}) => ["ACCEPTED","CONFIRMED"].includes(m.status))}/>
               <div className="space-y-2">
                 <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{isEn ? "Location" : "장소"}</label>
                 <input type="text" name="location" defaultValue={editingSellerSlot.location || ""} placeholder={isEn ? "Location or meeting link" : "장소 또는 온라인 링크"} className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all" />
@@ -3525,12 +3411,12 @@ export default function SellerClient({
       {acceptingSellerDirect && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" onClick={() => setAcceptingSellerDirect(null)} />
-          <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-lg z-10 overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-[32px] shadow-2xl relative w-full max-w-lg z-10 max-h-[90dvh] overflow-y-auto animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
               <h3 className="text-lg font-black text-slate-800">{isEn ? "Accept Proposal" : "제안 수락"}</h3>
               <button onClick={() => setAcceptingSellerDirect(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><XIcon size={20} /></button>
             </div>
-            <div className="p-6 space-y-5">
+            <form onSubmit={handleConfirmSellerDirectMapping} className="p-6 space-y-5">
               <div className="bg-violet-50 rounded-[20px] p-4">
                 <p className="text-[10px] font-black text-violet-400 uppercase tracking-widest mb-2">{isEn ? "Proposal from" : "제안 바이어"}</p>
                 <p className="font-black text-slate-800">{acceptingSellerDirect.buyer?.companyName}</p>
@@ -3570,45 +3456,14 @@ export default function SellerClient({
                       >
                         <option value="">{isEn ? "-- Select a slot --" : "-- 미팅 시간 선택 --"}</option>
                         {mySellerSlots.filter((s: any) => s.status === 'OPEN' && new Date(s.startTime) > new Date()).map((s: any) => (
-                          <option key={s.id} value={s.id}>{formatDateWithDay(s.startTime)} {formatTime24And12(s.startTime)}</option>
+                          <option key={s.id} value={s.id}>{formatDateWithDay(s.startTime)} {formatLocalTime(s.startTime)}</option>
                         ))}
                       </select>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Date" : "날짜"}</label>
-                      <input
-                        type="date"
-                        value={newSlotAcceptDate}
-                        onChange={e => setNewSlotAcceptDate(e.target.value)}
-                        className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Hour" : "시간"} UTC</label>
-                        <select
-                          value={newSlotAcceptHour}
-                          onChange={e => setNewSlotAcceptHour(e.target.value)}
-                          className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
-                        >
-                          {Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0')).map(h => <option key={h} value={h}>{h}시</option>)}
-                        </select>
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Minute" : "분"}</label>
-                        <select
-                          value={newSlotAcceptMinute}
-                          onChange={e => setNewSlotAcceptMinute(e.target.value)}
-                          className="w-full p-4 bg-slate-50 rounded-2xl border border-transparent focus:bg-white focus:border-emerald-500 outline-none font-bold text-sm transition-all"
-                        >
-                          {['00', '15', '30', '45'].map(m => <option key={m} value={m}>{m}분</option>)}
-                        </select>
-                      </div>
-                    </div>
-                    <DurationSelect en={isEn} selected={directDuration} onChange={setDirectDuration}/>
+                    <LocalTime en={isEn} place={newSlotAcceptLocation.trim() || "BizConnect Video"}/>
                     <div className="space-y-2">
                       <label className="text-[11px] font-black text-slate-500 uppercase tracking-widest ml-1">{isEn ? "Location" : "장소"}</label>
                       <input
@@ -3624,11 +3479,11 @@ export default function SellerClient({
               </div>
               <div className="flex gap-3">
                 <button type="button" onClick={() => setAcceptingSellerDirect(null)} className="flex-1 py-3 bg-slate-100 text-slate-600 rounded-[18px] font-black text-sm hover:bg-slate-200 transition-colors">{isEn ? "Cancel" : "취소"}</button>
-                <button type="button" onClick={handleConfirmSellerDirectMapping} disabled={isPending || !acceptSellerMappingSlotId} className="flex-1 py-3 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                <button type="submit" disabled={isPending || (!isCreatingNewSlotForAccept && !acceptSellerMappingSlotId)} className="flex-1 py-3 bg-emerald-600 text-white rounded-[18px] font-black text-sm hover:bg-emerald-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                   {isPending ? <Clock className="animate-spin" size={16} /> : <Check size={16} />}{t.seller.receivedRequests.confirmMapping}
                 </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
       )}

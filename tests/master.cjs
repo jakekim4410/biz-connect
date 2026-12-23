@@ -92,6 +92,7 @@ let browser;
   const login = async (account) => {
     const p = await browser.newPage({
       baseURL,
+      timezoneId: "Asia/Seoul",
       viewport: { width: 390, height: 900 },
     });
     p.on("pageerror", (e) => console.log("page error", e.message));
@@ -248,11 +249,31 @@ let browser;
       await nav.getByRole("button", { name: label, exact: true }).click();
       await nav.locator("button[aria-pressed=true]").first().waitFor();
       assert(await nav.evaluate((n) => n.scrollWidth <= n.clientWidth));
-      if (label === "시간 등록")
-        await p
-          .getByText("미팅 가능 시간 등록", { exact: true })
-          .first()
-          .waitFor();
+      if (label === "시간 등록") {
+        const form = p
+          .locator("form")
+          .filter({ has: p.locator("input[type=time]") });
+        await form.locator("input[type=time]").fill("23:45");
+        await form.getByText("45분", { exact: true }).click();
+        await form.getByText(/00:30/).waitFor();
+        const date = await form.locator("input[type=date]").inputValue();
+        await form.getByPlaceholder(/코엑스/).fill("코엑스 301호");
+        assert(await form.evaluate((f) => f.checkValidity()));
+        if (width === 1366)
+          await form.getByText("화상 미팅", { exact: true }).click();
+        await form.locator("textarea").fill("제품 소개 자료를 준비해 주세요.");
+        assert(await form.evaluate((f) => f.scrollWidth <= f.clientWidth));
+        await form.evaluate((f) => f.scrollIntoView({ block: "center" }));
+        await form.screenshot({ path: "scratch/slot" + width + ".png" });
+        await form.locator("[type=submit]").click();
+        await form.waitFor({ state: "hidden" });
+        const rows =
+          await db.$queryRaw`SELECT * FROM practice."TimeSlot" WHERE description='제품 소개 자료를 준비해 주세요.' AND location=${width === 1366 ? "BizConnect Video" : "코엑스 301호"}`;
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].startTime.toISOString(), date + "T14:45:00.000Z");
+        assert.equal(+rows[0].endTime - rows[0].startTime, 45 * 60000);
+        console.log("PASS slot", width);
+      }
       if (label === "내 정보" && width === 390)
         await nav.getByText("기업 소개", { exact: false }).waitFor();
     }
@@ -265,6 +286,41 @@ let browser;
     }
   }
   console.log("PASS nav");
+  await db.$executeRaw`UPDATE practice."OnePager" SET "companyNameEn"='Lumen Works International Manufacturing Technology', "solutionSummary"='Computer vision for production teams. Identify defects, trace their causes and coordinate quality reviews across multiple factories.' WHERE "companyNameEn"='Lumen Works'`;
+  await p.reload();
+  await p.getByRole("button", { name: "English", exact: true }).click();
+  for (const width of [1250, 768, 390]) {
+    await p.setViewportSize({ width, height: 950 });
+    for (const mode of ["Table", "Card"]) {
+      await p.getByTitle(mode, { exact: true }).first().click();
+      const entry = p
+        .getByRole("button", { name: /Lumen Works International/ })
+        .first();
+      await entry.waitFor();
+      assert(
+        await entry.evaluate(
+          (n) =>
+            [n, ...n.querySelectorAll("span")].every(
+              (e) => !e.clientWidth || e.scrollWidth <= e.clientWidth + 1,
+            ) && n.getBoundingClientRect().right <= innerWidth,
+        ),
+      );
+      await entry.scrollIntoViewIfNeeded();
+      await p.screenshot({ path: "scratch/" + mode + width + ".png" });
+    }
+    await p
+      .getByRole("button", { name: /Lumen Works International/ })
+      .first()
+      .click();
+    const dialog = p.getByRole("dialog", { name: /Lumen Works International/ });
+    await dialog.waitFor();
+    assert(await dialog.evaluate((n) => n.scrollWidth <= n.clientWidth));
+    await dialog.screenshot({ path: "scratch/profile" + width + ".png" });
+    await p.keyboard.press("Escape");
+  }
+  await p.getByRole("button", { name: "한국어", exact: true }).click();
+  console.log("PASS directory");
+
   await press("셀러");
   await p.waitForURL("**/seller");
   assert.equal(
