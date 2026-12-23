@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   ChevronDown,
   CalendarCheck2,
   Video,
+  Globe2,
   Search,
   NotebookPen,
 } from "lucide-react";
@@ -110,35 +112,46 @@ export default function LandingClient({
   return (
     <div className={styles.home}>
       <section className={styles.hero}>
+        <Image
+          className={styles.scene}
+          src="/exhibition.webp"
+          fill
+          sizes="100vw"
+          preload
+          alt=""
+          unoptimized
+        />
         <div className={styles.inner}>
-          <div className={styles.kicker}>GLOBAL BUSINESS MATCHING</div>
+          <div className={styles.kicker}>
+            <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
+          </div>
           <h1>
             {ko ? (
               <>
-                함께 성장할
+                전시가 열리기 전에
                 <br />
-                <em>파트너를 만나세요</em>
+                <em>미팅을 잡으세요</em>
               </>
             ) : (
               <>
-                Meet your next
+                Book meetings
                 <br />
-                <em>business partner</em>
+                <em>before the show.</em>
               </>
             )}
           </h1>
           <p>
             {ko ? (
               <>
-                스타트업과 투자자, 바이어를 연결합니다.
+                우리 기업에 맞는 해외 바이어와 투자자를 찾으세요.
                 <br />
-                파트너 탐색부터 화상 미팅과 멘토링까지 한곳에서.
+                현장 미팅부터 후속 화상 상담까지 한곳에서 관리하세요.
               </>
             ) : (
               <>
-                Connect with startups, investors and buyers.
+                Connect with global buyers, investors and startups.
                 <br />
-                Find a match, meet online and plan your next steps.
+                Plan in-person meetings and follow up by video.
               </>
             )}
           </p>
@@ -149,7 +162,7 @@ export default function LandingClient({
                   ? "프로필 작성"
                   : "Create profile"
                 : ko
-                  ? "간편 가입하기"
+                  ? "무료로 시작하기"
                   : "Get started"}
               <ArrowRight size={19} />
             </Link>
@@ -160,8 +173,27 @@ export default function LandingClient({
           </div>
         </div>
       </section>
+      <section id="references" className={styles.references}>
+        <div>
+          <h2>{ko ? "주요 활용 사례" : "Selected events"}</h2>
+          <ul>
+            {[
+              ["KOTRA", ko ? "수출 상담회" : "Trade meetings"],
+              ["KSGC", "K-Startup Grand Challenge"],
+              ["MWC", "Barcelona"],
+              ["CES", "Las Vegas"],
+            ].map(([name, detail]) => (
+              <li key={name}>
+                <strong>{name}</strong>
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <section id="partners" className={styles.roles}>
-        <h2>{ko ? "어떤 역할로 참여하시나요?" : "Choose your role"}</h2>
+        <div className={styles.label}>GET STARTED</div>
+        <h2>{ko ? "내 역할에 맞게 시작하세요" : "Choose your role"}</h2>
         <div className={styles.grid}>
           {roles.map(({ id, icon: Icon, title, description }) => (
             <Link
@@ -198,6 +230,60 @@ export default function LandingClient({
             </li>
           ))}
         </ol>
+      </section>
+      <section className={styles.story}>
+        <div className={styles.storyInner}>
+          <figure>
+            <Image
+              src="/bearplane-expo.jpg"
+              width={850}
+              height={639}
+              alt={
+                ko
+                  ? "전시장 KT 부스를 둘러보는 방문객들"
+                  : "Visitors at the KT exhibition booth"
+              }
+              unoptimized
+            />
+            <figcaption>© Bearplane</figcaption>
+          </figure>
+          <div>
+            <div className={styles.label}>BIZCONNECT BY BEARPLANE</div>
+            <h2>
+              {ko ? (
+                <>
+                  전시장에서 시작된 인연을
+                  <br />
+                  다음 미팅으로
+                </>
+              ) : (
+                <>
+                  From the exhibition floor
+                  <br />
+                  to the next meeting
+                </>
+              )}
+            </h2>
+            <p>
+              {ko
+                ? "모회사 베어플레인은 국내외 전시와 기업 행사를 기획하고 운영합니다. BizConnect는 그 현장 경험을 바탕으로 스타트업과 바이어가 만나는 자리를 넓혀가고 있습니다."
+                : "Our parent company Bearplane plans and runs exhibitions and corporate events. BizConnect builds on that experience to bring startups and buyers together across markets."}
+            </p>
+            <p>
+              {ko
+                ? "행사 전에 관심 기업에 시간을 제안하고, 현장에서 만난 담당자와는 화상으로 후속 논의를 이어가세요."
+                : "Propose a time before the event, then pick up the conversation online with the people you met."}
+            </p>
+            <a
+              href="https://bearplane.co.kr/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ko ? "베어플레인 포트폴리오" : "Explore Bearplane’s work"}
+              <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
       </section>
       <section id="faq" className={styles.faq}>
         <h2>{ko ? "자주 묻는 질문" : "Frequently asked questions"}</h2>

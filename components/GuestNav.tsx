@@ -6,6 +6,9 @@ export default function GuestNav() {
   const ko = locale === "ko";
   return (
     <div className="hidden md:flex gap-8 text-sm font-semibold text-slate-600 ml-10 mr-auto">
+      <Link className="hidden lg:block hover:text-blue-700" href="/#references">
+        {ko ? "활용 사례" : "Events"}
+      </Link>
       <Link className="hover:text-blue-700" href="/#partners">
         {ko ? "파트너 매칭" : "Find partners"}
       </Link>
