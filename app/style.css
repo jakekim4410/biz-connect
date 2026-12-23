@@ -203,17 +203,20 @@ body > nav {
   --font-weight-bold: 645;
 }
 .workspace .account-banner {
+  background: linear-gradient(110deg, #11166a, #0e0a48);
   border-radius: 20px;
-  padding: 23px 30px;
+  padding: clamp(24px, 3vw, 36px) clamp(26px, 4vw, 46px);
+  box-shadow: 0 10px 24px -16px #13105380;
 }
 .workspace .account-banner:before {
-  inset: 0 -1% 0 54%;
-  background-position: center;
+  inset: 0 0 0 46%;
+  background: url(/meeting-lines.svg) right center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 48%);
 }
 .workspace .account-banner h1 {
   max-width: 60%;
   overflow-wrap: anywhere;
-  font-size: clamp(21px, 2.15vw, 29px);
+  font-size: clamp(23px, 2.6vw, 36px);
 }
 .workspace .account-banner p {
   font-size: 14px;
@@ -288,7 +291,7 @@ body > nav {
     font-size: 13px;
   }
   .workspace .account-banner {
-    padding: 18px 20px;
+    padding: 20px;
     border-radius: 16px;
   }
   .workspace .account-banner h1 {
@@ -351,9 +354,16 @@ body > nav {
   font-weight: 770;
   letter-spacing: -0.055em;
 }
-@media (prefers-reduced-motion:no-preference){
- .brand-wait .brand-lockup:before {animation: prism-wait 1.4s ease-in-out infinite alternate}
- @keyframes prism-wait {to{transform:translateY(-4px);opacity:.65}}
+@media (prefers-reduced-motion: no-preference) {
+  .brand-wait .brand-lockup:before {
+    animation: prism-wait 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes prism-wait {
+    to {
+      transform: translateY(-4px);
+      opacity: 0.65;
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -455,15 +465,218 @@ body > nav {
   padding: 30px;
 }
 
-.work-actions > :is(button,a) {
- display:inline-flex; align-items:center; justify-content:center; gap:5px;
- min-height:42px; padding:0 clamp(7px,1.2vw,18px); font-size:clamp(12px,1.2vw,14px);
- font-weight:630; color:#475a78; border-radius:9px;
+.work-actions > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 0 clamp(7px, 1.2vw, 18px);
+  font-size: clamp(12px, 1.2vw, 14px);
+  font-weight: 630;
+  color: #475a78;
+  border-radius: 9px;
 }
-.work-actions > :is(button,a):hover {background:#f5f8fc}
-.work-actions > [aria-current="page"] {background:#eaf2ff;color:#104ddc}
-.work-actions > a:last-child {margin-left:auto}
-@media(max-width:540px){
-.work-actions > a:last-child {margin-left:0}
-.work-menu button {letter-spacing:-.035em}
+.work-actions > :is(button, a):hover {
+  background: #f5f8fc;
+}
+.work-actions > [aria-current="page"] {
+  background: #eaf2ff;
+  color: #104ddc;
+}
+.work-actions > a:last-child {
+  margin-left: auto;
+}
+@media (max-width: 540px) {
+  .work-actions > a:last-child {
+    margin-left: 0;
+  }
+  .work-menu button {
+    letter-spacing: -0.035em;
+  }
+}
+
+body > nav[data-guest] {
+  background: #10104b;
+  color: white;
+  border-color: #ffffff20;
+}
+[data-guest] .brand-lockup {
+  color: white;
+  letter-spacing: -0.045em;
+}
+[data-guest] .brand-lockup:before {
+  display: none;
+}
+[data-guest] .language-choice {
+  color: #c8d2f6;
+}
+[data-guest] .language-choice button:is([aria-pressed="true"], :hover) {
+  color: #62f7df;
+}
+[data-guest] .guest-login {
+  color: #0e114d;
+  background: #bafa49;
+  white-space: nowrap;
+}
+[data-guest] .guest-login:hover {
+  background: #d5ff83;
+}
+[data-guest] button[aria-label]:hover {
+  background: #ffffff14;
+}
+.guest-menu {
+  margin-right: auto;
+}
+.guest-menu > button {
+  display: none;
+}
+.guest-desktop {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 38px);
+  margin-left: clamp(8px, 3.5vw, 64px);
+}
+.guest-desktop a {
+  display: grid;
+  align-items: center;
+  min-height: 63px;
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 620;
+  white-space: nowrap;
+  color: #e5eaff;
+}
+.guest-desktop a:is(:hover, :focus-visible) {
+  color: #63ffe2;
+  box-shadow: inset 0 -3px #bafa49;
+}
+#guest-sections {
+  position: fixed;
+  inset: 64px 4% auto;
+  margin: 0;
+  background: #121456;
+  color: white;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 14px 30px #080d4044;
+  padding: 8px 20px;
+}
+#guest-sections a {
+  display: block;
+  padding: 14px 0;
+  font-weight: 620;
+  border-bottom: 1px solid #ffffff25;
+}
+#guest-sections a:last-child {
+  border: none;
+}
+#guest-sections a:hover {
+  color: #bafa49;
+}
+@media (max-width: 900px) {
+  .guest-menu {
+    order: 3;
+    margin: 0;
+  }
+  .guest-desktop {
+    display: none;
+  }
+  .guest-menu > button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 44px;
+  }
+  [data-guest] > div > div:first-child {
+    margin-right: auto;
+  }
+}
+@media (max-width: 370px) {
+  [data-guest] .language-choice button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  [data-guest] .guest-login {
+    font-size: 12px;
+  }
+  .guest-menu > button {
+    width: 30px;
+  }
+}
+.workspace .account-banner > span {
+  color: #61ffe8;
+  letter-spacing: 0.075em;
+}
+.workspace .account-banner .work-totals {
+  display: flex;
+  gap: 8px 22px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  color: white;
+}
+.work-totals span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.work-totals span:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c4ff43;
+}
+.work-totals span + span:before {
+  background: #56f8e5;
+}
+.work-menu {
+  border: 0;
+  box-shadow: 0 5px 18px #0b15530c;
+}
+.work-primary {
+  background: #111252;
+  border-radius: 15px 15px 0 0;
+}
+.work-primary button:not(.work-add) svg {
+  color: #77f6e7;
+}
+.work-primary button:not(.work-add):hover {
+  background: #ffffff12;
+}
+.work-primary button:not(.work-add)[aria-pressed="true"] {
+  background: #273387;
+  box-shadow: inset 0 -3px #bafa49;
+}
+.work-primary button[aria-pressed="true"] svg {
+  color: #c3ff50;
+}
+.work-primary .work-add {
+  background: #bdff54;
+  color: #10114d;
+}
+.work-primary .work-add:hover {
+  background: #d5ff88;
+}
+.work-primary .work-add[aria-pressed="true"] {
+  background: #54f7dc;
+}
+.work-primary .work-add svg {
+  color: inherit !important;
+}
+.work-actions {
+  border: 1px solid #e0e6f4;
+  border-top: 0;
+  border-radius: 0 0 15px 15px;
+}
+@media (max-width: 700px) {
+  .workspace .account-banner:before {
+    left: 56%;
+    mask-image: linear-gradient(90deg, transparent, #000 68%);
+  }
+  .workspace .account-banner .work-totals {
+    gap: 6px 12px;
+    max-width: 76%;
+  }
+  .work-primary button {
+    font-size: clamp(10px, 2.9vw, 12px);
+  }
 }

@@ -152,9 +152,31 @@ let browser;
     await home.waitForTimeout(420);
     await home.screenshot({ path: "scratch/home" + width + ".png" });
   }
+  assert.equal(
+    await home.getByText("GLOBAL BUSINESS MATCHING").locator("svg").count(),
+    0,
+  );
+  await home.setViewportSize({ width: 320, height: 720 });
+  await home.getByRole("button", { name: "메뉴", exact: true }).click();
+  await home.getByRole("link", { name: "자주 묻는 질문" }).click();
+  await home.waitForURL("**/#faq");
+  assert(!(await home.locator("#guest-sections").isVisible()));
+  await home.getByRole("button", { name: "English" }).click();
+  await home.getByRole("button", { name: "Menu", exact: true }).click();
+  await home.getByRole("link", { name: "Find partners" }).click();
+  await home.waitForURL("**/#partners");
+  assert(
+    await home.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log("PASS guest navigation");
   await home.close();
   console.log("PASS event logos");
   const p = await login(admin);
+  await p.setViewportSize({ width: 1300, height: 930 });
+  await p.screenshot({ path: "scratch/admin-nav.png" });
+  await p.setViewportSize({ width: 390, height: 900 });
   const tools = p.locator('aside[aria-label="마스터 테스트"]:visible');
   const press = async (name) =>
     tools.getByRole("button", { name, exact: true }).click();
@@ -207,6 +229,7 @@ let browser;
         await nav.getByText("기업 소개", { exact: false }).waitFor();
     }
     await p.waitForTimeout(320);
+    await p.locator("header.account-banner").scrollIntoViewIfNeeded();
     await p.screenshot({ path: "scratch/nav" + width + ".png" });
     if (width === 390) {
       await press("바이어 · 멘토");

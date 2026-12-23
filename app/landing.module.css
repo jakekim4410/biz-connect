@@ -51,18 +51,6 @@
     #060a240d 94%
   );
 }
-.hero:before {
-  content: "";
-  position: absolute;
-  right: max(6%, calc(50% - 560px));
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(35vw, 470px);
-  aspect-ratio: 1.08;
-  background: url(/prism.svg) center/contain no-repeat;
-  opacity: 0.8;
-  pointer-events: none;
-}
 .inner {
   position: relative;
   padding: clamp(82px, 8.6vw, 140px) 0;
@@ -79,7 +67,7 @@
   color: #2356df;
 }
 .kicker {
-  color: #78eedf;
+  color: #57f9e4;
 }
 .label {
   margin-bottom: 13px;
@@ -93,7 +81,7 @@
 }
 .hero em {
   font-style: normal;
-  background: linear-gradient(100deg, #5ddaff, #66ffcf, #d4ff54);
+  background: linear-gradient(100deg, #56efe8, #a3ff95, #d4ff54);
   background-clip: text;
   color: transparent;
 }
@@ -124,8 +112,12 @@
   transition: 0.2s;
 }
 .actions a:first-child {
-  background: #235aff;
-  border-color: #4275ff;
+  background: #bafa49;
+  color: #101449;
+  border-color: transparent;
+}
+.actions a:first-child:hover {
+  background: #d5ff83;
 }
 .actions a:hover {
   background: #2345c3;
@@ -473,13 +465,6 @@
 @media (max-width: 740px) {
   .hero {
     display: block;
-  }
-  .hero:before {
-    width: min(42vw, 240px);
-    top: auto;
-    bottom: 3%;
-    right: 16%;
-    transform: none;
   }
   .earth video {
     object-position: center bottom;

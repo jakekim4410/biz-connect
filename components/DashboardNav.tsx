@@ -74,7 +74,7 @@ export default function DashboardNav({
       aria-label={en ? "Workspace" : "업무 메뉴"}
       className="work-menu sticky top-16 z-40 bg-white mb-5 border border-slate-200 rounded-2xl shadow-sm"
     >
-      <div className="grid grid-cols-5 gap-1 p-1.5 md:p-2">
+      <div className="work-primary grid grid-cols-5 gap-1 p-1.5 md:p-2">
         {groups.map((group) => {
           const sections = items.filter((i) => group.ids.includes(i.id));
           const unread = sections.some((i) => i.alertCount);
@@ -83,11 +83,12 @@ export default function DashboardNav({
             <button
               key={group.name}
               type="button"
-              aria-pressed={current === group}
+              aria-pressed={current === group && active !== create?.id}
               onClick={() => {
-                if (first && current !== group) choose(first.id);
+                if (first && (current !== group || active === create?.id))
+                  choose(first.id);
               }}
-              className="flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 rounded-xl py-2 text-[11px] sm:text-sm font-bold text-slate-600 hover:bg-slate-50 aria-pressed:bg-[#0b2050] aria-pressed:text-white"
+              className="flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 rounded-xl py-2 text-[11px] sm:text-sm font-bold text-white"
             >
               <span className="relative">
                 <group.icon size={18} />
@@ -107,7 +108,7 @@ export default function DashboardNav({
             type="button"
             onClick={() => choose(create.id)}
             aria-pressed={active === create.id}
-            className="flex flex-col lg:flex-row gap-1 items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] sm:text-sm font-bold"
+            className="flex flex-col lg:flex-row gap-1 items-center justify-center work-add rounded-xl text-[11px] sm:text-sm font-bold"
           >
             <Plus size={18} />
             {en ? "Add time" : "시간 등록"}

@@ -33,7 +33,7 @@ export default async function RootLayout({
         <NextAuthProvider>
           <I18nProvider>
             {/* 상단 네비게이션 바 */}
-            <nav className="bg-white/90 backdrop-blur-md border-b border-slate-200 h-16 sticky top-0 z-50 text-slate-900 w-full">
+            <nav data-guest={!session || undefined} className="bg-white/90 backdrop-blur-md border-b border-slate-200 h-16 sticky top-0 z-50 text-slate-900 w-full">
               <div className="max-w-[1200px] w-[92%] mx-auto h-full flex justify-between items-center gap-2">
 
                 {/* 왼쪽 영역: 로고 + 배지 (shrink-0으로 로고가 찌그러지지 않게 함) */}

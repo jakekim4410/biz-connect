@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
-  Globe2,
   Pause,
   Play,
 } from "lucide-react";
@@ -204,7 +203,7 @@ export default function LandingClient({
         </button>
         <div className={styles.inner}>
           <div className={styles.kicker}>
-            <Globe2 size={17} /> GLOBAL BUSINESS MATCHING
+            GLOBAL BUSINESS MATCHING
           </div>
           <h1>
             {ko ? (

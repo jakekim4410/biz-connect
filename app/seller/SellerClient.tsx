@@ -1480,7 +1480,7 @@ export default function SellerClient({
         <header className="account-banner">
           <span>{isEn ? "Startup" : "스타트업"}</span>
           <h1>{isEn ? user.companyNameEn || user.companyName : user.companyName}</h1>
-          <p>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length} · {isEn ? "Pending applications" : "신청 대기"} {pendingMeetings.length}</p>
+          <p className="work-totals"><span>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length}</span><span>{isEn ? "Pending applications" : "신청 대기"} {pendingMeetings.length}</span></p>
         </header>
 
         {/* ─ 팀 승인 대기 배너 ─ */}

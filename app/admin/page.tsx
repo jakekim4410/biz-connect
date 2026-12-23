@@ -16,7 +16,6 @@ import {
   NotebookPen,
   Users,
   Sparkles,
-  Globe2,
   Layers,
 } from "lucide-react";
 import AdminClient from "./AdminClient";
@@ -190,7 +189,6 @@ export default async function AdminPage({
       <header className={s.hero}>
         <div>
           <span>
-            <Globe2 size={16} />
             BIZCONNECT OPERATIONS
           </span>
           <h1>운영 센터</h1>

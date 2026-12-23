@@ -5,20 +5,23 @@
   background: white;
 }
 .hero {
-  background:
-    radial-gradient(ellipse at 8% 140%, #194384, transparent 65%), #01091f;
+  width: min(1200px, 92%);
+  margin: 24px auto 18px;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #11166a, #0e0a48);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   color: white;
+  box-shadow: 0 10px 24px -16px #13105380;
 }
 .hero:before {
   content: "";
   position: absolute;
+  inset: 0 0 0 47%;
   z-index: -1;
-  inset: 0 0 0 43%;
-  background: url(/prism.svg) center/auto 112% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, #000 19% 84%, transparent);
+  background: url(/meeting-lines.svg) center/100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 48%);
 }
 .hero > div,
 .nav > div,
@@ -27,7 +30,7 @@
   margin: auto;
 }
 .hero > div {
-  padding: 52px 0 55px;
+  padding: 38px 0 42px;
 }
 .hero span {
   display: flex;
@@ -72,8 +75,8 @@
 }
 .nav [aria-current],
 .nav a:hover {
-  color: #164fee;
-  border-color: #164fee;
+  color: #111252;
+  border-color: #18cbb7;
 }
 .body {
   padding: 44px 0 80px;
@@ -174,12 +177,12 @@
 }
 @media (max-width: 700px) {
   .hero {
-    background-color: #01091f;
+    margin: 16px auto 8px;
   }
   .hero:before {
     left: 47%;
-    background-size: 100% auto;
-    mask-image: linear-gradient(90deg, transparent, black 15%);
+    background-size: 100% 100%;
+    mask-image: linear-gradient(90deg, transparent, black 65%);
     opacity: 0.9;
   }
   .hero > div {
@@ -191,7 +194,7 @@
   }
   .hero p {
     font-size: 13px;
-    max-width: 48%;
+    max-width: 64%;
   }
   .nav > div {
     display: grid;

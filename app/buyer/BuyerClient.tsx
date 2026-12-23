@@ -842,7 +842,7 @@ export default function BuyerClient({
         <header className="account-banner">
           <span>{isEn ? "Investor · Buyer" : "투자자 · 바이어"}</span>
           <h1>{isEn ? user.companyNameEn || user.companyName : user.companyName}</h1>
-          <p>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length} · {isEn ? "Pending requests" : "검토할 요청"} {totalPendingRequests}</p>
+          <p className="work-totals"><span>{isEn ? "Confirmed meetings" : "확정 미팅"} {confirmedMeetings.length}</span><span>{isEn ? "Pending requests" : "검토할 요청"} {totalPendingRequests}</span></p>
         </header>
 
       {/* ── 대기 중 알림 배너 ── */}
